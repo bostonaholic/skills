@@ -33,7 +33,7 @@ const SCRIPTS = [
   [`${E}/capturing-screenshots/scripts`, "png-check.mjs", [], 2],
   [`${E}/capturing-screenshots/scripts`, "shoot.mjs", [], 2],
   [`${E}/capturing-screenshots/scripts`, "finalize.mjs", [], 2],
-  [`${E}/auditing-tests/scripts`, "render-report.mjs", [], 2],
+  [`${E}/improving-codebases/scripts`, "test-audit-report.mjs", [], 2],
   [`${E}/improving-codebases/scripts`, "complexity-inventory.mjs", [], 2],
   [`${E}/improving-codebases/scripts`, "complexity-report.mjs", [], 2],
   [`${E}/improving-codebases/scripts`, "list-lanes.mjs", ["stray"], 2],

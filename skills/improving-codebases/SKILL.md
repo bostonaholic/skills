@@ -1,6 +1,6 @@
 ---
 name: improving-codebases
-description: 'Sweeps a git repository with improvement lanes (TLA+ state machines, churn, complexity hotspots), or untangles a whole codebase. Leaves edits uncommitted. Use when the user says "improve this codebase", "find complexity hotspots", or "untangle this codebase". Never infer from a bug fix or feature. Not for tests; use auditing-tests.'
+description: 'Sweeps a git repository with lanes for TLA+ state machines, churn, complexity, and a test audit, or untangles a whole codebase. Use when the user says "improve this codebase", "find complexity hotspots", "audit the tests", or "untangle this codebase". Never infer from a bug fix or feature.'
 effort: high
 argument-hint: "[untangle [<area or concern>]] [<path or subsystem> ...] [--lane <name> ...] [--out <dir>] [--env <NAME> ...] [--coverage <file>]"
 metadata:
@@ -63,12 +63,15 @@ The lanes:
 - [churn](references/lanes/churn.md): files that `churn.mjs` ranks highest
   by recent commits, each refactored so the change that keeps editing it
   lands in one place.
+- [test-audit](references/lanes/test-audit.md): marks each test against the
+  [testing rules](shared/testing.md), in its own report under
+  `<out>/test-audit/`.
 
 ## Procedure
 
 1. **Input.** Apply the rules of [input](references/input.md) for the mode that `## Modes` picked, and stop on any rule it names, except the lane rules, before any write. In a sweep, parse the scope paths, `--lane`, `--out`, `--env`, and `--coverage`. In Untangle mode the only rule is the flag stop.
 2. **Lanes.** Run `node <skill-dir>/scripts/list-lanes.mjs`. Its JSON is the registry for this run. On exit 1, relay its stderr and stop. When `node` cannot run, read the briefs that `## Lanes` links. Select lanes per `## Lanes`, check the lane rules of input against the registry, and stop on a failed rule before any write. Then create `<run>` with `mktemp -d`, outside the repository. When `mktemp -d` cannot run, go on with no `<run>`.
-3. **Report lanes.** Run the `## Report` section of each selected lane whose `report` is `own`, in registry order. Its find subagents obey step 5: fresh context, never a fork of this conversation, at most 30 per lane, and one retry. Without subagents, the groups run inline and the cap counts them. A stop inside one lane ends only that lane.
+3. **Report lanes.** Run the `## Report` section of each selected lane whose `report` is `own`, in registry order. Its find subagents obey step 5: fresh context, never a fork of this conversation, at most 30 per lane, and one retry. Without subagents, the groups run inline and the cap counts them. A stop inside one lane ends only that lane, except at the test-audit baseline: a moved HEAD, a changed ref, a runner exit other than 0, or a missing result ends the run, and each later selected lane reads `not run`.
 4. **Inventory.** With no findings lane selected, skip to the reply. Otherwise run `git ls-files --stage -z` with no path argument, so no user path reaches command text, and keep the files under each scope path.
    - Put documentation, data, configuration, and lock files, tracked symlinks (mode `120000`), and submodules (mode `160000`) in `gaps`.
    - Put vendored, generated, and build-output paths in `gaps` too, with the evidence as `reason`: a `linguist-vendored` or `linguist-generated` entry, a generated-code header, or a manifest or build config that names the path. A directory name alone is not evidence, and a path the user names stays in.

@@ -817,12 +817,12 @@ const ROWS = [
     target: "skills/improving-codebases/references/lanes/complexity.md",
   },
   {
-    label: "auditing-tests render-report.mjs",
-    script: "skills/auditing-tests/scripts/render-report.mjs",
+    label: "improving-codebases test-audit-report.mjs",
+    script: "skills/improving-codebases/scripts/test-audit-report.mjs",
     interpreter: "node",
     args: (dir) => [write(dir, "audit/report.json", "{}\n")],
     exit: 1,
-    target: "skills/auditing-tests/SKILL.md",
+    target: "skills/improving-codebases/references/lanes/test-audit.md",
   },
   {
     label: "visualizing-codebases build-c4-site.mjs",
