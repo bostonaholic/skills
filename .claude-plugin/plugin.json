@@ -20,7 +20,6 @@
     "./skills/addressing-pr-comments",
     "./skills/attaching-pr-screenshots",
     "./skills/auditing-agent-token-usage",
-    "./skills/auditing-complexity",
     "./skills/auditing-rails-tech-debt",
     "./skills/auditing-repo-security",
     "./skills/auditing-tests",

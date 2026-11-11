@@ -1,6 +1,6 @@
 ---
 name: auditing-tests
-description: 'Audits a test suite, or a named part, and marks each test retain, fix, consolidate, or delete with evidence. Read-only. Use when the user says "audit the tests", or asks to audit tests for redundant, junk, or low-value tests. Not for code complexity; use auditing-complexity.'
+description: 'Audits a test suite, or a named part, and marks each test retain, fix, consolidate, or delete with evidence. Read-only. Use when the user says "audit the tests", or asks to audit tests for redundant, junk, or low-value tests. Not for code complexity; use improving-codebases.'
 effort: high
 argument-hint: "[<path or subsystem> ...] [--out <dir>]"
 metadata:
