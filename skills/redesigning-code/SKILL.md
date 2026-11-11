@@ -1,6 +1,6 @@
 ---
 name: redesigning-code
-description: Rebuilds code after the user approves a design. Redo rebuilds the current attempt as the simplest design that fits; Redesign reworks a design as if a new requirement were founding. Use when the user explicitly asks to redo, start over, or redesign. Never infer from a failing or complex attempt.
+description: Rebuilds code after the user approves a design. Redo rebuilds the current attempt; Redesign reworks a design for a new requirement. Use when the user explicitly asks to redo, start over, or redesign. Never infer from a failing attempt. Not for a whole-codebase cleanup; use improving-codebases.
 disable-model-invocation: true
 argument-hint: "[redo | redesign <requirement>]"
 metadata:
