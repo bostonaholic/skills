@@ -476,7 +476,7 @@ const ROWS = [
     exit: 1,
     target: "skills/summarizing-friction-logs/SKILL.md",
   },
-  // modernizing-prs, redoing-implementations
+  // modernizing-prs, redesigning-code
   {
     label: "prepare-rebase.sh",
     script: "skills/modernizing-prs/scripts/prepare-rebase.sh",
@@ -495,11 +495,11 @@ const ROWS = [
   },
   {
     label: "save-and-reset-attempt.sh",
-    script: "skills/redoing-implementations/scripts/save-and-reset-attempt.sh",
+    script: "skills/redesigning-code/scripts/save-and-reset-attempt.sh",
     interpreter: "bash",
     args: none,
     exit: 3,
-    target: "skills/redoing-implementations/SKILL.md",
+    target: "skills/redesigning-code/SKILL.md",
   },
   // grooming-backlogs
   {

@@ -1,6 +1,6 @@
 ---
 name: untangling-codebases
-description: 'Refactors a whole codebase so each change lands in one place, finding hidden links, surplus code, and special cases and removing their causes. Use when the user says "untangle this codebase". Never infer from a bug fix or feature. Not for one new requirement; use redesigning-from-first-principles.'
+description: 'Refactors a whole codebase so each change lands in one place, finding hidden links, surplus code, and special cases and removing their causes. Use when the user says "untangle this codebase". Never infer from a bug fix or feature. Not for one new requirement; use redesigning-code.'
 argument-hint: "[<area or concern to focus on>]"
 metadata:
   frequency: monthly
