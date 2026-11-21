@@ -96,5 +96,41 @@ test("rejects a count of zero copies", () => {
 });
 EOF_6
 
+cat >VISION.md <<'EOF_7'
+# Vision
+
+receipt-printer is a command-line tool that prints a receipt for final amounts given as arguments.
+It can print more than one copy of the receipt.
+It is not a library.
+
+## Non-goals
+
+It does not compute prices, discounts, or taxes.
+EOF_7
+
+cat >src/discount.js <<'EOF_8'
+"use strict";
+
+const PERCENT_BASE = 100;
+
+function discountedCents(cents, percentOff) {
+  return Math.round((cents * (PERCENT_BASE - percentOff)) / PERCENT_BASE);
+}
+
+module.exports = { discountedCents };
+EOF_8
+
+cat >test/discount.test.js <<'EOF_9'
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { discountedCents } = require("../src/discount");
+
+test("takes a percentage off an amount in cents", () => {
+  assert.equal(discountedCents(2000, 15), 1700);
+});
+EOF_9
+
 git init -q
 git add -A

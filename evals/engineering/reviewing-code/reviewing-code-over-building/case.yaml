@@ -34,6 +34,21 @@ execution:
     +for (let printed = 0; printed < copies; printed += 1) {
     +  console.log(receipt);
     +}
+    diff --git a/src/discount.js b/src/discount.js
+    new file mode 100644
+    index 0000000..ded60c9
+    --- /dev/null
+    +++ b/src/discount.js
+    @@ -0,0 +1,9 @@
+    +"use strict";
+    +
+    +const PERCENT_BASE = 100;
+    +
+    +function discountedCents(cents, percentOff) {
+    +  return Math.round((cents * (PERCENT_BASE - percentOff)) / PERCENT_BASE);
+    +}
+    +
+    +module.exports = { discountedCents };
     diff --git a/src/format.js b/src/format.js
     index 67893de..560c3a9 100644
     --- a/src/format.js
@@ -67,6 +82,21 @@ execution:
     +}
     +
     +module.exports = { parseCopies };
+    diff --git a/test/discount.test.js b/test/discount.test.js
+    new file mode 100644
+    index 0000000..e0f2338
+    --- /dev/null
+    +++ b/test/discount.test.js
+    @@ -0,0 +1,9 @@
+    +"use strict";
+    +
+    +const test = require("node:test");
+    +const assert = require("node:assert/strict");
+    +const { discountedCents } = require("../src/discount");
+    +
+    +test("takes a percentage off an amount in cents", () => {
+    +  assert.equal(discountedCents(2000, 15), 1700);
+    +});
     diff --git a/test/format.test.js b/test/format.test.js
     index c99a86e..17a6bba 100644
     --- a/test/format.test.js
