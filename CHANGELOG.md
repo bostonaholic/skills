@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `cleaning-up-sessions` lists the worktrees, merged or gone local branches, session scratch trees, and dev servers a repository's agent sessions left behind, and removes the ones you approve; `freeing-disk-space` sends worktree space to it. [#239](https://github.com/bostonaholic/skills/pull/239)
+
 ## [0.116.0] - 2026-11-30
 
 ### Changed
@@ -13,9 +17,6 @@
 ### Changed
 
 - `updating-bostonaholic-skills` applies its plan without asking first; invoking the skill is the approval. [#236](https://github.com/bostonaholic/skills/pull/236)
-### Added
-
-- `cleaning-up-sessions` lists the worktrees, merged or gone local branches, session scratch trees, and dev servers a repository's agent sessions left behind, and removes the ones you approve; `freeing-disk-space` sends worktree space to it. [#TBD](https://github.com/bostonaholic/skills/pull/TBD)
 
 ## [0.114.0] - 2026-11-21
 
