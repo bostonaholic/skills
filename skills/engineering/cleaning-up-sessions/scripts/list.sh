@@ -91,7 +91,7 @@ default_local=${default#origin/}
 have_gh=0
 if command -v gh >/dev/null 2>&1; then have_gh=1; fi
 
-mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0; }
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0; }
 days_since() { echo $(((now - $1) / 86400)); }
 q() { printf '%q' "$1"; }
 row() { printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$@"; }
