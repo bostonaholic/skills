@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Skills and shared rules that demand evidence or proof now say "empirical" or "empirically", so a check that was run outranks a reading of code or docs.
+- Skills and shared rules that demand evidence or proof now say "empirical" or "empirically", so a check that was run outranks a reading of code or docs. [#240](https://github.com/bostonaholic/skills/pull/240)
 
 ## [0.115.0] - 2026-11-26
 
