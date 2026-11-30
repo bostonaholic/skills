@@ -14,7 +14,8 @@
 #
 #   kind      worktree, branch, scratch (a git tree under
 #             $CLEANUP_SCRATCH_ROOT/claude-*, default /private/tmp), or port
-#             (a listening process whose working directory is in the repo)
+#             (a listening process whose working directory is in the repo,
+#             other than a Claude Code session)
 #   age_days  whole days since the item last changed
 #   merged    yes when its tip is in the default branch or is the head of a
 #             merged pull request, else no
@@ -222,6 +223,9 @@ while IFS=$'\t' read -r pid port; do
     if [[ $cwd == "$t" || $cwd == "$t"/* ]] && ((${#t} > ${#owner})); then owner=$t; fi
   done <<<"$trees"
   [[ -n $owner ]] || continue
+  # A Claude Code session listens on a port too, and its worktree may already be gone.
+  comm=$(ps -o comm= -p "$pid" 2>/dev/null || true)
+  [[ ${comm##*/} == claude ]] && continue
   started=$(ps -o etime= -p "$pid" | awk '{ n = split($1, a, /[-:]/); d = (index($1, "-") ? a[1] : 0); print d + 0 }')
   if grep -qFx "$owner" <<<"$deleted_trees" || [[ ! -d $cwd ]]; then
     row port ":$port pid $pid ($cwd)" "$started" - stop "kill $pid"

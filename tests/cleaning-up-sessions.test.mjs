@@ -1,7 +1,8 @@
 // Fails when list.sh stops exiting 64 on a usage error or 69 on a missing tool; proposes
 // deleting a branch with unpushed commits or keeps a squash-merged one; proposes removing
 // an unmerged worktree or one changed in the last 7 days, or keeps a merged one older than
-// that; or stops printing a warning row for a scratch tree with a commit from the last day.
+// that; stops printing a warning row for a scratch tree with a commit from the last day; or
+// lists a Claude Code session as a dev server to stop.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -61,8 +62,10 @@ function repo(t) {
 }
 
 // A PATH with a fake gh that prints each `merged` SHA whose branch or SHA matches the
-// --head or --search value, a fake lsof that lists no listener, then the host PATH.
-function fakeBin(dir, merged = {}) {
+// --head or --search value, a fake lsof that lists each `listeners` entry
+// ({ pid, port, cwd, comm }) as a listening process, a fake ps that prints its
+// command and an elapsed time of one minute, then the host PATH.
+function fakeBin(dir, merged = {}, listeners = []) {
   const bin = join(dir, "bin");
   mkdirSync(bin);
   const table = Object.entries(merged)
@@ -79,8 +82,28 @@ done
 awk -v k="$key" '$1 == k || $2 == k { print $2 }' ${JSON.stringify(join(dir, "merged.txt"))}
 `,
   );
-  writeFileSync(join(bin, "lsof"), `#!${BASH}\nexit 0\n`);
-  for (const tool of ["gh", "lsof"]) chmodSync(join(bin, tool), 0o755);
+  const listen = listeners.map(({ pid, port }) => `p${pid}\\nn*:${port}`).join("\\n");
+  const cwds = listeners.map(({ pid, cwd }) => `${pid}) printf 'p${pid}\\nn%s\\n' '${cwd}' ;;`);
+  const comms = listeners.map(({ pid, comm }) => `${pid}) echo '${comm}' ;;`);
+  writeFileSync(
+    join(bin, "lsof"),
+    `#!${BASH}
+case " $* " in
+  *" -iTCP "*) printf '${listen}\\n' ;;
+  *) for a; do [ "$prev" = -p ] && pid=$a; prev=$a; done
+     case $pid in ${cwds.join(" ")} esac ;;
+esac
+`,
+  );
+  writeFileSync(
+    join(bin, "ps"),
+    `#!${BASH}
+for a; do [ "$prev" = -p ] && pid=$a; [ "$prev" = -o ] && field=$a; prev=$a; done
+if [ "$field" = etime= ]; then echo 01:00; exit 0; fi
+case $pid in ${comms.join(" ")} esac
+`,
+  );
+  for (const tool of ["gh", "lsof", "ps"]) chmodSync(join(bin, tool), 0o755);
   return `${bin}:${process.env.PATH}`;
 }
 
@@ -219,4 +242,22 @@ test("list.sh warns about a scratch tree with a commit from the last day", (t) =
   assert.equal(rowFor(rows, "warning", tree).action, "keep (commits in the last day)");
   assert.equal(rowFor(rows, "scratch", tree).command, "-");
   assert.ok(!rows.some((row) => row.kind === "warning" && row.target === stale));
+});
+
+test("list.sh proposes stopping a dev server in a removed worktree but never a Claude Code session", (t) => {
+  const { dir, work } = repo(t);
+  const gone = join(work, ".claude", "worktrees", "gone");
+  const { result, rows } = list(t, {
+    cwd: work,
+    path: fakeBin(dir, {}, [
+      { pid: 111, port: 3000, cwd: gone, comm: "/usr/local/bin/node" },
+      { pid: 222, port: 59429, cwd: gone, comm: "/Applications/Claude.app/Contents/MacOS/claude" },
+    ]),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const ports = rows.filter((row) => row.kind === "port");
+  assert.deepEqual(
+    ports.map((row) => [row.target, row.action, row.command]),
+    [[`:3000 pid 111 (${gone})`, "stop", "kill 111"]],
+  );
 });
