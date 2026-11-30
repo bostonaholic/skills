@@ -24,10 +24,15 @@
 #   0  pushed, and the remote branch is the local branch tip
 #   1  git is missing, <branch> does not exist, or ls-remote failed
 #   2  wrong argument count, or <lease> is neither an OID nor `none`
-#   3  the push failed: the lease was rejected because the remote moved, the
-#      push was not a fast-forward, or another push error. git's stderr is
-#      passed through. Nothing changed on the remote; do not retry
+#   3  the push failed and the remote branch moved: it no longer holds
+#      <lease>, or with `none` it now exists, so the lease or the
+#      fast-forward check rejected the push. git's stderr is passed through.
+#      Nothing changed on the remote; do not retry
 #   4  the push reported success but the remote branch is not the local tip
+#   5  the push failed and the remote branch still holds <lease>, or is still
+#      absent with `none`: a hook, authentication, network, or other push
+#      error, not a moved remote. The tail of git's stderr follows the reason.
+#      Nothing changed on the remote
 
 set -euo pipefail
 
@@ -72,17 +77,33 @@ command -v git >/dev/null 2>&1 || die 1 "missing required tool: git"
 local_oid=$(git rev-parse --verify --quiet "refs/heads/$branch^{commit}") ||
   die 1 "no local branch: $branch"
 
+read_remote_oid() {
+  remote_oid=$(git ls-remote "$push_remote" "refs/heads/$push_branch") ||
+    die 1 "git ls-remote $push_remote failed"
+  remote_oid=${remote_oid%%[[:space:]]*}
+}
+
+push_log=$(mktemp)
+trap 'rm -f "$push_log"' EXIT
+
 if [[ $lease == none ]]; then
-  git push -u "$push_remote" "$branch:$push_branch" >&2 ||
-    die 3 "push to $push_remote $push_branch failed; stop and report, do not retry"
+  push_args=(-u "$push_remote" "$branch:$push_branch")
+  expected_remote_oid=
 else
-  git push --force-with-lease="$push_branch:$lease" "$push_remote" "$branch:$push_branch" >&2 ||
-    die 3 "push to $push_remote $push_branch failed; the remote may have moved since $lease. Stop and report, do not retry"
+  push_args=(--force-with-lease="$push_branch:$lease" "$push_remote" "$branch:$push_branch")
+  expected_remote_oid=$lease
 fi
 
-remote_oid=$(git ls-remote "$push_remote" "refs/heads/$push_branch") ||
-  die 1 "git ls-remote $push_remote failed"
-remote_oid=${remote_oid%%[[:space:]]*}
+if ! git push "${push_args[@]}" 2>&1 | tee "$push_log" >&2; then
+  read_remote_oid
+  if [[ $remote_oid == "$expected_remote_oid" ]]; then
+    die 5 "push to $push_remote $push_branch failed, but the remote still holds ${expected_remote_oid:-no branch}, so the remote did not move. Stop and report this git output:
+$(tail -n 20 "$push_log")"
+  fi
+  die 3 "push to $push_remote $push_branch failed; the remote moved from ${expected_remote_oid:-no branch} to $remote_oid. Stop and report, do not retry"
+fi
+
+read_remote_oid
 [[ $remote_oid == "$local_oid" ]] ||
   die 4 "$push_remote $push_branch is ${remote_oid:-absent}, not the local tip $local_oid"
 

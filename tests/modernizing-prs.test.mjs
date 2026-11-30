@@ -3,8 +3,9 @@
 // repository no remote points at; when it reads the lease after the fetch, fetches
 // after a failed ancestry check, or first-pushes a branch that has a PR; when it
 // picks a remote by name instead of URL or miscounts merges; or when publish.sh
-// pushes without the lease, retries or masks a rejected push, or reports success
-// when the remote branch is not the local tip.
+// pushes without the lease, retries or masks a rejected push, blames a moved
+// remote when the remote still holds the lease, or reports success when the
+// remote branch is not the local tip.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -449,4 +450,31 @@ test("publish.sh exits 4 when the remote branch is not the local tip after the p
   const result = run(w, PUBLISH, ["feature", "origin", "feature", "none"]);
   assert.equal(result.status, 4);
   assert.match(result.stderr, new RegExp(`origin feature is ${base}, not the local tip`));
+});
+
+function failPrePush(w) {
+  const hook = join(w.work, ".git/hooks/pre-push");
+  writeFileSync(hook, "#!/usr/bin/env bash\necho 'pre-push: timed out' >&2\nexit 1\n");
+  chmodSync(hook, 0o755);
+}
+
+test("publish.sh exits 5 with git's stderr when a hook fails the push and the remote still holds the lease", (t) => {
+  const w = world(t);
+  git(w.work, "push", "-q", "-u", "origin", "feature");
+  const lease = git(w.work, "rev-parse", "HEAD");
+  git(w.work, "commit", "-q", "--amend", "-m", "rewritten");
+  failPrePush(w);
+  const result = run(w, PUBLISH, ["feature", "origin", "feature", lease]);
+  assert.equal(result.status, 5, result.stderr);
+  assert.match(result.stderr, /pre-push: timed out/);
+  assert.equal(git(w.remote, "rev-parse", "refs/heads/feature"), lease);
+});
+
+test("publish.sh exits 5 when a hook fails a first push and the remote branch is still absent", (t) => {
+  const w = world(t);
+  failPrePush(w);
+  const result = run(w, PUBLISH, ["feature", "origin", "feature", "none"]);
+  assert.equal(result.status, 5, result.stderr);
+  assert.match(result.stderr, /pre-push: timed out/);
+  assert.equal(git(w.remote, "branch", "--list", "feature"), "");
 });
