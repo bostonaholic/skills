@@ -92,8 +92,8 @@ replayed partner carries a change the base tip lacks.
 Run `"<skill-dir>/scripts/publish.sh" <BRANCH> <PUSH_REMOTE> <PUSH_BRANCH> <LEASE>`.
 
 - **Exit 0:** pushed, and the remote branch is the local tip.
-- **Exit 3:** the push was rejected (with a lease, the remote moved). Stop and
-  report git's stderr without retrying; never push with a bare `--force`.
+- **Exit 3 (remote moved) or 5 (push failed, remote unchanged, as on a hook
+  failure):** stop, report git's stderr, never retry or use a bare `--force`.
 - **Any other exit:** stop and report the reason from stderr.
 
 ## Report
