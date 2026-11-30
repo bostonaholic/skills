@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- `modernizing-prs` reports a failed push whose remote branch did not move, such as a pre-push hook failure, with its own exit code and git's output, instead of saying the remote may have moved. [#PR](https://github.com/bostonaholic/skills/pull/PR)
+- `modernizing-prs` reports a failed push whose remote branch did not move, such as a pre-push hook failure, with its own exit code and git's output, instead of saying the remote may have moved. [#245](https://github.com/bostonaholic/skills/pull/245)
 
 ## [0.119.0] - 2026-11-30
 
