@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.120.1] - 2026-11-30
+
 ### Fixed
 
 - `cleaning-up-sessions` shows a scratch tree with no commits at its real age instead of about 20787 days. [#247](https://github.com/bostonaholic/skills/pull/247)
@@ -1449,5 +1451,7 @@
 
 [0.119.0]: https://github.com/bostonaholic/skills/compare/v0.118.0...v0.119.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.120.0...HEAD
 [0.120.0]: https://github.com/bostonaholic/skills/compare/v0.119.0...v0.120.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.120.1...HEAD
+[0.120.1]: https://github.com/bostonaholic/skills/compare/v0.120.0...v0.120.1
