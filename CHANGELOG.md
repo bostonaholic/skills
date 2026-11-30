@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `cleaning-up-sessions` no longer lists a Claude Code session as a dev server to stop. [#TBD](https://github.com/bostonaholic/skills/pull/TBD)
+
 ## [0.117.0] - 2026-11-30
 
 ### Added
