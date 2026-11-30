@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.118.0] - 2026-11-30
+
 ### Changed
 
 - `watching-authored-prs` searches open and recently merged PRs for a fix before offering one for a check that also fails on the base branch. [#244](https://github.com/bostonaholic/skills/pull/244)
@@ -1419,5 +1421,7 @@
 
 [0.117.0]: https://github.com/bostonaholic/skills/compare/v0.116.0...v0.117.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.117.1...HEAD
 [0.117.1]: https://github.com/bostonaholic/skills/compare/v0.117.0...v0.117.1
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.118.0...HEAD
+[0.118.0]: https://github.com/bostonaholic/skills/compare/v0.117.1...v0.118.0
