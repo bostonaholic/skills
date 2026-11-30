@@ -84,10 +84,10 @@ when `MERGES` is above `0`, or the rebase flattens them. On a conflict:
 
 ## Verify, then publish
 
-Re-run every baseline check, then the [replay check](references/assessment.md#replay-check).
-Nothing reaches the remote while a passing check now fails, a conflict is
-undecided, `git range-diff` exits non-zero, or a PR commit or merge with no
-replayed partner carries a change the base tip lacks.
+Re-run every baseline check, then the [replay check](references/assessment.md#replay-check)
+and its [changelog rebase check](shared/changelog-rebase-check.md). Nothing reaches the
+remote while a passing check now fails, a conflict is undecided, `git range-diff` or the
+changelog check exits non-zero, or a PR commit or merge with no replayed partner carries a change the base tip lacks.
 
 Run `"<skill-dir>/scripts/publish.sh" <BRANCH> <PUSH_REMOTE> <PUSH_BRANCH> <LEASE>`.
 

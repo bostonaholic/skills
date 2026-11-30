@@ -35,6 +35,9 @@ Rebase only when `BEHIND` is above `0`:
    When it finishes pushed, continue; when it stops, stop and relay its
    report. If it is not installed, name the conflicting paths and end with
    `Next: /modernizing-prs <n>, then /landing-prs <n>`.
+3. After a clean rebase, run the [changelog rebase check](shared/changelog-rebase-check.md)
+   with `refs/remotes/<REMOTE>/<BASE_REF>`, and fix what it names before
+   pushing.
 
 ### Pre-merge steps and push
 

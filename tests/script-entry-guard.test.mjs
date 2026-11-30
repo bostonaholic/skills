@@ -16,6 +16,7 @@ const SCRIPTS = [
   ["shared/scripts", "resolve-transcript.mjs", [], 1],
   ["shared/scripts", "fetch-pr-feedback.mjs", ["--bogus"], 2],
   ["shared/scripts", "contention.mjs", ["--bogus"], 2],
+  ["shared/scripts", "changelog-rebase-check.mjs", [], 2],
   [`${E}/writing-playbooks/scripts`, "check-playbook.mjs", [], 2],
   ["skills/productivity/reflecting/scripts", "write-target.mjs", [], 1],
   ["skills/productivity/reflecting/scripts", "list-sessions.mjs", [], 1],
