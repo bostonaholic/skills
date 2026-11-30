@@ -1,6 +1,6 @@
 {
   "name": "bostonaholic",
-  "version": "0.116.0",
+  "version": "0.117.0",
   "description": "Matthew Boston's personal software engineering skills for coding agents.",
   "author": {
     "name": "Matthew Boston",
@@ -25,6 +25,7 @@
     "./skills/engineering/auditing-tests",
     "./skills/engineering/capturing-screenshots",
     "./skills/engineering/choosing-determinism",
+    "./skills/engineering/cleaning-up-sessions",
     "./skills/engineering/configuring-zsh",
     "./skills/engineering/cr",
     "./skills/engineering/diagnosing-react-code",
