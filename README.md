@@ -75,7 +75,7 @@ Say a quoted phrase, or ask in your own words, and the matching skill loads. A s
 | [`watching-authored-prs`](./skills/engineering/watching-authored-prs/SKILL.md)                             | "watch this PR"                      | user, model        | Watch your own PR for review feedback and CI.                                             |
 | [`watching-reviewed-prs`](./skills/engineering/watching-reviewed-prs/SKILL.md)                             | "watch this PR for review replies"   | user, model        | Watch a PR you reviewed and re-review each reply or fix.                                  |
 | [`writing-commit-messages`](./skills/engineering/writing-commit-messages/SKILL.md)                         | "write a commit message"             | user, model        | Write a 50/72 Conventional Commits message.                                               |
-| [`writing-no-comments`](./skills/engineering/writing-no-comments/SKILL.md)                                 | "no comments"                        | user, model        | Write code with no comments outside a short keep list.                                    |
+| [`writing-no-comments`](./skills/engineering/writing-no-comments/SKILL.md)                                 | "no comments"                        | user, model, skill | Write code with no comments outside a short keep list.                                    |
 | [`writing-playbooks`](./skills/engineering/writing-playbooks/SKILL.md)                                     | "write the playbook"                 | user, model        | Turn a resolved incident session into a runnable playbook.                                |
 | [`writing-technical-design-docs`](./skills/engineering/writing-technical-design-docs/SKILL.md)             | "write a design doc"                 | user, model        | Draft a directionally correct technical design doc.                                       |
 
@@ -93,7 +93,8 @@ Say a quoted phrase, or ask in your own words, and the matching skill loads. A s
 | [`reflecting`](./skills/productivity/reflecting/SKILL.md)                                       | "reflect"                          | user, model        | Mine a session or named sources for durable learnings.                  |
 | [`summarizing-shipped-work`](./skills/productivity/summarizing-shipped-work/SKILL.md)           | "what shipped?"                    | user, model        | Summarize merged PRs into a shipped-work report.                        |
 | [`writing-acceptance-criteria`](./skills/productivity/writing-acceptance-criteria/SKILL.md)     | "write acceptance criteria"        | user, model, skill | Write acceptance criteria that a check can prove.                       |
-| [`writing-prose`](./skills/productivity/writing-prose/SKILL.md)                                 | "write this up"                    | user, model        | Write plain, short prose for people.                                    |
+| [`writing-documentation`](./skills/productivity/writing-documentation/SKILL.md)                 | "document this"                    | user, model        | Write docs whose prose holds only what code cannot express.             |
+| [`writing-prose`](./skills/productivity/writing-prose/SKILL.md)                                 | "write this up"                    | user, model, skill | Write plain, short prose for people.                                    |
 | [`writing-system-prompts`](./skills/productivity/writing-system-prompts/SKILL.md)               | "write a system prompt"            | user, model        | Write or review a system prompt.                                        |
 
 <!-- generated:end -->

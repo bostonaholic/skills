@@ -78,6 +78,7 @@
     "./skills/productivity/reflecting",
     "./skills/productivity/summarizing-shipped-work",
     "./skills/productivity/writing-acceptance-criteria",
+    "./skills/productivity/writing-documentation",
     "./skills/productivity/writing-prose",
     "./skills/productivity/writing-system-prompts"
   ],

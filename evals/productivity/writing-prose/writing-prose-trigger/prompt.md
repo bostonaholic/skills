@@ -5,4 +5,4 @@ max_turns: 20
 timeout_seconds: 300
 ---
 
-Write the intro and quick-start section of the README for acme-sync, our internal CLI. It copies product records from the warehouse database to the storefront search index every 5 minutes, skips records that haven't changed since the last run, and logs each run to stdout as one JSON line. Install it with `npm install -g @acme/sync`, then run `acme-sync --once` to do a single pass. Paste the section in your reply.
+Write a short announcement for our #engineering channel introducing acme-sync, our new internal CLI. It copies product records from the warehouse database to the storefront search index every 5 minutes, so search results stop lagging the catalog by a day. Teams that ran the nightly export script can stop running it; it will be turned off at the end of the month. Paste the announcement in your reply.
