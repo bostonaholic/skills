@@ -23,6 +23,12 @@
 - `writing-prose` sends documentation work to `writing-documentation`. [#243](https://github.com/bostonaholic/skills/pull/243)
 - The shared code comments rules open with the rule that a comment, like other documentation, says in prose only what code cannot express. [#243](https://github.com/bostonaholic/skills/pull/243)
 
+## [0.117.1] - 2026-11-30
+
+### Fixed
+
+- `cleaning-up-sessions` no longer lists a Claude Code session as a dev server to stop. [#242](https://github.com/bostonaholic/skills/pull/242)
+
 ## [0.117.0] - 2026-11-30
 
 ### Added
