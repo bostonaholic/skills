@@ -6,7 +6,7 @@ The bar for every test that lands in a commit, and the bar reviewers hold change
 
 ## Value bar
 
-Every test costs time to read, run, and keep current. It pays for that only when it guards behavior a caller can see, a likely regression, or a contract that stands apart from the code. A bigger suite, a higher coverage number, or a green run is not progress without such a guard. A throwaway reproduction test deleted before the commit is evidence, not part of the suite.
+Every test costs time to read, run, and keep current. It pays for that only when it guards behavior a caller can see, a likely regression, or a contract that stands apart from the code. A bigger suite, a higher coverage number, or a green run is not progress without such a guard. A throwaway reproduction test deleted before the commit is empirical evidence, not part of the suite.
 
 ## Authoring gate
 
@@ -65,12 +65,12 @@ A bug-fix regression test goes red on the pre-fix code, and the red comes from t
 
 ## Prove a race with two connections
 
-A claimed race is proven by a test that reproduces it and fails before the fix, never by reading code. Drive each side on its own connection: a transactional test harness puts both sides on one connection, which hides the conflict. Gate the interleaving with explicit handoffs so it does not depend on the scheduler, then assert the surviving state. The handoffs make the outcome reachable; they are not the assertion.
+A claimed race is proven empirically, by a test that reproduces it and fails before the fix, never by reading code. Drive each side on its own connection: a transactional test harness puts both sides on one connection, which hides the conflict. Gate the interleaving with explicit handoffs so it does not depend on the scheduler, then assert the surviving state. The handoffs make the outcome reachable; they are not the assertion.
 
 Detect blocking by whether the second side completes within a timeout. Engine lock tables show only your own transactions without elevated privileges, so an empty result there is not evidence that nothing is locked.
 
 ## Prove a coverage gap by mutation
 
-To show a suite does not cover a behavior, delete the code that implements it and run the suite. A green run proves the gap. Restore the code at once.
+To show a suite does not cover a behavior, delete the code that implements it and run the suite. A green run proves the gap empirically. Restore the code at once.
 
 A mutation that turns many tests red proves nothing specific. The discriminating result is one mutation that fails exactly the test that claims the behavior, and no other.

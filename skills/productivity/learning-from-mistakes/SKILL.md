@@ -33,7 +33,7 @@ correction is clear, ask which one to codify.
   level that stops the mistake: architecture (one owner, one supported way,
   delete the old way), then types, then a lint or CI check whose error names
   what to use instead, then a test. If the pattern is already common, fail only
-  when a change adds more. Prove the check fails on the real mistake. End the
+  when a change adds more. Prove empirically that the check fails on the real mistake. End the
   rule with `Enforced by <check>.`; with no check, say why each level fails.
 - **Overlap**: if the rule exists and a check already catches the mistake,
   stop and name its file and section. If it exists with nothing enforcing it,

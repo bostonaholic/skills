@@ -74,7 +74,7 @@ The evidence bar, exact:
 
 - Each disposition rests on facts this run observed in code: a diff, the base
   history, or the files at the fetched base tip. Age, conflict count, and
-  sunk effort are never evidence.
+  sunk effort are never empirical evidence.
 - A PR change is on the base tip only when the code at the base tip holds it.
   `HEAD` as an ancestor of the base tip, an equal patch in base history, and a
   commit the rebase drops only point at where to read; a later base commit can

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.116.0] - 2026-11-30
+
+### Changed
+
+- Skills and shared rules that demand evidence or proof now say "empirical" or "empirically", so a check that was run outranks a reading of code or docs. [#240](https://github.com/bostonaholic/skills/pull/240)
+
 ## [0.115.0] - 2026-11-26
 
 ### Changed
@@ -1391,5 +1397,7 @@
 
 [0.114.0]: https://github.com/bostonaholic/skills/compare/v0.113.0...v0.114.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.115.0...HEAD
 [0.115.0]: https://github.com/bostonaholic/skills/compare/v0.114.0...v0.115.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.116.0...HEAD
+[0.116.0]: https://github.com/bostonaholic/skills/compare/v0.115.0...v0.116.0

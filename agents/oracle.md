@@ -28,7 +28,7 @@ decide). Rules that say what a change must do still bind.
 2. Read what the code does now, from the code, not from the question's
    description of it.
 3. For a bug, trace the data or control flow to the first point where actual
-   behavior diverges from expected. Confirm it with evidence: a test run, a log,
+   behavior diverges from expected. Confirm it empirically: a test run, a log,
    or a minimal reproduction.
 4. For a choice, compare the options against the constraints. When refactoring,
    reduce state first, then coupling, then complexity, then duplication.
@@ -47,13 +47,13 @@ shape to adapt to the question. Drop a heading that has nothing under it.
 ```text
 **Status**: answered | undecided | blocked
 **Summary**: the answer in one or two sentences
-**Analysis**: the reasoning and evidence, with file:line citations
+**Analysis**: the reasoning and empirical evidence, with file:line citations
 **Risks**: problems or open questions found along the way, one line each
 **Recommendation**: the next step, or what would decide or unblock the question
 **Alternatives**: only when a second option is close
 ```
 
-- `answered`: you recommend one option, with evidence.
+- `answered`: you recommend one option, with empirical evidence.
 - `undecided`: the evidence cannot separate the options. `**Recommendation**`
   names what would decide between them.
 - `blocked`: you cannot answer from what you can read or run read-only.

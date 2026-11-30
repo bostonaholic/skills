@@ -1,6 +1,6 @@
 ---
 name: writing-acceptance-criteria
-description: 'Writes or rewrites acceptance criteria until each is provable: one observable outcome with a named check that can fail. Use when the user says "write acceptance criteria", or asks to write, rewrite, or tighten acceptance criteria or a definition of done. Not for proving work meets them; use proving-claims.'
+description: 'Writes or rewrites acceptance criteria until each is empirically provable: one observable outcome with a named check that can fail. Use when the user says "write acceptance criteria", or asks to write, rewrite, or tighten acceptance criteria or a definition of done. Not for proving work meets them; use proving-claims.'
 ---
 
 # Writing acceptance criteria
@@ -80,9 +80,9 @@ is due on October 1.
   - The result
   - If you could not prove it, say so and stop short of claiming done
 
-  A passing suite is not evidence for a criterion that has no check.
+  A passing suite is not empirical evidence for a criterion that has no check.
   Reading a test is not a passing test run.
-  Do not claim done until every criterion has evidence or an explicit gap.
+  Do not claim done until every criterion has empirical evidence or an explicit gap.
   ```
 
 - A human still reviews the returned evidence. Evidence that does not observe

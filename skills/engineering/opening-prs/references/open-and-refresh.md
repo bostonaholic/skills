@@ -111,7 +111,7 @@ Read the PR's title and body with
 `gh pr view <pr> --json title,body`. Then rewrite the body so every template
 section matches the pushed diff:
 
-- Keep claims only when evidence supports them. Label evidence from earlier
+- Keep claims only when empirical evidence supports them. Label evidence from earlier
   commits, and name the coverage that no check proves for the pushed commits.
 - When the inputs file has `## Capture gap` and the body keeps a
   `## Screenshots` section, the gap bullet also says that section shows an
