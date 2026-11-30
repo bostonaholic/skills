@@ -16,7 +16,7 @@
 
 ### Changed
 
-- `writing-prose` and the shared code comments rules say documentation, comments included, puts in prose only what code cannot express.
+- `writing-prose` and the shared code comments rules say documentation, comments included, puts in prose only what code cannot express. [#243](https://github.com/bostonaholic/skills/pull/243)
 
 ## [0.117.0] - 2026-11-30
 
