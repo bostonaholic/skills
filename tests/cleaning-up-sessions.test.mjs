@@ -1,8 +1,9 @@
 // Fails when list.sh stops exiting 64 on a usage error or 69 on a missing tool; proposes
 // deleting a branch with unpushed commits or keeps a squash-merged one; proposes removing
 // an unmerged worktree or one changed in the last 7 days, or keeps a merged one older than
-// that; stops printing a warning row for a scratch tree with a commit from the last day; or
-// lists a Claude Code session as a dev server to stop.
+// that; stops printing a warning row for a scratch tree with a commit from the last day;
+// ages a scratch tree with no commits from 1970; or lists a Claude Code session as a dev
+// server to stop.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -242,6 +243,22 @@ test("list.sh warns about a scratch tree with a commit from the last day", (t) =
   assert.equal(rowFor(rows, "warning", tree).action, "keep (commits in the last day)");
   assert.equal(rowFor(rows, "scratch", tree).command, "-");
   assert.ok(!rows.some((row) => row.kind === "warning" && row.target === stale));
+});
+
+test("list.sh ages a scratch tree with no commits by its .git directory", (t) => {
+  const { dir, work } = repo(t);
+  const base = existsSync("/private/tmp") ? "/private/tmp" : tmpdir();
+  const root = scratch(t, base);
+  const encoded = work.replaceAll(/[/.]/g, "-");
+  const empty = join(root, "claude-501", encoded, "s", "scratchpad", "empty");
+  mkdirSync(empty, { recursive: true });
+  git(empty, ["init", "-q", "-b", "main"]);
+  utimesSync(join(empty, ".git"), OLD, OLD);
+
+  const { result, rows } = list(t, { cwd: work, path: fakeBin(dir), scratchRoot: root });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(rowFor(rows, "scratch", empty).age, "30");
+  assert.ok(!rows.some((row) => row.kind === "warning" && row.target === empty));
 });
 
 test("list.sh proposes stopping a dev server in a removed worktree but never a Claude Code session", (t) => {

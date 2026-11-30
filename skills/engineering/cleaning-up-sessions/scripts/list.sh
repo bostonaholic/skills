@@ -193,10 +193,9 @@ for top in "$scratch_root"/claude-*/"$encoded"*; do
   [[ -d $top ]] || continue
   while IFS= read -r gitpath; do
     tree=${gitpath%/.git}
-    newest=$(git -C "$tree" log --all -1 --format=%ct 2>/dev/null || echo 0)
-    newest=${newest:-0}
-    age=$(days_since "$newest")
-    if ((now - newest < 86400)); then
+    newest=$(git -C "$tree" log --all -1 --format=%ct 2>/dev/null || true)
+    age=$(days_since "${newest:-$(mtime "$gitpath")}")
+    if [[ -n $newest ]] && ((now - newest < 86400)); then
       row warning "$tree" "$(((now - newest) / 3600))h" - "keep (commits in the last day)" -
       row scratch "$tree" "$age" - "keep (commits in the last day)" -
     elif [[ -f $gitpath ]]; then
