@@ -21,7 +21,7 @@ tool is what makes the work checkable.
    - a generator for repetitive files
    - a query over dumped data, such as a SQLite table, for analysis
    - a rerunnable check for verification
-3. **Prove the tool.** Run it on the hand-done unit and diff the result
+3. **Prove the tool empirically.** Run it on the hand-done unit and diff the result
    against the hand version. Fix the tool until the diff is empty.
 4. **Make it safe to rerun.** A second run over finished units changes
    nothing.

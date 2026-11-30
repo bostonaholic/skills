@@ -25,7 +25,7 @@ interview ends in a problem statement the user confirms, never a solution.
   search, start a read-only subagent where available, otherwise search
   inline. Give it fresh context, never a fork of the parent conversation,
   so only its findings return.
-- Push for evidence over belief: a measurement, an incident, a user quote,
+- Push for empirical evidence over belief: a measurement, an incident, a user quote,
   or a count. Mark a claim with no evidence as an assumption.
 - Never fill a gap silently. Every unknown becomes a question or an entry
   under open questions.

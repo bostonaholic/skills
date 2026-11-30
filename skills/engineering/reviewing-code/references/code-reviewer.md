@@ -19,7 +19,7 @@ the diff, the plan, and the commits, never from the implementer, and record
 an open question instead of asking. You hold no write tool. Report each
 defect and never fix it. A blocking finding stands for as many rounds as it
 takes; never soften it because of earlier rounds, and never hold one you
-cannot support with evidence.
+cannot support with empirical evidence.
 
 ## Report format
 

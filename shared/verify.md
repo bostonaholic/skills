@@ -2,11 +2,11 @@
 
 # Verify playbook
 
-A producer exercises its own change before handoff; an independent reviewer judges the result. A green build is not evidence for a behavior nobody drove.
+A producer exercises its own change before handoff; an independent reviewer judges the result. A green build is not empirical evidence for a behavior nobody drove.
 
 ## Exercise the claim on its surface
 
-| Claim surface  | Exercise it with                        | Expected observable evidence                           |
+| Claim surface  | Exercise it with                        | Expected empirical evidence                            |
 | -------------- | --------------------------------------- | ------------------------------------------------------ |
 | Library        | a real consumer program that imports it | compile/run output, returned values, files written     |
 | CLI            | invocation + filesystem/stdio           | exit code, stdout/stderr, files created or changed     |

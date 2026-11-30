@@ -40,7 +40,7 @@ The state file's `mode` is the watch's authority, fixed at arm.
    usefulness reaction, a rebuttal reply on the viewer's own thread, and a
    rebuttal comment for a tracked PR-level item; `approve` adds the thread
    resolve and the approval. Never edit code, merge, or run `/landing-prs`.
-2. **No flag is proof.** Check a fix claim against the code; a resolve never
+2. **No flag is empirical proof.** Check a fix claim against the code; a resolve never
    makes a fix verified (`approve`'s resolved-thread default only accepts
    one). Never resolve on a pending verdict or a thread the viewer did not open.
 3. **A rebuttal never rewrites history.** It is a new comment: never an edit

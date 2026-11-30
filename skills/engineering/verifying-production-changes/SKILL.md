@@ -54,7 +54,7 @@ never re-run the task in write mode or repair data. Report discrepancies.
 - **Check one fleet-wide invariant:** the population the task was meant to
   eliminate is now empty. That count covers every row the sample missed.
 - **Reconcile the report's totals** against post-change counts.
-- **Name the evidence:** report-vs-actual agreement plus an empty invariant is
+- **Name the empirical evidence:** report-vs-actual agreement plus an empty invariant is
   strong, but it is not a row-level pre-image. Without one there is no
   independent record of what deleted rows contained. Say which you have.
 

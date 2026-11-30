@@ -6,7 +6,7 @@ description: Writes down the premise that repeated failed fixes share and tests 
 # Test the Premise
 
 When two or more fixes that share one premise fail the same check, suspect
-the premise, not the fixes. Each failed fix is evidence against the belief it
+the premise, not the fixes. Each failed fix is empirical evidence against the belief it
 assumed. A third fix on that belief spends effort where the evidence says the
 cause is not.
 

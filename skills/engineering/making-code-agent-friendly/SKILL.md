@@ -11,7 +11,7 @@ argument-hint: "[audit [<path>...] | review [<diff target>] | refactor <finding>
 
 - Code is clean for agents when it is safe for autonomous change at scale:
   hundreds of agents, each in its own branch, finding code by search, unable
-  to ask the author, trusting only what a check proves.
+  to ask the author, trusting only what a check proves empirically.
 - The [red flags](references/red-flags.md) (AF1 to AF19) are what to find,
   each with its detection signal and false positives.
 - The [principles](references/principles.md) (P1 to P11) are the target
@@ -93,7 +93,7 @@ unchanged, per the [code standards](shared/code-standards.md).
 3. **Migrate.** Move entries or callers over in small changes, one module at
    a time.
 4. **Contract.** Delete the old shape in its own change, once nothing uses it.
-5. **Prove** after each change. Rerun the same tests, formatter, and linter;
+5. **Prove it empirically** after each change. Rerun the same tests, formatter, and linter;
    on failure, fix or revert, never weaken a test. For a contention fix, name
    which future change now adds a file instead of editing a shared one.
 
