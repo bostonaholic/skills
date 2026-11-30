@@ -2,18 +2,6 @@
 
 ## [Unreleased]
 
-## [0.118.0] - 2026-11-30
-
-### Changed
-
-- `watching-authored-prs` searches open and recently merged PRs for a fix before offering one for a check that also fails on the base branch. [#244](https://github.com/bostonaholic/skills/pull/244)
-
-## [0.117.1] - 2026-11-30
-
-### Fixed
-
-- `cleaning-up-sessions` no longer lists a Claude Code session as a dev server to stop. [#242](https://github.com/bostonaholic/skills/pull/242)
-
 ### Added
 
 - `writing-documentation` writes and edits documentation, doc comments included, so its prose holds only what code cannot express. [#243](https://github.com/bostonaholic/skills/pull/243)
@@ -22,6 +10,12 @@
 
 - `writing-prose` sends documentation work to `writing-documentation`. [#243](https://github.com/bostonaholic/skills/pull/243)
 - The shared code comments rules open with the rule that a comment, like other documentation, says in prose only what code cannot express. [#243](https://github.com/bostonaholic/skills/pull/243)
+
+## [0.118.0] - 2026-11-30
+
+### Changed
+
+- `watching-authored-prs` searches open and recently merged PRs for a fix before offering one for a check that also fails on the base branch. [#244](https://github.com/bostonaholic/skills/pull/244)
 
 ## [0.117.1] - 2026-11-30
 
