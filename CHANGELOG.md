@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.121.0] - 2026-11-30
+
+### Added
+
+- `reviewing-code` checks every diff against the project's stated purpose in its root `VISION.md`, `README.md`, `AGENTS.md`, or `CLAUDE.md`, and flags cruft, feature bloat, unneeded edge-case handling, and unneeded complexity, each as a non-blocking suggestion. [#248](https://github.com/bostonaholic/skills/pull/248)
+
 ## [0.120.1] - 2026-11-30
 
 ### Fixed
@@ -1453,5 +1459,7 @@
 
 [0.120.0]: https://github.com/bostonaholic/skills/compare/v0.119.0...v0.120.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.120.1...HEAD
 [0.120.1]: https://github.com/bostonaholic/skills/compare/v0.120.0...v0.120.1
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.121.0...HEAD
+[0.121.0]: https://github.com/bostonaholic/skills/compare/v0.120.1...v0.121.0
