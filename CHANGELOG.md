@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `reviewing-code` checks every diff against the project's stated purpose in its root `VISION.md`, `README.md`, `AGENTS.md`, or `CLAUDE.md`, and flags cruft, feature bloat, unneeded edge-case handling, and unneeded complexity, each as a non-blocking suggestion. [#248](https://github.com/bostonaholic/skills/pull/248)
+
 ## [0.120.1] - 2026-11-30
 
 ### Fixed
@@ -97,10 +101,6 @@
 ### Changed
 
 - `watching-authored-prs` names `gh stack push` instead of `gt submit` as its example of a repository-specific push command. [#227](https://github.com/bostonaholic/skills/pull/227)
-
-### Added
-
-- `reviewing-code` checks every diff against the project's stated purpose in its root `VISION.md`, `README.md`, `AGENTS.md`, or `CLAUDE.md`, and flags cruft, feature bloat, unneeded edge-case handling, and unneeded complexity, each as a non-blocking suggestion. [#248](https://github.com/bostonaholic/skills/pull/248)
 
 ## [0.111.0] - 2026-11-19
 
