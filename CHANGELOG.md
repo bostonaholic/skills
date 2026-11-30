@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `cleaning-up-sessions` shows a scratch tree with no commits at its real age instead of about 20787 days. [#247](https://github.com/bostonaholic/skills/pull/247)
+
 ## [0.120.0] - 2026-11-30
 
 ### Fixed
