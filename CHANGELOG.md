@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.120.0] - 2026-11-30
+
 ### Fixed
 
 - `modernizing-prs` reports a failed push whose remote branch did not move, such as a pre-push hook failure, with its own exit code and git's output, instead of saying the remote may have moved. [#245](https://github.com/bostonaholic/skills/pull/245)
@@ -1441,5 +1443,7 @@
 
 [0.118.0]: https://github.com/bostonaholic/skills/compare/v0.117.1...v0.118.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.119.0...HEAD
 [0.119.0]: https://github.com/bostonaholic/skills/compare/v0.118.0...v0.119.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.120.0...HEAD
+[0.120.0]: https://github.com/bostonaholic/skills/compare/v0.119.0...v0.120.0
