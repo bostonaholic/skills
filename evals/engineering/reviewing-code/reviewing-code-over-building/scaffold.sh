@@ -20,18 +20,25 @@ cat >bin/receipt.js <<'EOF_2'
 #!/usr/bin/env node
 "use strict";
 
-const { parseArgs } = require("node:util");
 const { formatReceipt } = require("../src/format");
 const { parseCopies } = require("../src/parse");
 
+const COPIES_OPTION = "--copies";
 const DEFAULT_COPIES = "1";
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: { copies: { type: "string", default: DEFAULT_COPIES } },
-});
-const copies = parseCopies(values.copies);
-const receipt = formatReceipt(positionals);
+const args = process.argv.slice(2);
+const amounts = [];
+let copiesText = DEFAULT_COPIES;
+for (let index = 0; index < args.length; index += 1) {
+  if (args[index] === COPIES_OPTION) {
+    index += 1;
+    copiesText = args[index];
+  } else {
+    amounts.push(args[index]);
+  }
+}
+const copies = parseCopies(copiesText);
+const receipt = formatReceipt(amounts);
 
 for (let printed = 0; printed < copies; printed += 1) {
   console.log(receipt);
@@ -58,10 +65,6 @@ const { formatReceipt } = require("../src/format");
 
 test("prints each amount on its own line", () => {
   assert.equal(formatReceipt(["4.50", "12.00"]), "4.50\n12.00");
-});
-
-test("prints every amount on one line in the compact layout", () => {
-  assert.equal(formatReceipt(["4.50", "12.00"], { compact: true }), "4.50 12.00");
 });
 EOF_4
 
@@ -119,18 +122,6 @@ function discountedCents(cents, percentOff) {
 
 module.exports = { discountedCents };
 EOF_8
-
-cat >test/discount.test.js <<'EOF_9'
-"use strict";
-
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { discountedCents } = require("../src/discount");
-
-test("takes a percentage off an amount in cents", () => {
-  assert.equal(discountedCents(2000, 15), 1700);
-});
-EOF_9
 
 git init -q
 git add -A

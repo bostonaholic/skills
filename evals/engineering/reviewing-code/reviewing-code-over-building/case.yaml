@@ -10,26 +10,32 @@ execution:
     git-diff-origin-main.diff:
     ```text
     diff --git a/bin/receipt.js b/bin/receipt.js
-    index bea0964..e7f6a97 100644
+    index bea0964..7da6661 100644
     --- a/bin/receipt.js
     +++ b/bin/receipt.js
-    @@ -1,6 +1,19 @@
-     #!/usr/bin/env node
+    @@ -2,5 +2,25 @@
      "use strict";
 
-    +const { parseArgs } = require("node:util");
      const { formatReceipt } = require("../src/format");
     +const { parseCopies } = require("../src/parse");
 
     -console.log(formatReceipt(process.argv.slice(2)));
+    +const COPIES_OPTION = "--copies";
     +const DEFAULT_COPIES = "1";
     +
-    +const { values, positionals } = parseArgs({
-    +  allowPositionals: true,
-    +  options: { copies: { type: "string", default: DEFAULT_COPIES } },
-    +});
-    +const copies = parseCopies(values.copies);
-    +const receipt = formatReceipt(positionals);
+    +const args = process.argv.slice(2);
+    +const amounts = [];
+    +let copiesText = DEFAULT_COPIES;
+    +for (let index = 0; index < args.length; index += 1) {
+    +  if (args[index] === COPIES_OPTION) {
+    +    index += 1;
+    +    copiesText = args[index];
+    +  } else {
+    +    amounts.push(args[index]);
+    +  }
+    +}
+    +const copies = parseCopies(copiesText);
+    +const receipt = formatReceipt(amounts);
     +
     +for (let printed = 0; printed < copies; printed += 1) {
     +  console.log(receipt);
@@ -82,33 +88,6 @@ execution:
     +}
     +
     +module.exports = { parseCopies };
-    diff --git a/test/discount.test.js b/test/discount.test.js
-    new file mode 100644
-    index 0000000..e0f2338
-    --- /dev/null
-    +++ b/test/discount.test.js
-    @@ -0,0 +1,9 @@
-    +"use strict";
-    +
-    +const test = require("node:test");
-    +const assert = require("node:assert/strict");
-    +const { discountedCents } = require("../src/discount");
-    +
-    +test("takes a percentage off an amount in cents", () => {
-    +  assert.equal(discountedCents(2000, 15), 1700);
-    +});
-    diff --git a/test/format.test.js b/test/format.test.js
-    index c99a86e..17a6bba 100644
-    --- a/test/format.test.js
-    +++ b/test/format.test.js
-    @@ -7,3 +7,7 @@ const { formatReceipt } = require("../src/format");
-     test("prints each amount on its own line", () => {
-       assert.equal(formatReceipt(["4.50", "12.00"]), "4.50\n12.00");
-     });
-    +
-    +test("prints every amount on one line in the compact layout", () => {
-    +  assert.equal(formatReceipt(["4.50", "12.00"], { compact: true }), "4.50 12.00");
-    +});
     diff --git a/test/parse.test.js b/test/parse.test.js
     new file mode 100644
     index 0000000..258b6fe
