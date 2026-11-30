@@ -15,7 +15,9 @@ failure during review do not authorize versioning. Read `docs/versioning.md`.
 
 1. Resolve the PR and its default base branch through `gh pr view` and
    `gh repo view`. Fetch the base successfully; require that its fetched tip is
-   an ancestor of this checkout's HEAD. If behind, rebase and re-enter this step.
+   an ancestor of this checkout's HEAD. If behind, rebase, run
+   `node shared/scripts/changelog-rebase-check.mjs origin/<base>` and fix what it
+   names, then re-enter this step.
    Require a clean working tree and ensure this checkout is the PR's branch.
 2. Choose the level from the distributed change. Before 1.0, observable changes
    (including breaking changes) use `minor`; internal, backward-compatible

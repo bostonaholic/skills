@@ -136,6 +136,10 @@ check". Octopus merges get no comparison on any git; list them the same way.
 Read each pair for the PR's intent. A non-zero exit blocks the push; report
 its stderr and the recovery commands.
 
+Then run the [changelog rebase check](shared/changelog-rebase-check.md) with
+`refs/remotes/<BASE_REMOTE>/<BASE>`. A non-zero exit blocks the push the same
+way.
+
 A PR commit with no replayed partner was dropped, which git does only when an
 equal patch is already in base history. Read the base tip:
 
