@@ -14,6 +14,10 @@
 
 - `cleaning-up-sessions` no longer lists a Claude Code session as a dev server to stop. [#242](https://github.com/bostonaholic/skills/pull/242)
 
+### Changed
+
+- `writing-prose` and the shared code comments rules say documentation, comments included, puts in prose only what code cannot express.
+
 ## [0.117.0] - 2026-11-30
 
 ### Added

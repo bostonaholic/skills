@@ -46,6 +46,17 @@ real uncertainty or scope, never to hedge against criticism.
 House style bans em dashes. Before delivering, search the text for `—` and
 rewrite each hit with a comma, period, colon, or parentheses.
 
+## Documentation says only what code cannot
+
+- Documentation, code comments included, puts in prose only what code cannot
+  express: why a decision was made and what it rejected, a rule that spans
+  files, a limit an outside system imposes, where things live.
+- Leave out what the code already says: signatures, fields, constant values,
+  the steps a function takes. Name the file or symbol and let the reader open
+  it.
+- If a name, a type, an assertion, or a test could hold the fact, put it there
+  and write no prose for it.
+
 ## No counts that go stale
 
 - Never state how many items a changing set holds ("our 12 services", "the
