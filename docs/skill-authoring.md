@@ -109,13 +109,14 @@ only what a frontier model would otherwise get wrong.
 
 ## E. Content
 
-| ID  | Rule                                                                                           |
-| --- | ---------------------------------------------------------------------------------------------- |
-| E1  | No time-sensitive or machine-specific facts. Keep history in a collapsed "Old patterns" block. |
-| E2  | One term per concept across a skill and its references.                                        |
-| E3  | Output templates state their strictness: exact, or a default to adapt.                         |
-| E4  | Concrete input and output examples where style matters.                                        |
-| E5  | Offer one default with an escape hatch, not a menu of options.                                 |
+| ID  | Rule                                                                                                                                                                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | No time-sensitive or machine-specific facts. Keep history in a collapsed "Old patterns" block.                                                                                                                                                 |
+| E2  | One term per concept across a skill and its references.                                                                                                                                                                                        |
+| E3  | Output templates state their strictness: exact, or a default to adapt.                                                                                                                                                                         |
+| E4  | Concrete input and output examples where style matters.                                                                                                                                                                                        |
+| E5  | Offer one default with an escape hatch, not a menu of options.                                                                                                                                                                                 |
+| E6  | A sentence that demands proof of behavior says "empirical" or "empirically": the agent must run or measure something, not read code or docs. Evidence that cannot be run, such as history, literature, or transcripts, stays plain "evidence". |
 
 ## F. Scripts and tools
 
