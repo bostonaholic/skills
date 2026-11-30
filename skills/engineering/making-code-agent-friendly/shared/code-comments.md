@@ -2,7 +2,7 @@
 
 # Code comments
 
-Every comment goes unless one of these keep clauses covers it:
+A comment is documentation, and documentation says in prose only what code cannot express. Every comment goes unless one of these keep clauses covers it:
 
 - a license or legal header
 - behavior forced by an external dependency, platform, vendor, or protocol the project cannot reshape, naming that source

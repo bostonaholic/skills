@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.119.0] - 2026-11-30
+
+### Added
+
+- `writing-documentation` writes and edits documentation, doc comments included, so its prose holds only what code cannot express. [#243](https://github.com/bostonaholic/skills/pull/243)
+
+### Changed
+
+- `writing-prose` sends documentation work to `writing-documentation`. [#243](https://github.com/bostonaholic/skills/pull/243)
+- The shared code comments rules open with the rule that a comment, like other documentation, says in prose only what code cannot express. [#243](https://github.com/bostonaholic/skills/pull/243)
+
 ## [0.118.0] - 2026-11-30
 
 ### Changed
@@ -1423,5 +1434,7 @@
 
 [0.117.1]: https://github.com/bostonaholic/skills/compare/v0.117.0...v0.117.1
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.118.0...HEAD
 [0.118.0]: https://github.com/bostonaholic/skills/compare/v0.117.1...v0.118.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.119.0...HEAD
+[0.119.0]: https://github.com/bostonaholic/skills/compare/v0.118.0...v0.119.0

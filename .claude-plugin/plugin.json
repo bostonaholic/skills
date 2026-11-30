@@ -1,6 +1,6 @@
 {
   "name": "bostonaholic",
-  "version": "0.118.0",
+  "version": "0.119.0",
   "description": "Matthew Boston's personal software engineering skills for coding agents.",
   "author": {
     "name": "Matthew Boston",
@@ -78,6 +78,7 @@
     "./skills/productivity/reflecting",
     "./skills/productivity/summarizing-shipped-work",
     "./skills/productivity/writing-acceptance-criteria",
+    "./skills/productivity/writing-documentation",
     "./skills/productivity/writing-prose",
     "./skills/productivity/writing-system-prompts"
   ],

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Writing Documentation"
+  short_description: "Write docs whose prose holds only what code cannot express"
+  default_prompt: "Use $writing-documentation to write or edit the requested documentation so its prose holds only what code cannot express."
