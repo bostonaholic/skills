@@ -39,6 +39,11 @@ Otherwise report "not attributable to this branch" and change nothing; flaky
 tests, runner and network faults the CI rerun step left, and missing secrets
 end here.
 
+When the same check also fails on the base branch, report that too. Before
+offering or starting a fix for the base, search the repository's open and
+recently merged PRs for one, by the failing check, test, or advisory ID. Link
+any match instead of writing a second fix.
+
 ## Fence and commit
 
 - Edit only editable files, with the smallest change that fixes the attributed
