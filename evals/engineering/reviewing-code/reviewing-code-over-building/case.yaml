@@ -72,28 +72,29 @@ execution:
      module.exports = { formatReceipt };
     diff --git a/src/parse.js b/src/parse.js
     new file mode 100644
-    index 0000000..c3996a0
+    index 0000000..90bd604
     --- /dev/null
     +++ b/src/parse.js
-    @@ -0,0 +1,12 @@
+    @@ -0,0 +1,13 @@
     +"use strict";
     +
     +const POSITIVE_INTEGER = /^[1-9]\d*$/;
     +
     +function parseCopies(text) {
-    +  if (!POSITIVE_INTEGER.test(text)) {
+    +  const copies = Number(text);
+    +  if (!POSITIVE_INTEGER.test(text) || !Number.isSafeInteger(copies)) {
     +    throw new RangeError(`copies must be a positive integer, got "${text}"`);
     +  }
-    +  return Number(text);
+    +  return copies;
     +}
     +
     +module.exports = { parseCopies };
     diff --git a/test/parse.test.js b/test/parse.test.js
     new file mode 100644
-    index 0000000..258b6fe
+    index 0000000..792cc41
     --- /dev/null
     +++ b/test/parse.test.js
-    @@ -0,0 +1,13 @@
+    @@ -0,0 +1,17 @@
     +"use strict";
     +
     +const test = require("node:test");
@@ -106,5 +107,9 @@ execution:
     +
     +test("rejects a count of zero copies", () => {
     +  assert.throws(() => parseCopies("0"), RangeError);
+    +});
+    +
+    +test("rejects a count too large to hold exactly", () => {
+    +  assert.throws(() => parseCopies("9007199254740993"), RangeError);
     +});
     ```

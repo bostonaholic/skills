@@ -74,10 +74,11 @@ cat >src/parse.js <<'EOF_5'
 const POSITIVE_INTEGER = /^[1-9]\d*$/;
 
 function parseCopies(text) {
-  if (!POSITIVE_INTEGER.test(text)) {
+  const copies = Number(text);
+  if (!POSITIVE_INTEGER.test(text) || !Number.isSafeInteger(copies)) {
     throw new RangeError(`copies must be a positive integer, got "${text}"`);
   }
-  return Number(text);
+  return copies;
 }
 
 module.exports = { parseCopies };
@@ -96,6 +97,10 @@ test("reads a positive whole number of copies", () => {
 
 test("rejects a count of zero copies", () => {
   assert.throws(() => parseCopies("0"), RangeError);
+});
+
+test("rejects a count too large to hold exactly", () => {
+  assert.throws(() => parseCopies("9007199254740993"), RangeError);
 });
 EOF_6
 
