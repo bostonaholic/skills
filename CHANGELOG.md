@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.121.1] - 2026-12-01
+
+### Fixed
+
+- `reviewing-code` says which tests count as demand for an addition, a plan's acceptance tests, so its need findings no longer conflict with the `Minimum scoped change` rule they cite. [#250](https://github.com/bostonaholic/skills/pull/250)
+
 ## [0.121.0] - 2026-11-30
 
 ### Added
@@ -1461,5 +1467,7 @@
 
 [0.120.1]: https://github.com/bostonaholic/skills/compare/v0.120.0...v0.120.1
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.121.0...HEAD
 [0.121.0]: https://github.com/bostonaholic/skills/compare/v0.120.1...v0.121.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.121.1...HEAD
+[0.121.1]: https://github.com/bostonaholic/skills/compare/v0.121.0...v0.121.1

@@ -125,9 +125,11 @@ quality.
   evidence its class lists below. A new unit that only its own tests call
   gives no caller evidence. Nor does a published interface: an export of a
   package not marked private, or an entry point for outside input. Evidence
-  inside the diff counts. A test the diff adds does not show need, and
-  stated intent is never evidence. A plan's acceptance test, or intent that
-  asks for the element or gives a reason, answers a finding. Code the diff
+  inside the diff counts. Stated intent is never evidence. A test the diff
+  adds does not show need: the tests that `Minimum scoped change` lets
+  demand an element are a plan's acceptance tests, not a test written to
+  exercise the element. A plan's acceptance test, or intent that asks for
+  the element or gives a reason, answers a finding. Code the diff
   leaves unused belongs to it, also when a re-review finds it outside
   `<last-head>..<head>`. Exempt what "Every rule reaches every surface",
   "Removed behavior has a history", or a `## Design` rule such as Dependency
