@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `reviewing-code` says which tests count as demand for an addition, a plan's acceptance tests, so its need findings no longer conflict with the `Minimum scoped change` rule they cite. [#250](https://github.com/bostonaholic/skills/pull/250)
+
 ## [0.121.0] - 2026-11-30
 
 ### Added
