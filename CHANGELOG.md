@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.122.0] - 2026-12-02
+
 ### Added
 
 - `naming-concepts` names an engineering phenomenon and the sentence that requests it. [#251](https://github.com/bostonaholic/skills/pull/251)
@@ -1480,5 +1482,7 @@
 
 [0.121.0]: https://github.com/bostonaholic/skills/compare/v0.120.1...v0.121.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.121.1...HEAD
 [0.121.1]: https://github.com/bostonaholic/skills/compare/v0.121.0...v0.121.1
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.122.0...HEAD
+[0.122.0]: https://github.com/bostonaholic/skills/compare/v0.121.1...v0.122.0
