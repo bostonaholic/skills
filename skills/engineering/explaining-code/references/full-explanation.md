@@ -33,6 +33,8 @@ When the code has an error, fallback, or degradation path, include a section
 titled **Fallbacks and Failures**: the decisions that determine whether
 execution fails fast, degrades, or falls back, grounded in the branch or
 error-handling code, so the reviewer can judge whether that behavior fits.
+When the path drops a feature and keeps the core working, name it graceful
+degradation: when a dependency fails, lose features but keep the core working.
 Omit it only when no such path exists; never invent hypothetical ones.
 
 ## Examples, tables, and diagrams

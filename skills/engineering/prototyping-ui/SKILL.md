@@ -31,6 +31,12 @@ why.
 - **Opinion, not data.** The comparison is expert review against usability
   heuristics, not user testing. Say so, and name what a real test with
   users should check.
+- **Name the interface property.** When a variant waits on something, keeps
+  working through a dependency failure, or hides a path, name which of
+  perceived latency, optimistic UI, graceful degradation, progressive
+  disclosure, and information scent it serves or breaks. Read
+  [interface terms](references/interface-terms.md) for the definitions. Name
+  none when the task has no wait, no dependency failure, and no hidden path.
 
 ## Steps
 
