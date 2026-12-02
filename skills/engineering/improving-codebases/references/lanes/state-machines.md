@@ -14,6 +14,7 @@ artifacts: .tla, .cfg
 - [Find](#find)
 - [Make](#make)
 - [Review](#review)
+- [Properties this lane does not check](#properties-this-lane-does-not-check)
 
 ## Find
 
@@ -112,3 +113,21 @@ Give the reviewer these neutral claims to refute:
 
 For a rejected finding, the main session adds `\* UNCHECKED: <reason>` as the
 first line of each spec this finding's make step wrote.
+
+## Properties this lane does not check
+
+The spec checks safety invariants. These properties are separate requests.
+Name the one the code is actually about, and do not encode it as another
+invariant or by removing `-deadlock` from the TLC run.
+
+- **Liveness.** A guarantee that something good eventually happens (e.g.
+  every request eventually gets a response). A state invariant cannot say
+  this.
+- **Deadlock freedom.** No reachable state where every thread waits on
+  another; the system can always make progress. TLC's `-deadlock` flag,
+  which this lane passes, allows a state with no successor. A finished
+  workflow is that state, not every thread waiting on another.
+- **Linearizability.** Every operation appears to take effect atomically at
+  a single instant between its invocation and response, so the system
+  behaves like one copy. A status variable's transitions are not a
+  concurrent history.

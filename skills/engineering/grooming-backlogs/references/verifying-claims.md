@@ -24,8 +24,8 @@ facts, tracker reads, and the project's own documented check commands.
 
 ## Outcomes
 
-- **claims hold**: every checked claim holds (vacuously when none is
-  checkable; say so).
+- **claims hold**: every checked claim holds (vacuously true when none is
+  checkable: a universal claim over an empty set is true; say so).
 - **partially stale**: some claims fail. A cited PR or commit that does not
   exist is a finding, not an error.
 - **premise evaporated**: the reason the issue exists is gone. It becomes a

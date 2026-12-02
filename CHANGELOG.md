@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- `naming-concepts` names an engineering phenomenon and the sentence that requests it. [#251](https://github.com/bostonaholic/skills/pull/251)
+
+### Changed
+
+- `prototyping-ui` names perceived latency, optimistic UI, graceful degradation, progressive disclosure, and information scent when a variant waits, survives a dependency failure, or hides a path. [#251](https://github.com/bostonaholic/skills/pull/251)
+- `explaining-code` names graceful degradation when a path drops a feature and keeps the core working. [#251](https://github.com/bostonaholic/skills/pull/251)
+- The testing rules call a pass over an empty set vacuously true, and `grooming-backlogs` uses that name when no claim is checkable. [#251](https://github.com/bostonaholic/skills/pull/251)
+- `improving-codebases` names liveness, deadlock freedom, and linearizability as properties a state-machine spec does not check. [#251](https://github.com/bostonaholic/skills/pull/251)
+
 ## [0.121.1] - 2026-12-01
 
 ### Fixed
