@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.124.0] - 2026-12-04
+
 ### Added
 
 - `adding-game-feel` finds where a game or interface feels dead and adds named motion and interaction feedback, such as press feedback, easing, hitstop, and coyote time. [#253](https://github.com/bostonaholic/skills/pull/253)
@@ -1496,5 +1498,7 @@
 
 [0.122.0]: https://github.com/bostonaholic/skills/compare/v0.121.1...v0.122.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.123.0...HEAD
 [0.123.0]: https://github.com/bostonaholic/skills/compare/v0.122.0...v0.123.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.124.0...HEAD
+[0.124.0]: https://github.com/bostonaholic/skills/compare/v0.123.0...v0.124.0
