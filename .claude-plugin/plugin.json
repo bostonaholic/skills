@@ -16,6 +16,7 @@
     "audits"
   ],
   "skills": [
+    "./skills/engineering/adding-game-feel",
     "./skills/engineering/addressing-pr-comments",
     "./skills/engineering/attaching-pr-screenshots",
     "./skills/engineering/auditing-agent-token-usage",

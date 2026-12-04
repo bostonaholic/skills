@@ -7,6 +7,9 @@
 ### Changed
 
 - `stacking-prs` no longer suggests a branch naming pattern for stack layers. [#254](https://github.com/bostonaholic/skills/pull/254)
+### Added
+
+- `adding-game-feel` finds where a game or interface feels dead and adds named motion and interaction feedback, such as press feedback, easing, hitstop, and coyote time. [#253](https://github.com/bostonaholic/skills/pull/253)
 
 ## [0.122.0] - 2026-12-02
 

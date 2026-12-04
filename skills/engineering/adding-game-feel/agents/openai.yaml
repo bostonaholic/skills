@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adding Game Feel"
+  short_description: "Add motion and interaction feedback so a game or UI feels alive"
+  default_prompt: "Use $adding-game-feel to find where this game or interface feels dead and add named motion and interaction feedback."
