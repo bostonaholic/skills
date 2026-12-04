@@ -26,7 +26,8 @@ dead, then add the named technique that fixes each spot.
   durations, game loop, and audio system. Add no dependency without asking.
 - Respect `prefers-reduced-motion` (or the game's motion or screen-shake
   setting). Under it, keep the feedback and drop travel, shake, parallax,
-  and looping idle motion. Never drop information that a state changed.
+  looping idle motion, and impact-frame flashes. Never drop information
+  that a state changed. Never flash more than three times a second.
 - Stay smooth. In a browser, animate `transform` and `opacity`, not layout
   properties. In a game, tie motion to delta time, not frame count, except
   hitstop and impact frames, which count frames on purpose.

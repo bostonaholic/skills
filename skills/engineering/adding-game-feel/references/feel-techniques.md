@@ -65,7 +65,10 @@ Use when a hit, collision, or landing has no weight.
   freeze with the hit: about 2 frames for a light hit, up to about 10 for a
   heavy one.
 - **Impact frame.** A single high-contrast frame (inverted/flashed) at the
-  moment of contact to sell the hit. This is not the freeze.
+  moment of contact to sell the hit. This is not the freeze. Under reduced
+  motion or a flash setting, replace the flash with a low-contrast tint on
+  the target only. Never flash more than three times a second, so rapid hits
+  share one flash.
 - **Screen shake.** Displacing the camera for a short time on a large impact,
   with strength that decays to zero. Drive it from a trauma value that hits
   add to and time drains, and offset by noise, not random jumps each frame.
