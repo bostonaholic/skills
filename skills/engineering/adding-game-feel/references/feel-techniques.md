@@ -22,7 +22,9 @@ Use when an input or a wait has no visible answer.
 - **Perceived latency.** How slow something feels versus measured ms;
   spinners, skeletons, and instant feedback shrink it. This is not the
   measured millisecond count, and it is not optimistic UI. Show nothing for
-  waits under about 100 ms, a spinner or skeleton beyond that.
+  waits under about 100 ms, a spinner or skeleton beyond that. Under
+  reduced motion the spinner stops rotating: show a static busy state or
+  text such as "Adding…" instead.
 - **Optimistic UI.** Apply the change locally before the server confirms,
   then reconcile or roll back on failure. This is not a faster server, and
   it is not perceived latency.
