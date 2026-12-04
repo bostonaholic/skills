@@ -40,9 +40,10 @@ dead, then add the named technique that fixes each spot.
    removal, wait, hit, jump, landing), what the user sees now, and the dead
    spot, if any. A dead spot is an input with no visible answer within
    100 ms, a state change that snaps, or a wait with nothing moving.
-3. Pick one technique per dead spot from the reference, at most five per
-   pass, ranked by how often the user hits that interaction. Say which you
-   left for later.
+3. Pick techniques from the reference. Every technique the user asked for
+   or that fixes a problem they named goes in, whatever the count. Add at
+   most five more of your own, ranked by how often the user hits that
+   interaction, and say which you left for later.
 4. Implement them. Put shared durations and easings in one place: the
    project's tokens, or constants beside the code when it has none.
 5. Check empirically. When a browser tool is available, open the page,
@@ -53,6 +54,8 @@ dead, then add the named technique that fixes each spot.
    frame-count timing. Reread every flash for these: it lasts one frame,
    it never plays under reduced motion, and a cooldown of at least 333 ms
    in code keeps it to three a second. Fix what fails and check again.
-6. Report, adapting the wording: a table with one row per change (the
-   interaction, the term, what it now does, and the duration or frame
-   count), how to try it, and the techniques left for a later pass.
+6. Report, adapting the wording: a table with one row per technique (the
+   interaction, the term spelled exactly as the reference's bold name,
+   such as input buffering and never jump buffering, what it now does, and
+   the duration or frame count), how to try it, and the techniques left
+   for a later pass.
