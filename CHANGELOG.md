@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.123.0] - 2026-12-04
+
 ### Changed
 
 - `stacking-prs` no longer suggests a branch naming pattern for stack layers. [#254](https://github.com/bostonaholic/skills/pull/254)
@@ -1488,5 +1490,7 @@
 
 [0.121.1]: https://github.com/bostonaholic/skills/compare/v0.121.0...v0.121.1
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.122.0...HEAD
 [0.122.0]: https://github.com/bostonaholic/skills/compare/v0.121.1...v0.122.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.123.0...HEAD
+[0.123.0]: https://github.com/bostonaholic/skills/compare/v0.122.0...v0.123.0
