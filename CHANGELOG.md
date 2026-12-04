@@ -4,21 +4,7 @@
 
 ### Changed
 
-- `stacking-prs` no longer suggests a branch naming pattern for stack layers. [#254 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
-  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
-  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
-  - Events carry no details; read the pull request to see what changed.
-  - It misses changes made before it starts, so read the pull request once it is running.
-  - See `gh event listen --help` for other event types.
-  - Event subscriptions are in preview and may not be enabled for your account.](https://github.com/bostonaholic/skills/pull/254
-hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
-    gh event listen --resource https://github.com/bostonaholic/skills/pull/254 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
-  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
-  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
-  - Events carry no details; read the pull request to see what changed.
-  - It misses changes made before it starts, so read the pull request once it is running.
-  - See `gh event listen --help` for other event types.
-  - Event subscriptions are in preview and may not be enabled for your account.)
+- `stacking-prs` no longer suggests a branch naming pattern for stack layers. [#254](https://github.com/bostonaholic/skills/pull/254)
 
 ## [0.122.0] - 2026-12-02
 
