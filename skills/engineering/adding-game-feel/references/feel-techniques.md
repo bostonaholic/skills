@@ -67,8 +67,9 @@ Use when a hit, collision, or landing has no weight.
 - **Impact frame.** A single high-contrast frame (inverted/flashed) at the
   moment of contact to sell the hit. This is not the freeze. Under reduced
   motion or a flash setting, replace the flash with a low-contrast tint on
-  the target only. Never flash more than three times a second, so rapid hits
-  share one flash.
+  the target only. Never flash more than three times a second: keep a
+  cooldown of at least 333 ms between flashes, and a hit inside it gets
+  hitstop but no flash. The flash lasts exactly one frame.
 - **Screen shake.** Displacing the camera for a short time on a large impact,
   with strength that decays to zero. Drive it from a trauma value that hits
   add to and time drains, and offset by noise, not random jumps each frame.

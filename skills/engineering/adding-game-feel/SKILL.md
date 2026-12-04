@@ -50,7 +50,9 @@ dead, then add the named technique that fixes each spot.
    repeat with reduced motion emulated, and read the console. For a game,
    run it and trigger each change. Otherwise reread each change for a
    missing reduced-motion branch, a layout property in an animation, and
-   frame-count timing. Fix what fails and check again.
+   frame-count timing. Reread every flash for these: it lasts one frame,
+   it never plays under reduced motion, and a cooldown of at least 333 ms
+   in code keeps it to three a second. Fix what fails and check again.
 6. Report, adapting the wording: a table with one row per change (the
    interaction, the term, what it now does, and the duration or frame
    count), how to try it, and the techniques left for a later pass.
