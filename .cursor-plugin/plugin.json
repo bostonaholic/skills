@@ -1,6 +1,6 @@
 {
   "name": "bostonaholic",
-  "version": "0.123.0",
+  "version": "0.124.0",
   "description": "Matthew Boston's personal software engineering skills for coding agents.",
   "author": {
     "name": "Matthew Boston"
@@ -15,6 +15,7 @@
     "audits"
   ],
   "skills": [
+    "./skills/engineering/adding-game-feel",
     "./skills/engineering/addressing-pr-comments",
     "./skills/engineering/attaching-pr-screenshots",
     "./skills/engineering/auditing-agent-token-usage",
