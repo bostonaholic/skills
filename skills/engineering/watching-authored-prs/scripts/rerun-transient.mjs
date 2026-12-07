@@ -8,7 +8,7 @@
  *
  * `<pr-url>` is `https://<host>/<owner>/<repo>/pull/<n>`, `<head>` the poll's
  * 40-hex head SHA, `<job-id>` the poll's `jobId`, and `<log-file>` the file
- * `ci-log.sh` wrote for that job. Requires `gh` on PATH, signed in to
+ * `ci-log.mjs` wrote for that job. Requires `gh` on PATH, signed in to
  * `<host>`; every `gh` call names the host.
  *
  * Steps, stopping at the first that decides:

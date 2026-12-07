@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fixing Failing CI"
+  short_description: "Fix a PR's failing CI checks once and push the fix"
+  default_prompt: "Use $fixing-failing-ci to fix the failing CI checks on the current branch's pull request."
