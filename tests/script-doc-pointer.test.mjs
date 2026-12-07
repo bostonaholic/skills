@@ -634,6 +634,31 @@ const ROWS = [
     exit: 64,
     target: "skills/engineering/freeing-disk-space/SKILL.md",
   },
+  // instruction-file ablation
+  {
+    label: "mechanizing-instruction-rules inventory.mjs",
+    script: "skills/incubating/mechanizing-instruction-rules/scripts/inventory.mjs",
+    interpreter: "node",
+    args: () => ["--bogus"],
+    exit: 2,
+    target: "skills/incubating/mechanizing-instruction-rules/SKILL.md",
+  },
+  {
+    label: "mechanizing-instruction-rules blind.mjs",
+    script: "skills/incubating/mechanizing-instruction-rules/scripts/blind.mjs",
+    interpreter: "node",
+    args: none,
+    exit: 2,
+    target: "skills/incubating/mechanizing-instruction-rules/references/ablation.md",
+  },
+  {
+    label: "mechanizing-instruction-rules scorecard.mjs",
+    script: "skills/incubating/mechanizing-instruction-rules/scripts/scorecard.mjs",
+    interpreter: "node",
+    args: none,
+    exit: 2,
+    target: "skills/incubating/mechanizing-instruction-rules/references/ablation.md",
+  },
   // code audits
   {
     label: "inventory.mjs",
