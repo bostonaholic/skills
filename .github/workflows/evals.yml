@@ -1,7 +1,8 @@
 # Evals: agent-behavior cases in evals/, run through `npm run eval` so the eval entry points'
 # npm-only guard holds.
 #
-# - pull_request: the cases scripts/select-evals.mjs picks from the changed paths, at --runs 1.
+# - pull_request: the cases scripts/select-evals.mjs picks from the changed paths, at --runs 3.
+#   A case passes when 2 of its 3 runs pass, so one unlucky run does not fail the job.
 #   Non-blocking until pass rates are known.
 # - schedule (weekly) and workflow_dispatch: every case, then eval-compare against the last
 #   successful scheduled run's results.
@@ -106,7 +107,7 @@ jobs:
           status=0
           for name in $CASES; do
             echo "::group::$name"
-            npm run eval -- "$name" --runs 1 -- --ablation none --trust-plugin || status=1
+            npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin || status=1
             echo "::endgroup::"
           done
           exit "$status"

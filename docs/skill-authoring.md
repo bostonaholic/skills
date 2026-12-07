@@ -147,7 +147,8 @@ CI. The cases and the verdict script match the CLI in Claude Code 2.1.289.
 Each run costs money, so the suite never joins `npm test`.
 `.github/workflows/evals.yml` runs, through `npm run eval`, the cases
 `scripts/select-evals.mjs` picks for each pull request: the trigger and guard
-cases of each changed skill, or of every skill when a shared file changes. It
+cases of each changed skill, or of every skill when a shared file changes,
+at `--runs 3`: a case passes when 2 of its 3 runs pass. It
 runs every case weekly and compares the results with the last weekly run.
 Locally, every case runs in
 two arms: with the plugin's skills (the with-arm) and without them (the
