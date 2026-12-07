@@ -1,6 +1,6 @@
 ---
 name: landing-prs
-description: 'Lands a reviewed PR: rebases, runs pre-merge steps, waits for green CI, and squash-merges. Use when the user says "ship it", or asks to land a PR. Never infer from approval or green CI. Not for merging on approval; use watching-authored-prs. Not for rebasing; use modernizing-prs.'
+description: 'Lands a reviewed pull request: rebases, runs pre-merge steps, waits for green CI, and squash-merges. Use when the user says "ship it", or explicitly asks to land, ship, or merge a reviewed PR. Never infer from approval or green CI alone. Not for rebasing only; use modernizing-prs.'
 effort: medium
 argument-hint: "[<pr-number>]"
 ---

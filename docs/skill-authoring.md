@@ -148,8 +148,9 @@ Each run costs money, so the suite never joins `npm test`.
 `.github/workflows/evals.yml` runs, through `npm run eval`, the cases
 `scripts/select-evals.mjs` picks for each pull request: the trigger and guard
 cases of each changed skill, or of every skill when a shared file changes,
-at `--runs 3`: a case passes when 2 of its 3 runs pass. It
-runs every case weekly and compares the results with the last weekly run.
+at `--runs 3`: a case passes when 2 of its 3 runs pass. Each failing case
+then runs at the pull request's base, and the job fails only when the case
+passes there too, or is new. It runs every case weekly and compares the results with the last weekly run.
 Locally, every case runs in
 two arms: with the plugin's skills (the with-arm) and without them (the
 without-arm), each `--runs` times. The report gives each arm's score and the

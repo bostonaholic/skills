@@ -3,7 +3,8 @@
 #
 # - pull_request: the cases scripts/select-evals.mjs picks from the changed paths, at --runs 3.
 #   A case passes when 2 of its 3 runs pass, so one unlucky run does not fail the job.
-#   Non-blocking until pass rates are known.
+#   Each failing case then runs at the PR's base, and the job fails only on a regression: a case
+#   that fails here but passes at the base, or a new case that fails.
 # - schedule (weekly) and workflow_dispatch: every case, then eval-compare against the last
 #   successful scheduled run's results.
 #
@@ -104,13 +105,38 @@ jobs:
       - name: Run selected cases
         if: env.OIDC == '1' && github.event_name == 'pull_request' && env.CASES != ''
         run: |
-          status=0
+          failed=""
           for name in $CASES; do
             echo "::group::$name"
-            npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin || status=1
+            npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin || failed="$failed $name"
             echo "::endgroup::"
           done
-          exit "$status"
+          echo "FAILED=$failed" >> "$GITHUB_ENV"
+      - name: Fail only on regressions against the base
+        if: env.OIDC == '1' && github.event_name == 'pull_request' && env.FAILED != ''
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base="$RUNNER_TEMP/base"
+          git worktree add --detach "$base" "$BASE_SHA"
+          regressions=""
+          for name in $FAILED; do
+            if [ -z "$(find "$base/evals" -type d -name "$name" -not -path '*/results/*')" ]; then
+              regressions="$regressions $name"
+              continue
+            fi
+            echo "::group::$name at base"
+            if (cd "$base" && npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin); then
+              regressions="$regressions $name"
+            else
+              echo "::notice::$name also fails at the base; not a regression."
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$regressions" ]; then
+            echo "::error::Regressions:$regressions"
+            exit 1
+          fi
       - name: Run every case
         if: env.OIDC == '1' && github.event_name != 'pull_request'
         run: npm run eval -- -- --ablation none --trust-plugin
