@@ -1,6 +1,6 @@
 ---
 name: testing-the-premise
-description: Writes down the premise that repeated failed fixes share and tests it before any further fix. Use when the user says "test the premise", or when a second fix to the same failure has not worked, Never infer from one failed fix. Not for a first diagnosis; use fixing-root-causes.
+description: Names and tests the premise repeated failed fixes share. Use when the user says "test the premise", or when a second fix to one failure did not work, such as a memory limit raised again while the error persists; load it before the next fix. Not for a first diagnosis; use fixing-root-causes.
 ---
 
 # Test the Premise

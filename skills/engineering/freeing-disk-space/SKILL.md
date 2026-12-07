@@ -1,6 +1,6 @@
 ---
 name: freeing-disk-space
-description: Finds what fills a developer machine's disk and frees space by clearing caches and build outputs, deleting only after approval, never emptying the Trash. Use when the user says "free up disk space", or when a disk is full. Not for agent session leftovers in a repo; use cleaning-up-sessions.
+description: Frees disk space by clearing caches and build outputs, deleting only after approval, never emptying the Trash. Use when the user says "free up disk space", or a disk is full or nearly full, or asks for a cleanup plan or to free a set amount. Not for agent session leftovers; use cleaning-up-sessions.
 ---
 
 # Freeing disk space
