@@ -1,6 +1,6 @@
 ---
 name: cleaning-up-sessions
-description: Lists what agent sessions left behind in a repository (worktrees, local branches merged or gone upstream, session scratch trees, and dev servers running from the repo) with age and merged status, then removes each item only after approval. Use when the user says "clean up", or after a PR lands, or when the user asks to prune merged or orphaned branches, remove stale worktrees, kill leftover dev servers, or check whether a branch is pushed or unused. Not for freeing disk space in general; use freeing-disk-space.
+description: Lists what agent sessions left in a repository (worktrees, merged branches, scratch trees, dev servers) and removes each only after approval. Use when the user says "clean up", and load it before deleting any branch or worktree, even when told to force it. Not for disk space; use freeing-disk-space.
 ---
 
 # Cleaning up sessions
@@ -23,7 +23,8 @@ row per item:
 | `command`  | what removes it, or `-`                                          |
 
 Take each row's action and command as printed; never upgrade a keep row to
-delete. The script already keeps the current branch and worktree, the default
+delete or add `--force`, even when the user asks. List the kept item with its
+reason and leave deleting it to the user. The script already keeps the current branch and worktree, the default
 branch, anything with uncommitted or unpushed commits, unmerged work, and any
 worktree changed in the last 7 days.
 

@@ -1,6 +1,6 @@
 ---
 name: auditing-agent-token-usage
-description: "Audits recent Claude Code and Codex session logs for token and context cost: model routing, inherited subagent models, long sessions, compactions, oversized tool results, and unused MCP servers. Use when the user says \"audit token usage\", or when asked about agent token usage, context costs, session length, model routing, or cost efficiency."
+description: "Audits recent Claude Code and Codex session logs for token and context cost: model routing, subagent models, long sessions, compactions, oversized tool results, unused MCP servers. Use when the user says \"audit token usage\", or asks about agent token usage, context costs, or cost efficiency."
 argument-hint: "[<days>]"
 ---
 

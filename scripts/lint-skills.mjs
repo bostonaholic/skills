@@ -48,6 +48,9 @@ export const EVALS_PENDING = Object.freeze({
 // Limits from the Agent Skills frontmatter specification and Anthropic's authoring guide.
 const NAME_MAX = 64;
 const DESCRIPTION_MAX = 1024;
+// Claude Code drops skill descriptions from the model's skill listing once their total passes a
+// budget, starting with the least-used skills. This cap keeps every skill's description visible.
+const SKILL_DESCRIPTION_MAX = 300;
 // A SKILL.md is a short checklist; detail past this belongs in references/.
 const BODY_MAX_LINES = 100;
 // Files longer than this need a table of contents so a partial read still shows their scope.
@@ -123,13 +126,10 @@ function checkName(name, report) {
     report("A1", `name "${name}" contains a reserved word (anthropic, claude)`);
 }
 
-function checkDescription(description, report) {
+function checkDescription(description, report, max = DESCRIPTION_MAX) {
   if (!description) return report("A3", "no description");
-  if (description.length > DESCRIPTION_MAX)
-    report(
-      "A3",
-      `description is ${description.length} characters; the limit is ${DESCRIPTION_MAX}`,
-    );
+  if (description.length > max)
+    report("A3", `description is ${description.length} characters; the limit is ${max}`);
   if (XML_TAG.test(description)) report("A3", "description contains an XML tag");
 }
 
@@ -378,7 +378,9 @@ export function lintSkills() {
       continue;
     }
     checkName(scalar(frontmatter[1], "name"), report);
-    checkDescription(scalar(frontmatter[1], "description"), report);
+    // Incubating skills are never installed, so they never enter the skill listing.
+    const max = dir.startsWith("skills/incubating/") ? DESCRIPTION_MAX : SKILL_DESCRIPTION_MAX;
+    checkDescription(scalar(frontmatter[1], "description"), report, max);
     const body = skillText.slice(frontmatter[0].length);
     checkPortability(dir, frontmatter[1], body, tracked, report);
     const trackedSet = new Set(tracked);

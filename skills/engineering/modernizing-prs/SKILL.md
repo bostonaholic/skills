@@ -1,6 +1,6 @@
 ---
 name: modernizing-prs
-description: Brings the checked-out PR up to date after checking its intent against base changes. MODERNIZE rebases, re-runs checks, and force-pushes with a lease; REWORK or CLOSE stops. Use when the user says "modernize this PR", or when the user explicitly asks to bring a PR up to date or rebase it, or when landing-prs or watching-authored-prs calls it on a conflict. Never infer from a behind branch alone.
+description: Brings the checked-out PR up to date after checking its intent against the base, then rebases and pushes with a lease, or stops. Use when the user says "modernize this PR", and load it before resolving any rebase conflict, including one landing-prs hits. Never infer from a stale branch.
 effort: high
 argument-hint: "[<pr-number-or-url>]"
 ---

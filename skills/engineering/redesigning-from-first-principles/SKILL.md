@@ -1,6 +1,6 @@
 ---
 name: redesigning-from-first-principles
-description: Redesigns an existing design as if a new requirement had been a founding assumption, then propagates it to every reference and delivers it in working increments. Use when the user explicitly asks to redesign for a requirement or from first principles. Never infer from a feature request. Not for redoing an attempt; use redoing-implementations.
+description: Redesigns an existing design as if a new requirement had been a founding assumption, then updates every reference. Use when the user explicitly asks to redesign for a requirement or from first principles. Never infer from a feature request. Not for redoing an attempt; use redoing-implementations.
 disable-model-invocation: true
 ---
 

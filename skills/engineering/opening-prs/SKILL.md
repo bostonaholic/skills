@@ -1,6 +1,6 @@
 ---
 name: opening-prs
-description: Opens a draft pull request for the current branch, or refreshes the body of its open PR after a push, from the branch diff and an optional inputs file. Use when the user says "open a PR", or when the user explicitly asks to open or refresh a pull request for the current branch. Never infer from finished work or passing checks. Not for a gh stack layer; use stacking-prs. Not for screenshots; use attaching-pr-screenshots.
+description: Opens a draft PR for the current branch, or refreshes its body after a push. Use when the user says "open a PR", or explicitly asks to open or refresh one. Never infer from finished work or passing checks. Not for a gh stack layer; use stacking-prs. Not for screenshots; use attaching-pr-screenshots.
 effort: medium
 argument-hint: "[<pr-number-or-url>] [--inputs <path>]"
 ---

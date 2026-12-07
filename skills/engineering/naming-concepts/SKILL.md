@@ -1,6 +1,6 @@
 ---
 name: naming-concepts
-description: 'Names the engineering term for a phenomenon and the sentence that requests it. Use when the user says "what is this called", or describes a jump that still counts after leaving a ledge (coyote time), a freeze of both the attacker and the target on impact (hitstop), one flashed frame at contact (impact frame), delay that feels slower than measured milliseconds (perceived latency), a local change before the server confirms (optimistic UI), a failed dependency that drops a feature and keeps the core (graceful degradation), the common path before advanced options (progressive disclosure), cues that a path leads somewhere (information scent), a guarantee that something good eventually happens (liveness), no state where every thread waits on another (deadlock freedom), an operation that takes effect at one instant between call and response (linearizability), or a universal claim that passes over an empty set (vacuously true). Not for defining the problem; use defining-problems.'
+description: 'Names the engineering term for a phenomenon and the sentence that requests it. Use when the user says "what is this called", or describes a pattern without its name, such as coyote time, hitstop, optimistic UI, graceful degradation, or liveness. Not for defining the problem; use defining-problems.'
 ---
 
 # Naming concepts

@@ -1,6 +1,6 @@
 ---
 name: improving-codebases
-description: 'Sweeps a git repository with focused improvement lanes: implicit state machines made explicit and checked in TLA+, and high-churn files refactored so the next change edits one place. Leaves edits uncommitted. Use when the user says "improve this codebase", or when asked to make implicit state machines explicit or to reduce churn in high-churn files. Never infer from a request to review or explain code. Not for test value or complexity rankings; use auditing-tests or auditing-complexity.'
+description: 'Sweeps a git repository, making implicit state machines explicit in TLA+ and refactoring high-churn files, leaving edits uncommitted. Use when the user says "improve this codebase". Never infer from a review or explain request. Not for tests or complexity; use auditing-tests or auditing-complexity.'
 effort: high
 argument-hint: "[<path or subsystem> ...] [--out <dir>] [--env <NAME> ...]"
 ---

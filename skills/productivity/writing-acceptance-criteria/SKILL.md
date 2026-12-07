@@ -1,6 +1,6 @@
 ---
 name: writing-acceptance-criteria
-description: 'Writes or rewrites acceptance criteria until each is empirically provable: one observable outcome with a named check that can fail. Use when the user says "write acceptance criteria", or asks to write, rewrite, or tighten acceptance criteria or a definition of done. Not for proving work meets them; use proving-claims.'
+description: 'Writes or rewrites acceptance criteria until each is provable: one observable outcome with a named check that can fail. Use when the user says "write acceptance criteria", or asks to write or tighten acceptance criteria or a definition of done. Not for proving work meets them; use proving-claims.'
 ---
 
 # Writing acceptance criteria

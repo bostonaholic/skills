@@ -1,6 +1,6 @@
 ---
 name: writing-commit-messages
-description: Writes a git commit message for staged changes with a 50/72 subject and body, a Conventional Commits type, footers, and issue citations, keeping any subject, type, or body line the caller fixes byte for byte. Use when the user says "write a commit message", or when the user explicitly asks for a commit message. Never infer from staged changes or a request to commit.
+description: Writes a git commit message for staged changes with a 50/72 subject and body, a Conventional Commits type, and footers, keeping caller-fixed lines byte for byte. Use when the user says "write a commit message", or explicitly asks for one. Never infer from staged changes or a request to commit.
 effort: low
 ---
 

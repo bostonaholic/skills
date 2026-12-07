@@ -70,6 +70,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq bubblewrap socat
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          # Ubuntu's bwrap-userns-restrict profile drops the capability Claude Code's
+          # sandbox helper needs to start a shell. See anthropics/claude-code#99269.
+          if [ -e /etc/apparmor.d/bwrap-userns-restrict ]; then
+            sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict
+          fi
+          # Fail here, not as a score of 0 in every case that runs a shell.
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-pid -- unshare -Ur true
       - name: Keep a GitHub OIDC token for Anthropic
         if: env.OIDC == '1'
         run: |
