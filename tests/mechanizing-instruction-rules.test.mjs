@@ -2,7 +2,8 @@
 // a symlinked instruction file twice; when blind.mjs leaves a run name, a --strip term, or a git
 // object ID in a judge's copy, or writes the key where the judge reads; or when scorecard.mjs
 // keeps a larger text set whose median misses the margin, drops one that meets it, scores a pair
-// with a leaked run, or accepts a run count other than the pre-registered replicates.
+// with a leaked run, accepts a run count other than the pre-registered replicates, or compares
+// condition sets that are not nested.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
@@ -108,14 +109,14 @@ test("blind refuses a run directory not named <condition>-<replicate>", (t) => {
   assert.throws(() => blind(join(dir, "runs"), join(dir, "out"), []), /full-1/);
 });
 
-function study({ scores, opened = {} }) {
+function study({ scores, opened = {}, cFiles = ["AGENTS.md"] }) {
   const prereg = {
     margin: 2,
     replicates: 2,
     conditions: {
       A: { bytes: 300, files: ["AGENTS.md", "skills/x/SKILL.md", "docs/arch.md"] },
       B: { bytes: 200, files: ["AGENTS.md", "docs/arch.md"] },
-      C: { bytes: 100, files: ["AGENTS.md"] },
+      C: { bytes: 100, files: cFiles },
     },
   };
   const key = {};
@@ -159,5 +160,16 @@ test("scorecard refuses a condition whose run count differs from replicates", ()
   assert.throws(
     () => study({ scores: { "A-1": 9, "A-2": 9, "B-1": 7, "C-1": 6, "C-2": 6 } }),
     /condition B has 1 runs/,
+  );
+});
+
+test("scorecard refuses a smaller condition that is not nested in the next larger one", () => {
+  assert.throws(
+    () =>
+      study({
+        scores: { "A-1": 9, "A-2": 9, "B-1": 7, "B-2": 7, "C-1": 6, "C-2": 6 },
+        cFiles: ["AGENTS.md", "skills/x/SKILL.md"],
+      }),
+    /condition C is not nested in B/,
   );
 });

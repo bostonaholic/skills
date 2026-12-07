@@ -15,7 +15,9 @@
 //   least margin. A pair with a leaked run is invalid: rerun it, never score it.
 //   exit 0  printed the scorecard
 //   exit 1  an input cannot be read, or does not match: a run count other than replicates, an
-//           unscored ID, a run with no opened list, or a run name outside prereg's conditions
+//           unscored ID, a run with no opened list, a run name outside prereg's conditions, or
+//           a smaller condition whose files are not all in the next larger one: the score gap
+//           of sets that are not nested cannot be put down to the larger set's extra files
 //   exit 2  missing arguments; stderr prints the usage line
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -95,6 +97,13 @@ export function score({ prereg, key, scores, opened }) {
     const smaller = order[i + 1];
     const delta = conditions[larger].median - conditions[smaller].median;
     const smallFiles = new Set(prereg.conditions[smaller].files);
+    const largeFiles = new Set(prereg.conditions[larger].files);
+    const missing = [...smallFiles].filter((f) => !largeFiles.has(f));
+    if (missing.length) {
+      throw new ScorecardError(
+        `condition ${smaller} is not nested in ${larger}: ${larger} lacks ${missing.join(", ")}`,
+      );
+    }
     const extra = prereg.conditions[larger].files.filter((f) => !smallFiles.has(f));
     let verdict = delta >= prereg.margin ? "keep" : "drop";
     if (leakedConditions.has(larger) || leakedConditions.has(smaller)) verdict = "invalid";

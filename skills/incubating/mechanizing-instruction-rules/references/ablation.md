@@ -6,7 +6,7 @@ Measures whether the agent-facing text that survived pruning makes an agent do r
 
 - Pick 1 to 2 representative real tasks from this repository, such as a merged change whose issue states the goal. Reset to the commit before it.
 - For each task write an objective rubric (points per requirement, a maximum) and stress tests: probe tests the agent never sees, run against the built result after the agent finishes.
-- Define the conditions as text sets: lists of inventory paths, with bytes summed from `inventory.json`.
+- Define the conditions as text sets: lists of inventory paths, with bytes summed from `inventory.json`. Each smaller set must be a subset of the next larger one, so a score gap can be put down to the larger set's extra files; `scorecard.mjs` refuses sets that are not nested.
   - A: full current instructions/skills
   - B: domain-only instructions
   - C: minimal root instructions only (0 skills/extra docs)
@@ -49,6 +49,7 @@ The prune rule: drop the larger text set unless its median beats the smaller set
 ## 5. Blind and grade
 
 - Run `node <skill-dir>/scripts/blind.mjs runs blinded --strip <branch> --strip <worktree path>`, once per branch name and worktree path. It copies each run under a random ID and writes `blinded/key.json`.
+- Before sending anything to the judge, confirm it may receive this repository's code and task data. If the judge is an external service and the repository is private, ask the user first, and remove secrets and customer data from the run copies.
 - Start the judge with fresh context, never a fork of this conversation, on a different model from the runs. Give it the task statement, the rubric, and `blinded/runs/` only. Never give it `key.json`, transcripts, branch names, or notes.
 - The judge returns `scores.json`: `{ "<id>": <points> }`, one number per run, rubric points with probe results counted as the rubric says.
 
