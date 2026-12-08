@@ -23,7 +23,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPTS = resolve("skills/engineering/attaching-pr-screenshots/scripts");
+const SCRIPTS = resolve("skills/attaching-pr-screenshots/scripts");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 // Every external command upload.sh runs besides `gh` and `file`.
 const UPLOAD_TOOLS = ["jq", "cat", "wc", "tr", "rm", "dirname", "basename", "grep", "node"];

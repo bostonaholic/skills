@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Install paths for Codex, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, and Amp, plus a Cursor marketplace manifest and a Gemini CLI extension manifest. [#260](https://github.com/bostonaholic/skills/pull/260)
+
+### Changed
+
+- Skills live at `skills/<name>/SKILL.md`, so Cursor's plugin loader registers them. Incubating skills set `metadata.status: incubating` and stay out of the published plugin manifests. [#260](https://github.com/bostonaholic/skills/pull/260)
+
 ## [0.127.0] - 2026-12-09
 
 ### Added

@@ -24,7 +24,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPT = resolve("skills/engineering/stacking-prs/scripts/stack-guard.mjs");
+const SCRIPT = resolve("skills/stacking-prs/scripts/stack-guard.mjs");
 const HOST = "github.acme.invalid";
 const ORIGIN_URL = "https://github.acme.invalid/acme/invoices";
 const REPO = "github.acme.invalid/acme/invoices";

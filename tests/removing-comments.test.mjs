@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPTS = resolve("skills/engineering/removing-comments/scripts");
+const SCRIPTS = resolve("skills/removing-comments/scripts");
 const CHECK_REPORT = join(SCRIPTS, "check-report.mjs");
 const CHANGED_FILES = join(SCRIPTS, "changed-files.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();

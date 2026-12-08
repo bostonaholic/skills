@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPT = resolve("skills/engineering/verifying-production-changes/scripts/deploy-gate.sh");
+const SCRIPT = resolve("skills/verifying-production-changes/scripts/deploy-gate.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 // Isolate git from the host's config, which may require signed commits.
 const GIT_ENV = {

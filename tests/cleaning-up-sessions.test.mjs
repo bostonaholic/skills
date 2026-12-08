@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const LIST = resolve("skills/engineering/cleaning-up-sessions/scripts/list.sh");
+const LIST = resolve("skills/cleaning-up-sessions/scripts/list.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 const DAY = 86400;
 const OLD = Math.floor(Date.now() / 1000) - 30 * DAY;

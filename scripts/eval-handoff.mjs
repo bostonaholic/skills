@@ -85,7 +85,7 @@ const SANDBOX_SETTINGS = JSON.stringify({
 });
 const SKILL_NAME = "making-code-agent-friendly";
 const FIXTURE_DIR = "evals/engineering/making-code-agent-friendly/handoff";
-const SKILL_DIR = "skills/engineering/making-code-agent-friendly";
+const SKILL_DIR = "skills/making-code-agent-friendly";
 const RESULTS_ROOT = "evals/results";
 // npm sets npm_lifecycle_event to the script it runs, so only `npm run eval:handoff` passes. npm
 // test, a test's spawn, and a direct `node scripts/eval-handoff.mjs` fail closed before claude

@@ -10,16 +10,16 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import test from "node:test";
-import { summarizeArm } from "../skills/engineering/watching-reviewed-prs/scripts/arm.mjs";
+import { summarizeArm } from "../skills/watching-reviewed-prs/scripts/arm.mjs";
 import {
   evaluatePoll,
   parseChangedPaths,
   standingReview,
   validateState,
-} from "../skills/engineering/watching-reviewed-prs/scripts/poll.mjs";
-import { renderApproval } from "../skills/engineering/watching-reviewed-prs/scripts/render-approval.mjs";
+} from "../skills/watching-reviewed-prs/scripts/poll.mjs";
+import { renderApproval } from "../skills/watching-reviewed-prs/scripts/render-approval.mjs";
 
-const SCRIPTS = resolve("skills/engineering/watching-reviewed-prs/scripts");
+const SCRIPTS = resolve("skills/watching-reviewed-prs/scripts");
 const HOST = "ghe.example.invalid";
 const PR_URL = `https://${HOST}/o/r/pull/7`;
 const ARM_HEAD = "a".repeat(40);

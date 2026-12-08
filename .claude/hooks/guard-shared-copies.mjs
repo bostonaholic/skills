@@ -7,20 +7,19 @@ import { readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const COPY = /^skills\/([^/]+)\/[^/]+\/shared\//;
+const ACTIVE_COPY = /^skills\/[^/]+\/shared\//;
+const ARCHIVED_COPY = /^skills\/deprecated\/[^/]+\/shared\//;
 
 // Returns the reason to block an edit of `filePath`, or undefined to allow it.
 export function blockReason(filePath, projectDir) {
   if (typeof filePath !== "string" || !filePath) return undefined;
-  const path = relative(
-    projectDir,
-    isAbsolute(filePath) ? filePath : resolve(projectDir, filePath),
-  );
-  const match = path.split("\\").join("/").match(COPY);
-  if (!match) return undefined;
-  if (match[1] === "deprecated")
+  const path = relative(projectDir, isAbsolute(filePath) ? filePath : resolve(projectDir, filePath))
+    .split("\\")
+    .join("/");
+  if (ARCHIVED_COPY.test(path))
     return `${path} is a frozen copy in an archived skill. Leave it unchanged.`;
-  const canonical = path.replace(COPY, "shared/");
+  if (!ACTIVE_COPY.test(path)) return undefined;
+  const canonical = path.replace(ACTIVE_COPY, "shared/");
   return `${path} is generated. Edit ${canonical}, then run npm run sync-shared.`;
 }
 

@@ -84,7 +84,7 @@ git ls-files -z | xargs -0 file --mime-encoding | grep -c binary
 # No MCP, LSP, or hook files, and no package-manager configuration: prints nothing.
 git ls-files .mcp.json .lsp.json hooks .npmrc bunfig.toml uv.toml
 # Launchers in loaded files: prints the three pinned lines of the pinned-launcher hold.
-git grep -n -w -E 'npx|bunx|uvx|pnpm dlx|yarn dlx|pipx run|uv run' -- skills/engineering skills/productivity agents
+git grep -n -w -E 'npx|bunx|uvx|pnpm dlx|yarn dlx|pipx run|uv run' -- skills agents ':!skills/deprecated'
 # No token read from the environment: prints nothing.
 rg -n 'GITHUB_TOKEN|GH_TOKEN' skills agents
 # No root lockfile: prints nothing. tests/plugin-manifest.test.mjs fails if one comes back.
@@ -114,8 +114,8 @@ Validate reports these results, and none stops submission.
 - A Policy hold, "Runs a pinned npx or uvx package". The checklist holds a
   pinned launcher for a reviewer even when the plugin meets every other check.
   These lines in loaded files run one:
-  `skills/engineering/drawing-mermaid-diagrams/SKILL.md:30`,
-  `skills/engineering/diagnosing-react-code/SKILL.md:29`, and `:34`. Running
+  `skills/drawing-mermaid-diagrams/SKILL.md:30`,
+  `skills/diagnosing-react-code/SKILL.md:29`, and `:34`. Running
   react-doctor is the purpose of `diagnosing-react-code`. The mermaid-cli line
   is the render step of `drawing-mermaid-diagrams`, and its removal changes
   skill behavior. Each runs an exact version. Keep the pins.
@@ -168,11 +168,11 @@ facts becomes true:
 ## Launchers outside the loaded files
 
 The plugin loads the skill directories that `.claude-plugin/plugin.json` lists
-under `skills/engineering/` and `skills/productivity/`, and `agents/oracle.md`.
+under `skills/<name>/`, and `agents/oracle.md`.
 Launchers in other files stay as they are. To list them, run:
 
 ```sh
-git grep -n -w -E 'npx|bunx|uvx|pnpm dlx|yarn dlx|pipx run|uv run' -- ':!skills/engineering/' ':!skills/productivity/' ':!agents/'
+git grep -n -w -E 'npx|bunx|uvx|pnpm dlx|yarn dlx|pipx run|uv run' -- ':!skills/' ':!agents/'
 ```
 
 If Validate flags a line in one of these groups, make its fallback edit with the
@@ -188,7 +188,7 @@ development-only procedure below.
 
 ## Fix a new finding
 
-A file outside `skills/engineering/`, `skills/productivity/`, and `agents/`
+A file outside `skills/` and `agents/`
 that is not a manifest is development-only. For a finding in such a file:
 
 1. Open one PR with the edits and no changelog bullet.

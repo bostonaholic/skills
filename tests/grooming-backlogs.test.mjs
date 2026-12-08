@@ -20,10 +20,10 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { gapInventory } from "../skills/engineering/grooming-backlogs/scripts/gap-inventory.mjs";
-import { readySlots } from "../skills/engineering/grooming-backlogs/scripts/ready-slots.mjs";
+import { gapInventory } from "../skills/grooming-backlogs/scripts/gap-inventory.mjs";
+import { readySlots } from "../skills/grooming-backlogs/scripts/ready-slots.mjs";
 
-const SCRIPTS = resolve("skills/engineering/grooming-backlogs/scripts");
+const SCRIPTS = resolve("skills/grooming-backlogs/scripts");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 // Every external command the shell scripts run besides `gh`.
 const TOOLS = ["jq", "wc", "tr", "rm"];

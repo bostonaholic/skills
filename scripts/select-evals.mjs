@@ -3,7 +3,7 @@
 //   git diff --name-only <base>...HEAD | node scripts/select-evals.mjs
 // Prints one case name per line, sorted, and nothing when no case applies. Exit 0, or 2 with one
 // stderr line on an argument. The rules, in selectEvalCases:
-// - skills/<category>/<skill>/** and evals/<category>/<skill>/** select that skill's routing
+// - skills/<skill>/** and evals/<category>/<skill>/** select that skill's routing
 //   cases: <skill>-trigger and every <skill>-guard case, including <skill>-guard-<sibling> and
 //   their calibration cases. A changed case directory also selects that case.
 // - A file every skill depends on (SHARED) selects every skill's routing cases.
@@ -15,7 +15,8 @@ import { discoverCases } from "./eval.mjs";
 // Paths whose change can move any skill's routing or grading.
 const SHARED =
   /^(?:shared\/|agents\/|\.claude-plugin\/|\.cursor-plugin\/|scripts\/eval[^/]*\.mjs$|scripts\/select-evals\.mjs$|\.github\/workflows\/evals\.yml$)/;
-const SKILL_PATH = /^(?:skills|evals)\/(?:engineering|productivity)\/([^/]+)\//;
+const SKILL_PATH = /^skills\/([^/]+)\//;
+const EVAL_SKILL_PATH = /^evals\/(?:engineering|productivity)\/([^/]+)\//;
 const CASE_PATH = /^evals\/(?:engineering|productivity)\/[^/]+\/([^/]+)\//;
 
 function routingCase(name, skill) {
@@ -29,8 +30,10 @@ export function selectEvalCases(paths, cases) {
   let all = false;
   for (const path of paths) {
     if (SHARED.test(path)) all = true;
-    const skill = path.match(SKILL_PATH)?.[1];
-    if (skill) skills.add(skill);
+    const skillDir = path.match(SKILL_PATH)?.[1];
+    if (skillDir && skillDir !== "deprecated") skills.add(skillDir);
+    const evalSkill = path.match(EVAL_SKILL_PATH)?.[1];
+    if (evalSkill) skills.add(evalSkill);
     const evalCase = path.match(CASE_PATH)?.[1];
     if (evalCase) named.add(evalCase);
   }

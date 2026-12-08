@@ -17,8 +17,16 @@ const REPO = "bostonaholic/skills";
 const URL = `https://github.com/${REPO}`;
 const PLUGIN = ".claude-plugin/plugin.json";
 const CURSOR_PLUGIN = ".cursor-plugin/plugin.json";
-const MANIFESTS = [PLUGIN, ".claude-plugin/marketplace.json", CURSOR_PLUGIN];
-const VERSION_FILES = ["package.json", PLUGIN, CURSOR_PLUGIN];
+const CURSOR_MARKETPLACE = ".cursor-plugin/marketplace.json";
+const GEMINI_EXTENSION = "gemini-extension.json";
+const MANIFESTS = [
+  PLUGIN,
+  ".claude-plugin/marketplace.json",
+  CURSOR_PLUGIN,
+  CURSOR_MARKETPLACE,
+  GEMINI_EXTENSION,
+];
+const VERSION_FILES = ["package.json", PLUGIN, CURSOR_PLUGIN, GEMINI_EXTENSION];
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const run = (command, args) =>
   execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -120,16 +128,45 @@ function runtimeManifest(path, text) {
   if (text === null) return null;
   const manifest = JSON.parse(text);
   delete manifest.description;
-  if (path === ".claude-plugin/marketplace.json") {
+  if (path.endsWith("marketplace.json")) {
     for (const plugin of manifest.plugins ?? []) delete plugin.description;
   }
   return JSON.stringify(manifest, (key, value) => (key === "version" ? undefined : value));
 }
 
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
+
+function isIncubating(frontmatter) {
+  const lines = frontmatter.split(/\r?\n/);
+  let inBlock = false;
+  for (const line of lines) {
+    if (/^metadata:\s*$/.test(line)) {
+      inBlock = true;
+      continue;
+    }
+    if (!inBlock) continue;
+    if (!/^[ \t]/.test(line)) break;
+    if (/^[ \t]+status:[ \t]*incubating[ \t]*$/.test(line)) return true;
+  }
+  return false;
+}
+
+// A published skill's files require a release. Incubating skills set metadata.status and do not.
+// A missing SKILL.md still counts: a removal has to ship. Archives under skills/deprecated/ do not.
+function shippedSkillChange(path) {
+  const match = path.match(/^skills\/([^/]+)\//);
+  if (!match || match[1] === "deprecated") return false;
+  const entry = `skills/${match[1]}/SKILL.md`;
+  if (!existsSync(entry)) return true;
+  const frontmatter = readFileSync(entry, "utf8").match(FRONTMATTER)?.[1] ?? "";
+  return !isIncubating(frontmatter);
+}
+
 export function runtimeChanged(files, before, after) {
   return files.some(
     (path) =>
-      /^(skills\/(engineering|productivity)|agents)\//.test(path) ||
+      shippedSkillChange(path) ||
+      path.startsWith("agents/") ||
       (MANIFESTS.includes(path) &&
         runtimeManifest(path, before(path)) !== runtimeManifest(path, after(path))),
   );

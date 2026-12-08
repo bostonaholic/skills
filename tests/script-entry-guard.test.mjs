@@ -10,7 +10,7 @@ import test from "node:test";
 const IMPORTER =
   'import { pathToFileURL } from "node:url";\nawait import(pathToFileURL(process.argv[2]).href);\n';
 
-const E = "skills/engineering";
+const E = "skills";
 // [scripts directory, script, arguments that reach a usage error, that error's exit status]
 const SCRIPTS = [
   ["shared/scripts", "resolve-transcript.mjs", [], 1],
@@ -20,8 +20,8 @@ const SCRIPTS = [
   ["shared/scripts", "ci-fix-preflight.mjs", [], 2],
   ["shared/scripts", "ci-log.mjs", [], 2],
   [`${E}/writing-playbooks/scripts`, "check-playbook.mjs", [], 2],
-  ["skills/productivity/reflecting/scripts", "write-target.mjs", [], 1],
-  ["skills/productivity/reflecting/scripts", "list-sessions.mjs", [], 1],
+  ["skills/reflecting/scripts", "write-target.mjs", [], 1],
+  ["skills/reflecting/scripts", "list-sessions.mjs", [], 1],
   [`${E}/attaching-pr-screenshots/scripts`, "splice.mjs", [], 2],
   [`${E}/attaching-pr-screenshots/scripts`, "asset-url.mjs", [], 2],
   [`${E}/attaching-pr-screenshots/scripts`, "write-body.mjs", [], 2],
@@ -55,16 +55,16 @@ const SCRIPTS = [
   [`${E}/auditing-rails-tech-debt/scripts`, "find-leads.mjs", [], 2],
   [`${E}/grooming-backlogs/scripts`, "gap-inventory.mjs", [], 2],
   [`${E}/grooming-backlogs/scripts`, "ready-slots.mjs", [], 2],
-  ["skills/productivity/summarizing-shipped-work/scripts", "resolve-timeframe.mjs", [], 64],
+  ["skills/summarizing-shipped-work/scripts", "resolve-timeframe.mjs", [], 64],
   [`${E}/removing-comments/scripts`, "check-report.mjs", [], 2],
   [`${E}/watching-authored-prs/scripts`, "poll.mjs", [], 2],
   [`${E}/watching-reviewed-prs/scripts`, "arm.mjs", ["a", "b", "c", "d"], 2],
   [`${E}/watching-reviewed-prs/scripts`, "poll.mjs", ["a", "b", "c", "d"], 2],
   [`${E}/watching-reviewed-prs/scripts`, "render-approval.mjs", ["a", "b", "c", "d"], 2],
   [`${E}/watching-reviewed-prs/scripts`, "verify-approval.mjs", ["a", "b", "c", "d"], 2],
-  ["skills/incubating/mechanizing-instruction-rules/scripts", "inventory.mjs", ["--bogus"], 2],
-  ["skills/incubating/mechanizing-instruction-rules/scripts", "blind.mjs", [], 2],
-  ["skills/incubating/mechanizing-instruction-rules/scripts", "scorecard.mjs", [], 2],
+  ["skills/mechanizing-instruction-rules/scripts", "inventory.mjs", ["--bogus"], 2],
+  ["skills/mechanizing-instruction-rules/scripts", "blind.mjs", [], 2],
+  ["skills/mechanizing-instruction-rules/scripts", "scorecard.mjs", [], 2],
 ];
 
 function scratchDir(t) {

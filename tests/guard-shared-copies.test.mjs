@@ -11,9 +11,9 @@ const ROOT = "/repo";
 
 test("blocks active and archived shared/ copies, by absolute or relative path", () => {
   for (const path of [
-    "/repo/skills/engineering/widget/shared/rule.md",
-    "skills/productivity/widget/shared/scripts/run.mjs",
-    "/repo/skills/incubating/widget/shared/rule.md",
+    "/repo/skills/widget/shared/rule.md",
+    "skills/widget/shared/scripts/run.mjs",
+    "/repo/skills/widget/shared/rule.md",
     "/repo/skills/deprecated/old/shared/rule.md",
   ])
     assert.ok(blockReason(path, ROOT), path);
@@ -22,9 +22,9 @@ test("blocks active and archived shared/ copies, by absolute or relative path", 
 test("allows the root shared/ sources, skill files outside shared/, and other repositories", () => {
   for (const path of [
     "/repo/shared/rule.md",
-    "/repo/skills/engineering/widget/SKILL.md",
-    "/repo/skills/engineering/widget/references/shared/note.md",
-    "/elsewhere/skills/engineering/widget/shared/rule.md",
+    "/repo/skills/widget/SKILL.md",
+    "/repo/skills/widget/references/shared/note.md",
+    "/elsewhere/skills/widget/shared/rule.md",
     undefined,
   ])
     assert.equal(blockReason(path, ROOT), undefined, String(path));
@@ -37,6 +37,6 @@ test("the hook exits 2 on a blocked path and 0 otherwise", () => {
       env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT },
       encoding: "utf8",
     }).status;
-  assert.equal(run("/repo/skills/engineering/widget/shared/rule.md"), 2);
+  assert.equal(run("/repo/skills/widget/shared/rule.md"), 2);
   assert.equal(run("/repo/shared/rule.md"), 0);
 });

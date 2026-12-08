@@ -4,6 +4,7 @@ description: Mines a week of notes, memory pages, prompt history, and git commit
 disable-model-invocation: true
 metadata:
   internal: true
+  status: incubating
 ---
 
 # Mining ideas

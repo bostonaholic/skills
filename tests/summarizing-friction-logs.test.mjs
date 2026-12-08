@@ -18,10 +18,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const SCRIPT = fileURLToPath(
-  new URL(
-    "../skills/engineering/summarizing-friction-logs/scripts/collect-friction.mjs",
-    import.meta.url,
-  ),
+  new URL("../skills/summarizing-friction-logs/scripts/collect-friction.mjs", import.meta.url),
 );
 const LOG = join(".agents", "friction-log");
 

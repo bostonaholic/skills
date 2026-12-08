@@ -4,6 +4,7 @@ description: Sweeps a repository's documentation for claims that disagree with i
 disable-model-invocation: true
 metadata:
   internal: true
+  status: incubating
 ---
 
 # Reconciling documentation

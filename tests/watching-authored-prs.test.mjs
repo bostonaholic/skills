@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPTS = resolve("skills/engineering/watching-authored-prs/scripts");
+const SCRIPTS = resolve("skills/watching-authored-prs/scripts");
 const POLL = join(SCRIPTS, "poll.mjs");
 const RERUN = join(SCRIPTS, "rerun-transient.mjs");
 

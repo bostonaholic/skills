@@ -13,9 +13,9 @@ import {
   parseSchema,
   pluralize,
   singularize,
-} from "../skills/engineering/auditing-rails-tech-debt/scripts/find-leads.mjs";
+} from "../skills/auditing-rails-tech-debt/scripts/find-leads.mjs";
 
-const SCRIPT = resolve("skills/engineering/auditing-rails-tech-debt/scripts/find-leads.mjs");
+const SCRIPT = resolve("skills/auditing-rails-tech-debt/scripts/find-leads.mjs");
 
 const SCHEMA = `ActiveRecord::Schema[7.1].define(version: 2026_10_01_000000) do
   create_table "customers", force: :cascade do |t|

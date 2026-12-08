@@ -20,10 +20,10 @@ import {
   findCycles,
   stronglyConnected,
   validateModel,
-} from "../skills/engineering/visualizing-codebases/scripts/build-c4-site.mjs";
-import { combine } from "../skills/engineering/visualizing-codebases/scripts/grade-architecture.mjs";
+} from "../skills/visualizing-codebases/scripts/build-c4-site.mjs";
+import { combine } from "../skills/visualizing-codebases/scripts/grade-architecture.mjs";
 
-const SCRIPT = resolve("skills/engineering/visualizing-codebases/scripts/build-c4-site.mjs");
+const SCRIPT = resolve("skills/visualizing-codebases/scripts/build-c4-site.mjs");
 const SITE_FILES = [
   "index.html",
   "context.html",

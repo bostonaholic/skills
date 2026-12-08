@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPTS = resolve("skills/engineering/modernizing-prs/scripts");
+const SCRIPTS = resolve("skills/modernizing-prs/scripts");
 const PREPARE = join(SCRIPTS, "prepare-rebase.sh");
 const PUBLISH = join(SCRIPTS, "publish.sh");
 

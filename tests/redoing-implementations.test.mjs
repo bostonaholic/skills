@@ -21,9 +21,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPT = resolve(
-  "skills/engineering/redoing-implementations/scripts/save-and-reset-attempt.sh",
-);
+const SCRIPT = resolve("skills/redoing-implementations/scripts/save-and-reset-attempt.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 // Isolate every fixture repository from the host's git configuration.
 const GIT_ENV = {

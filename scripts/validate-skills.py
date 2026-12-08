@@ -23,8 +23,7 @@ for path in sys.argv[1:]:
     skill = skill_file.parent
     if (
         skill_file.name != "SKILL.md"
-        or skill.parent.parent != skills_dir
-        or skill.parent.name not in {"engineering", "productivity", "incubating"}
+        or skill.parent != skills_dir
         or not skill_file.is_file()
     ):
         sys.exit(f"invalid skill path: {path}")

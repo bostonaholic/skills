@@ -15,9 +15,9 @@ import {
   fragmentsOf,
   haystackOf,
   unmatchedCommands,
-} from "../skills/engineering/writing-playbooks/scripts/check-playbook.mjs";
+} from "../skills/writing-playbooks/scripts/check-playbook.mjs";
 
-const SCRIPT = resolve("skills/engineering/writing-playbooks/scripts/check-playbook.mjs");
+const SCRIPT = resolve("skills/writing-playbooks/scripts/check-playbook.mjs");
 
 function scratch(t) {
   const dir = mkdtempSync(join(tmpdir(), "writing-playbooks-"));

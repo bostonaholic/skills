@@ -56,15 +56,15 @@ test("sync writes active and incubating skills and preserves frozen archived cop
   const entry = "Read [rule one](shared/rule-one.md).\n";
   const root = fixtureRepo(t, {
     "shared/rule-one.md": RULE_ONE,
-    "skills/engineering/widget/SKILL.md": entry,
-    "skills/productivity/gadget/SKILL.md": entry,
-    "skills/incubating/sprocket/SKILL.md": entry,
+    "skills/widget/SKILL.md": entry,
+    "skills/gadget/SKILL.md": entry,
+    "skills/sprocket/SKILL.md": entry,
     "skills/deprecated/old/SKILL.md.disabled": entry,
     "skills/deprecated/old/shared/rule-one.md": OLD_RULE,
   });
   const run = runSync(root);
   assert.equal(run.status, 0, run.output);
-  for (const dir of ["engineering/widget", "productivity/gadget", "incubating/sprocket"]) {
+  for (const dir of ["widget", "gadget", "sprocket"]) {
     assert.equal(readFileSync(join(root, "skills", dir, "shared/rule-one.md"), "utf8"), RULE_ONE);
   }
   assert.equal(
@@ -104,7 +104,8 @@ test("every root shared/ file has more than one reader unless SINGLE_READER name
       .filter(Boolean);
   const readers = Object.groupBy(
     tracked("skills")
-      .map((path) => path.match(/^skills\/(?:engineering|productivity)\/([^/]+)\/(shared\/.+)$/))
+      .map((path) => path.match(/^skills\/([^/]+)\/(shared\/.+)$/))
+      .filter((match) => match && match[1] !== "deprecated")
       .filter(Boolean),
     ([, , copy]) => copy,
   );
@@ -130,66 +131,63 @@ test("every root shared/ file has more than one reader unless SINGLE_READER name
 test("write mode exits 1 naming the link and the file when a linked canonical file is missing", (t) => {
   const root = fixtureRepo(t, {
     "shared/rule-one.md": RULE_ONE,
-    "skills/engineering/widget/SKILL.md":
+    "skills/widget/SKILL.md":
       "---\nname: widget\ndescription: Use for fixture checks.\n---\n\nRead the [absent rule](shared/absent-rule.md) first.\n",
   });
   const run = runSync(root);
   assert.equal(run.status, 1, run.output);
-  assert.ok(run.output.includes("skills/engineering/widget/SKILL.md:6"), run.output);
+  assert.ok(run.output.includes("skills/widget/SKILL.md:6"), run.output);
   assert.ok(run.output.includes("shared/absent-rule.md"), run.output);
 });
 
 test("--check exits 1 naming the link and the file when a linked canonical file is missing", (t) => {
   const root = fixtureRepo(t, {
     "shared/rule-one.md": RULE_ONE,
-    "skills/engineering/widget/SKILL.md":
+    "skills/widget/SKILL.md":
       "---\nname: widget\ndescription: Use for fixture checks.\n---\n\nRead the [absent rule](shared/absent-rule.md) first.\n",
   });
   const run = runSync(root, "--check");
   assert.equal(run.status, 1, run.output);
-  assert.ok(run.output.includes("skills/engineering/widget/SKILL.md:6"), run.output);
+  assert.ok(run.output.includes("skills/widget/SKILL.md:6"), run.output);
   assert.ok(run.output.includes("shared/absent-rule.md"), run.output);
 });
 
 test("--check exits 1 naming a copy that differs from its canonical file by one byte", (t) => {
   const root = fixtureRepo(t, {
     "shared/rule-one.md": RULE_ONE,
-    "skills/engineering/widget/SKILL.md":
+    "skills/widget/SKILL.md":
       "---\nname: widget\ndescription: Use for fixture checks.\n---\n\nRead [rule one](shared/rule-one.md) first.\n",
-    "skills/engineering/widget/shared/rule-one.md": RULE_ONE,
+    "skills/widget/shared/rule-one.md": RULE_ONE,
   });
   assert.equal(runSync(root, "--check").status, 0, "the unedited fixture must pass --check");
 
   writeFileSync(
-    join(root, "skills/engineering/widget/shared/rule-one.md"),
+    join(root, "skills/widget/shared/rule-one.md"),
     RULE_ONE.replace("Keep it short.", "Keep it shorT."),
   );
   const run = runSync(root, "--check");
   assert.equal(run.status, 1, run.output);
-  assert.ok(run.output.includes("skills/engineering/widget/shared/rule-one.md"), run.output);
+  assert.ok(run.output.includes("skills/widget/shared/rule-one.md"), run.output);
 });
 
 test("write mode removes a stale shared/ directory from a skill that links no shared rule", (t) => {
   const root = fixtureRepo(t, {
     "shared/old-rule.md": OLD_RULE,
-    "skills/engineering/widget/SKILL.md":
+    "skills/widget/SKILL.md":
       "---\nname: widget\ndescription: Use for fixture checks.\n---\n\nThis skill reads no shared rule.\n",
-    "skills/engineering/widget/shared/old-rule.md": OLD_RULE,
-    "skills/engineering/gadget/SKILL.md":
+    "skills/widget/shared/old-rule.md": OLD_RULE,
+    "skills/gadget/SKILL.md":
       "---\nname: gadget\ndescription: Use for fixture checks.\n---\n\nRead the [old rule](shared/old-rule.md) first.\n",
-    "skills/engineering/gadget/shared/old-rule.md": OLD_RULE,
+    "skills/gadget/shared/old-rule.md": OLD_RULE,
   });
   const run = runSync(root);
   assert.equal(run.status, 0, run.output);
   assert.equal(
-    existsSync(join(root, "skills/engineering/widget/shared")),
+    existsSync(join(root, "skills/widget/shared")),
     false,
-    "skills/engineering/widget/shared/ survived write mode",
+    "skills/widget/shared/ survived write mode",
   );
-  assert.equal(
-    readFileSync(join(root, "skills/engineering/gadget/shared/old-rule.md"), "utf8"),
-    OLD_RULE,
-  );
+  assert.equal(readFileSync(join(root, "skills/gadget/shared/old-rule.md"), "utf8"), OLD_RULE);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -205,7 +203,7 @@ function scriptFixture(t, extra = {}) {
     "shared/scripts/fetch.mjs": SCRIPT_TEXT,
     "shared/scripts/other.mjs": SCRIPT_TEXT,
     "shared/scripts/unused.mjs": SCRIPT_TEXT,
-    "skills/engineering/widget/SKILL.md": "Read [the rule](shared/rule-script.md).\n",
+    "skills/widget/SKILL.md": "Read [the rule](shared/rule-script.md).\n",
     ...extra,
   });
   chmodSync(join(root, "shared/scripts/fetch.mjs"), 0o755);
@@ -216,7 +214,7 @@ test("sync copies each script a canonical file names into the skill's shared/scr
   const root = scriptFixture(t);
   const run = runSync(root);
   assert.equal(run.status, 0, run.output);
-  const scripts = join(root, "skills/engineering/widget/shared/scripts");
+  const scripts = join(root, "skills/widget/shared/scripts");
   assert.deepEqual(readdirSync(scripts).sort(), ["fetch.mjs", "other.mjs"]);
   assert.equal(readFileSync(join(scripts, "fetch.mjs"), "utf8"), SCRIPT_TEXT);
   assert.equal(statSync(join(scripts, "fetch.mjs")).mode & 0o111, 0o111);
@@ -227,12 +225,12 @@ test("sync copies each script a canonical file names into the skill's shared/scr
 test("sync copies a script a skill file names as shared/scripts/<f>.mjs", (t) => {
   const root = fixtureRepo(t, {
     "shared/scripts/fetch.mjs": SCRIPT_TEXT,
-    "skills/engineering/widget/SKILL.md": "Run `shared/scripts/fetch.mjs`.\n",
+    "skills/widget/SKILL.md": "Run `shared/scripts/fetch.mjs`.\n",
   });
   const run = runSync(root);
   assert.equal(run.status, 0, run.output);
   assert.equal(
-    readFileSync(join(root, "skills/engineering/widget/shared/scripts/fetch.mjs"), "utf8"),
+    readFileSync(join(root, "skills/widget/shared/scripts/fetch.mjs"), "utf8"),
     SCRIPT_TEXT,
   );
 });
@@ -240,8 +238,8 @@ test("sync copies a script a skill file names as shared/scripts/<f>.mjs", (t) =>
 test("--check names a script copy whose content or executable bit drifted", (t) => {
   const root = scriptFixture(t);
   assert.equal(runSync(root).status, 0);
-  const copy = join(root, "skills/engineering/widget/shared/scripts/fetch.mjs");
-  const stale = "stale: skills/engineering/widget/shared/scripts/fetch.mjs";
+  const copy = join(root, "skills/widget/shared/scripts/fetch.mjs");
+  const stale = "stale: skills/widget/shared/scripts/fetch.mjs";
   chmodSync(copy, 0o644);
   let run = runSync(root, "--check");
   assert.equal(run.status, 1, run.output);
@@ -255,23 +253,20 @@ test("--check names a script copy whose content or executable bit drifted", (t) 
 
 test("--check names an extra script copy and write mode removes it with its empty directory", (t) => {
   const root = scriptFixture(t, {
-    "skills/engineering/gadget/SKILL.md": "No shared rule.\n",
-    "skills/engineering/gadget/shared/scripts/fetch.mjs": SCRIPT_TEXT,
+    "skills/gadget/SKILL.md": "No shared rule.\n",
+    "skills/gadget/shared/scripts/fetch.mjs": SCRIPT_TEXT,
   });
   const check = runSync(root, "--check");
   assert.equal(check.status, 1, check.output);
-  assert.ok(
-    check.output.includes("extra: skills/engineering/gadget/shared/scripts/fetch.mjs"),
-    check.output,
-  );
+  assert.ok(check.output.includes("extra: skills/gadget/shared/scripts/fetch.mjs"), check.output);
   assert.equal(runSync(root).status, 0);
-  assert.equal(existsSync(join(root, "skills/engineering/gadget/shared")), false);
+  assert.equal(existsSync(join(root, "skills/gadget/shared")), false);
 });
 
 test("a canonical file naming a missing script exits 1 naming the file and line", (t) => {
   const root = fixtureRepo(t, {
     "shared/rule-script.md": "# Rule\n\nRun `scripts/absent.mjs`.\n",
-    "skills/engineering/widget/SKILL.md": "Read [the rule](shared/rule-script.md).\n",
+    "skills/widget/SKILL.md": "Read [the rule](shared/rule-script.md).\n",
   });
   const run = runSync(root);
   assert.equal(run.status, 1, run.output);

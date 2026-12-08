@@ -132,10 +132,8 @@ function containmentError(root, path, { entries }) {
 }
 
 function plan() {
-  const skills = lsFiles("skills/*/*/SKILL.md")
-    .filter((path) =>
-      /^skills\/(engineering|productivity|incubating)\/[^/]+\/SKILL\.md$/.test(path),
-    )
+  const skills = lsFiles("skills/*/SKILL.md")
+    .filter((path) => /^skills\/[^/]+\/SKILL\.md$/.test(path))
     .map(dirname)
     .sort();
   const root = realpathSync(".");

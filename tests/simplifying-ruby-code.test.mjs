@@ -18,7 +18,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPT = resolve("skills/engineering/simplifying-ruby-code/scripts/find-callers.sh");
+const SCRIPT = resolve("skills/simplifying-ruby-code/scripts/find-callers.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 // Every external command the script runs.
 const TOOLS = ["grep", "sed", "awk", "sort", "tr", "mktemp", "rm"];

@@ -21,13 +21,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-import {
-  isPinned,
-  npmrcRegistries,
-} from "../skills/engineering/auditing-repo-security/scripts/scan-deps.mjs";
-import { score } from "../skills/engineering/auditing-repo-security/scripts/score.mjs";
+import { isPinned, npmrcRegistries } from "../skills/auditing-repo-security/scripts/scan-deps.mjs";
+import { score } from "../skills/auditing-repo-security/scripts/score.mjs";
 
-const SCRIPTS = resolve("skills/engineering/auditing-repo-security/scripts");
+const SCRIPTS = resolve("skills/auditing-repo-security/scripts");
 const SCAN_PATTERNS = join(SCRIPTS, "scan-patterns.sh");
 const SCAN_DEPS = join(SCRIPTS, "scan-deps.mjs");
 const SCORE = join(SCRIPTS, "score.mjs");

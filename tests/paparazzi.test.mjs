@@ -11,7 +11,7 @@ import {
   MAX_BYTES,
   decodePng,
   inspect,
-} from "../skills/engineering/capturing-screenshots/scripts/png-check.mjs";
+} from "../skills/capturing-screenshots/scripts/png-check.mjs";
 import {
   DEFAULT_CONTEXT,
   InputError,
@@ -19,10 +19,10 @@ import {
   MESSAGE_LIMIT,
   note,
   planFrames,
-} from "../skills/engineering/capturing-screenshots/scripts/shoot.mjs";
+} from "../skills/capturing-screenshots/scripts/shoot.mjs";
 
-const PNG_CHECK = resolve("skills/engineering/capturing-screenshots/scripts/png-check.mjs");
-const SHOOT = resolve("skills/engineering/capturing-screenshots/scripts/shoot.mjs");
+const PNG_CHECK = resolve("skills/capturing-screenshots/scripts/png-check.mjs");
+const SHOOT = resolve("skills/capturing-screenshots/scripts/shoot.mjs");
 
 function crc32(buffer) {
   let crc = ~0;

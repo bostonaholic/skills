@@ -7,15 +7,15 @@
 // 100 lines, C3 every references/ and shared/ file linked from SKILL.md, C4 a `## Contents` table
 // of contents in files over 100 lines, C5 forward-slash paths, C7 links and <skill-dir>/ paths that name tracked files in the skill, C8 -dir and -root
 // placeholders that name only the skill's own directory, G1 a trigger, guard, and core eval case
-// per active skill, and for an incubating skill, A7 disable-model-invocation: true and
-// metadata.internal: true. Subagents get A3 on their description, S1 a tier-alias model, and S2 readonly: true
+// per active skill, and for an incubating skill, A7 disable-model-invocation: true,
+// metadata.internal: true, and metadata.status: incubating. Subagents get A3 on their description, S1 a tier-alias model, and S2 readonly: true
 // beside a tools list with no write tool. Acts on the git repository at the working directory; skills come from `git ls-files`,
 // and archived skills under skills/deprecated/ are skipped.
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, posix } from "node:path";
 import { pathToFileURL } from "node:url";
-import { FRONTMATTER, SKILL_CALL, scalar } from "./catalog.mjs";
+import { FRONTMATTER, SKILL_CALL, isIncubating, scalar } from "./catalog.mjs";
 import { references } from "./sync-shared.mjs";
 
 // Every ID this script reports. tests/lint-skills.test.mjs compares it with the
@@ -177,7 +177,7 @@ function checkInvocation(dir, frontmatter, tracked, report) {
       "A7",
       "policy.allow_implicit_invocation is false, so SKILL.md must set disable-model-invocation: true",
     );
-  if (!dir.startsWith("skills/incubating/")) return;
+  if (!isIncubating(frontmatter)) return;
   // Incubating skills ship nowhere: only the user invokes them, and `npx skills` skips internal ones.
   if (disable !== "true")
     report("A7", "an incubating skill must set disable-model-invocation: true");
@@ -289,25 +289,34 @@ function checkPlaceholders(dir, text, report) {
   }
 }
 
-// Returns the trigger, guard, and core case names of skills/<category>/<name>/SKILL.md that have no
-// prompt.md in `tracked`, a Set of eval prompt paths.
+// Returns the trigger, guard, and core case names of skills/<name>/SKILL.md that have no
+// prompt.md in `tracked`, a Set of eval prompt paths. Cases stay under evals/<category>/<name>/.
 export function missingEvalCases(skillPath, tracked) {
-  const [, category, name] = skillPath.split("/");
+  const name = skillPath.split("/")[1];
+  const category =
+    ["engineering", "productivity"].find((item) =>
+      [...tracked].some((path) => path.startsWith(`evals/${item}/${name}/`)),
+    ) ?? "engineering";
   return EVAL_CASES.map((kind) => `${name}-${kind}`).filter(
     (evalCase) => !tracked.has(`evals/${category}/${name}/${evalCase}/prompt.md`),
   );
 }
 
 // G1
-function checkEvalCases(skillPath, evalPrompts, report) {
-  const [, category, name] = skillPath.split("/");
-  if (category === "incubating" || Object.hasOwn(EVALS_PENDING, name)) return;
+function checkEvalCases(skillPath, frontmatter, evalPrompts, report) {
+  const name = skillPath.split("/")[1];
+  if (isIncubating(frontmatter) || Object.hasOwn(EVALS_PENDING, name)) return;
   const missing = missingEvalCases(skillPath, evalPrompts);
-  if (missing.length)
+  if (missing.length) {
+    const category =
+      ["engineering", "productivity"].find((item) =>
+        [...evalPrompts].some((path) => path.startsWith(`evals/${item}/${name}/`)),
+      ) ?? "engineering";
     report(
       "G1",
       `evals/${category}/${name}/ lacks ${new Intl.ListFormat("en").format(missing)}, each a directory with a prompt.md`,
     );
+  }
 }
 
 // A frontmatter list written as `key: a, b` or as `key:` followed by `  - item` lines.
@@ -360,10 +369,8 @@ export function lintSkills() {
     .filter((file) => AGENT_FILE.test(file))
     .sort())
     lintAgent(readFileSync(path, "utf8"), reportFor(path));
-  const skills = lsFiles("skills/*/*/SKILL.md")
-    .filter((path) =>
-      /^skills\/(engineering|productivity|incubating)\/[^/]+\/SKILL\.md$/.test(path),
-    )
+  const skills = lsFiles("skills/*/SKILL.md")
+    .filter((path) => /^skills\/[^/]+\/SKILL\.md$/.test(path))
     .sort();
   const evalPrompts = new Set(lsFiles("evals").filter((path) => EVAL_PROMPT.test(path)));
   for (const skillPath of skills) {
@@ -379,7 +386,7 @@ export function lintSkills() {
     }
     checkName(scalar(frontmatter[1], "name"), report);
     // Incubating skills are never installed, so they never enter the skill listing.
-    const max = dir.startsWith("skills/incubating/") ? DESCRIPTION_MAX : SKILL_DESCRIPTION_MAX;
+    const max = isIncubating(frontmatter[1]) ? DESCRIPTION_MAX : SKILL_DESCRIPTION_MAX;
     checkDescription(scalar(frontmatter[1], "description"), report, max);
     const body = skillText.slice(frontmatter[0].length);
     checkPortability(dir, frontmatter[1], body, tracked, report);
@@ -397,7 +404,7 @@ export function lintSkills() {
     const linked = linkTargets(skillText);
     checkLinks(dir, linked, files, report);
     checkSkillCalls(dir, linked, texts, report);
-    checkEvalCases(skillPath, evalPrompts, report);
+    checkEvalCases(skillPath, frontmatter[1], evalPrompts, report);
     for (const [path, text] of texts) {
       checkFile(path, text, reportFor(path));
       checkLinkTargets(dir, path, text, trackedSet, reportFor(path));

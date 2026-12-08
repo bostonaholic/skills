@@ -1,0 +1,21 @@
+{
+  "name": "skills",
+  "owner": {
+    "name": "Matthew Boston",
+    "url": "https://matthewboston.com"
+  },
+  "description": "Matthew Boston's personal software engineering skills for coding agents.",
+  "plugins": [
+    {
+      "name": "bostonaholic",
+      "source": "./",
+      "description": "Matthew Boston's personal software engineering skills for coding agents.",
+      "keywords": [
+        "skills",
+        "pull-requests",
+        "code-review",
+        "audits"
+      ]
+    }
+  ]
+}

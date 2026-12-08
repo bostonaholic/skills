@@ -24,9 +24,9 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test, { after } from "node:test";
-import { normalizeRemote } from "../skills/engineering/updating-bostonaholic-skills/scripts/update.mjs";
+import { normalizeRemote } from "../skills/updating-bostonaholic-skills/scripts/update.mjs";
 
-const SCRIPT = resolve("skills/engineering/updating-bostonaholic-skills/scripts/update.mjs");
+const SCRIPT = resolve("skills/updating-bostonaholic-skills/scripts/update.mjs");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 const GIT = spawnSync("bash", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
 const CAT = spawnSync("bash", ["-c", "command -v cat"], { encoding: "utf8" }).stdout.trim();
@@ -68,14 +68,14 @@ function releaseFiles(version) {
     ".claude-plugin/plugin.json": JSON.stringify({
       name: "bostonaholic",
       version,
-      skills: ["./skills/engineering/alpha", "./skills/productivity/beta"],
+      skills: ["./skills/alpha", "./skills/beta"],
     }),
-    "skills/engineering/alpha/SKILL.md": `alpha ${version}\n`,
-    "skills/engineering/alpha/agents/openai.yaml": "interface: alpha\n",
-    "skills/engineering/alpha/references/detail.md": `detail ${version}\n`,
-    "skills/engineering/alpha/scripts/run.sh": "#!/bin/sh\n",
-    "skills/productivity/beta/SKILL.md": "beta\n",
-    "skills/productivity/beta/agents/openai.yaml": "interface: beta\n",
+    "skills/alpha/SKILL.md": `alpha ${version}\n`,
+    "skills/alpha/agents/openai.yaml": "interface: alpha\n",
+    "skills/alpha/references/detail.md": `detail ${version}\n`,
+    "skills/alpha/scripts/run.sh": "#!/bin/sh\n",
+    "skills/beta/SKILL.md": "beta\n",
+    "skills/beta/agents/openai.yaml": "interface: beta\n",
     "skills/deprecated/old/SKILL.md.disabled": "old\n",
   };
 }

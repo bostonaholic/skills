@@ -4,6 +4,7 @@ description: Sorts every code comment in a scope into tautology, excuse, stale, 
 disable-model-invocation: true
 metadata:
   internal: true
+  status: incubating
 ---
 
 # Auditing code comments

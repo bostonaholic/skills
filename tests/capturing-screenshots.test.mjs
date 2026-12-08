@@ -17,9 +17,9 @@ import {
   previousNames,
   renderManifest,
   statusOf,
-} from "../skills/engineering/capturing-screenshots/scripts/finalize.mjs";
+} from "../skills/capturing-screenshots/scripts/finalize.mjs";
 
-const FINALIZE = resolve("skills/engineering/capturing-screenshots/scripts/finalize.mjs");
+const FINALIZE = resolve("skills/capturing-screenshots/scripts/finalize.mjs");
 
 const FRAME = {
   name: "01-settings-populated",

@@ -60,15 +60,15 @@ with it.
 
 ## A. Metadata
 
-| ID  | Rule                                                                                                                                                                                                                                                                                     |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1  | `name` is at most 64 characters of lowercase letters, digits, and hyphens, with no `anthropic` or `claude`. **lint**                                                                                                                                                                     |
-| A2  | `name` starts with a gerund (`reviewing-code`), so the collection follows one pattern. Avoid vague names.                                                                                                                                                                                |
-| A3  | `description` is non-empty, with no XML tags, at most 300 characters for an active skill and 1,024 for an incubating skill or a subagent. Claude Code drops descriptions from the skill listing past a total budget, starting with the least-used skills. **lint**                       |
-| A4  | `description` is third person: it opens with a verb such as "Reviews" and never says I or you.                                                                                                                                                                                           |
-| A5  | `description` says what the skill does and when to use it, with a `Use when` clause.                                                                                                                                                                                                     |
-| A6  | `description` names specific key terms and triggers, plus exclusions for nearby skills. A model-invoked skill's description always says `Use when the user says "<phrase>"`, with a short phrase that starts it and appears in the README's Say column.                                  |
-| A7  | Each skill has `agents/openai.yaml`. A skill is user-invoked in both harnesses or neither: `disable-model-invocation: true` pairs with `policy.allow_implicit_invocation: false`. An incubating skill also sets `disable-model-invocation: true` and `metadata.internal: true`. **lint** |
+| ID  | Rule                                                                                                                                                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A1  | `name` is at most 64 characters of lowercase letters, digits, and hyphens, with no `anthropic` or `claude`. **lint**                                                                                                                                                                                                     |
+| A2  | `name` starts with a gerund (`reviewing-code`), so the collection follows one pattern. Avoid vague names.                                                                                                                                                                                                                |
+| A3  | `description` is non-empty, with no XML tags, at most 300 characters for an active skill and 1,024 for an incubating skill or a subagent. Claude Code drops descriptions from the skill listing past a total budget, starting with the least-used skills. **lint**                                                       |
+| A4  | `description` is third person: it opens with a verb such as "Reviews" and never says I or you.                                                                                                                                                                                                                           |
+| A5  | `description` says what the skill does and when to use it, with a `Use when` clause.                                                                                                                                                                                                                                     |
+| A6  | `description` names specific key terms and triggers, plus exclusions for nearby skills. A model-invoked skill's description always says `Use when the user says "<phrase>"`, with a short phrase that starts it and appears in the README's Say column.                                                                  |
+| A7  | Each skill has `agents/openai.yaml`. A skill is user-invoked in both harnesses or neither: `disable-model-invocation: true` pairs with `policy.allow_implicit_invocation: false`. An incubating skill also sets `disable-model-invocation: true`, `metadata.internal: true`, and `metadata.status: incubating`. **lint** |
 
 ## B. Concision and freedom
 
@@ -470,14 +470,14 @@ Opus $30.
 1. List the skills to run: the edited skill, its callers, and its siblings.
    - A caller is a skill whose `.md` files call the edited skill. Find the
      files that name it with
-     ``grep -rl --include='*.md' '`<name>`' skills/{engineering,productivity}``.
+     ``grep -rl --include='*.md' --exclude-dir=deprecated '`<name>`' skills``.
      Keep each file where the name follows "call the Skill tool with", in any
      letter case. The phrase can wrap across lines. Add the callers of each
      caller until no new caller appears.
    - A sibling is a skill whose `description:` names the edited skill, or a
      skill that the edited skill's `description:` names. Find the first kind
      with
-     `grep -l '^description:.*<name>' skills/{engineering,productivity}/*/SKILL.md`.
+     `grep -l '^description:.*<name>' skills/*/SKILL.md`.
      Read the edited skill's `description:` for the second kind. A widened
      description can take a sibling's requests, and the sibling's `trigger`
      case then fails.
@@ -582,7 +582,7 @@ or a failed `scaffold.sh` exits 1 before any claude run.
 The arms differ only in these parts of the stage-1 command:
 
 - `--plugin-dir <plugin>`: a fresh plugin, built for each with-arm run, that
-  holds only a copy of `skills/engineering/making-code-agent-friendly/`.
+  holds only a copy of `skills/making-code-agent-friendly/`.
 - `--add-dir <plugin>/skills/making-code-agent-friendly`, so the agent can
   read the skill's references.
 - The prompt prefix `/<plugin name>:making-code-agent-friendly refactor`.
@@ -775,7 +775,7 @@ templates (E3), plus the rows below.
 
 ```sh
 npm run lint:skills
-uv run scripts/validate-skills.py skills/engineering/*/SKILL.md skills/productivity/*/SKILL.md
+uv run scripts/validate-skills.py skills/*/SKILL.md
 npm test
 ```
 
