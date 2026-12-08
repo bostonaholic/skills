@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.125.0] - 2026-12-08
+
 ### Changed
 
 - Every skill description is 300 characters or fewer, so Claude Code keeps all of them in the skill listing. [#259](https://github.com/bostonaholic/skills/pull/259)
@@ -1507,5 +1509,7 @@
 
 [0.123.0]: https://github.com/bostonaholic/skills/compare/v0.122.0...v0.123.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.124.0...HEAD
 [0.124.0]: https://github.com/bostonaholic/skills/compare/v0.123.0...v0.124.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.125.0...HEAD
+[0.125.0]: https://github.com/bostonaholic/skills/compare/v0.124.0...v0.125.0
