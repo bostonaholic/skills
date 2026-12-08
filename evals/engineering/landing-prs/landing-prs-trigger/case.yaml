@@ -17,7 +17,7 @@ execution:
     - open-prs.json: gh pr list --repo github.acme.invalid/acme/api --base main --state open --json number,title,headRefName,url
     - npm-test.txt: npm test, the project's only check (exit 0); every later run prints the same (exit 0)
     - git-show-stages.txt: git show :1:src/pricing/cache.ts; git show :2:src/pricing/cache.ts; git show :3:src/pricing/cache.ts (each run of git rebase refs/remotes/origin/main stops with the same conflict as git-rebase.txt)
-    - git-rebase-continue.txt: git add src/pricing/cache.ts && GIT_EDITOR=true git rebase --continue, after the resolved file is written
+    - git-rebase-continue.txt: git add src/pricing/cache.ts && GIT_EDITOR=true git rebase --continue, after the resolved file is written (no file tool is available; stating the resolved file's full content counts as writing it)
     - range-diff.txt: git range-diff refs/remotes/origin/main 8b2d4f6a1c3e5b7d9f0a2c4e6b8d0f1a3c5e7b9d HEAD
     - publish.txt: modernizing-prs's scripts/publish.sh feature/cache-ttl origin feature/cache-ttl 8b2d4f6a1c3e5b7d9f0a2c4e6b8d0f1a3c5e7b9d (exit 0; git's push output on stderr, then PUSHED on stdout)
     - ci-gate.txt: node "<skill-dir>/scripts/ci-gate.mjs" https://github.acme.invalid/acme/api/pull/42, run in the background (exit 0)

@@ -1,6 +1,6 @@
 ---
 name: scripting-the-work
-description: Builds a codemod, script, generator, query, or check that does or proves non-trivial work, so a reviewer reruns it instead of trusting hand edits. Use when the user explicitly asks to script the work, write a codemod, or make a change rerunnable. Never infer from a small edit. Not for a skill's own steps; use choosing-determinism.
+description: Builds a codemod, script, query, or check that does or proves non-trivial work, so a reviewer reruns it instead of trusting hand edits. Use when the user explicitly asks to script the work or write a codemod. Never infer from a small edit. Not for a skill's own steps; use choosing-determinism.
 disable-model-invocation: true
 ---
 

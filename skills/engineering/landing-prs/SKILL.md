@@ -1,6 +1,6 @@
 ---
 name: landing-prs
-description: Lands a reviewed pull request by rebasing onto the base when the branch is behind and resolving any conflicts, running the project's declared pre-merge steps, pushing, waiting for green CI, and squash-merging. Use when the user says "ship it", or when the user explicitly asks to land, ship, or merge a reviewed PR. Never infer from approval, green CI, or completion. Not for a watch that should merge on approval; use watching-authored-prs. Not for updating a PR without landing; use modernizing-prs.
+description: 'Lands a reviewed pull request: rebases, runs pre-merge steps, waits for green CI, and squash-merges. Use when the user says "ship it", or explicitly asks to land, ship, or merge a reviewed PR. Never infer from approval or green CI alone. Not for rebasing only; use modernizing-prs.'
 effort: medium
 argument-hint: "[<pr-number>]"
 ---
@@ -32,6 +32,8 @@ Rebase only when `BEHIND` is above `0`:
    when `MERGES` is above `0`.
 2. On a conflict, `git rebase --abort` and call the Skill tool with
    `modernizing-prs` and `<n>` (see [skill calls](shared/skill-calls.md)).
+   Make that call even when you can predict its result; never resolve or
+   report the conflict without it.
    When it finishes pushed, continue; when it stops, stop and relay its
    report. If it is not installed, name the conflicting paths and end with
    `Next: /modernizing-prs <n>, then /landing-prs <n>`.

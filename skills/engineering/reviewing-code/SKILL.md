@@ -1,6 +1,6 @@
 ---
 name: reviewing-code
-description: 'Reviews a code diff (PR, branch, commit range, working tree, or a diff already in the conversation) in a fresh-context read-only subagent, because a session holding the conversation is a biased reviewer, posts its Conventional Comments findings inline and its APPROVE, REQUEST CHANGES, or COMMENT verdict to the pull request when one exists, and returns a short summary. Use when the user says "code review", or when asked to review code, a diff, or a PR, including a pasted diff, a .diff or .patch file, or a diff shown earlier; never review it inline. Not for design docs; use reviewing-design-docs. Not for a security-focused review; use reviewing-security.'
+description: 'Reviews a diff, branch, or PR in a fresh read-only subagent and posts findings and a verdict to the PR. Use when the user says "code review", or asks to review code, a diff, a branch, or a PR; never inline. Not for design docs; use reviewing-design-docs. Not for security; use reviewing-security.'
 effort: high
 argument-hint: "[<diff target>]"
 ---

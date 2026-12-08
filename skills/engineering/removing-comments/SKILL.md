@@ -1,6 +1,6 @@
 ---
 name: removing-comments
-description: 'Removes every source comment outside a short keep list, flagged by a fresh-context reviewer, and, with approval, fixes root causes and encodes enforceable constraints in types, tests, or lint. Use when the user explicitly asks to remove or clean up code comments. Never infer from a diff containing comments.'
+description: 'Removes every source comment outside a short keep list, checked by a fresh-context reviewer, and with approval moves constraints into types, tests, or lint. Use when the user explicitly asks to remove or clean up code comments. Never infer from a diff containing comments.'
 effort: high
 argument-hint: "[<files-or-diff>]"
 disable-model-invocation: true

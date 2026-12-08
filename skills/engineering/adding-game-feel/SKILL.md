@@ -1,6 +1,6 @@
 ---
 name: adding-game-feel
-description: 'Adds motion and interaction feedback to a game or interface so it feels alive: immediate response to input, easing, anticipation, follow-through, impact, and forgiving input, named by term and checked in a browser. Use when the user says "make this feel more alive", or asks to make a game or UI feel juicier, snappier, more responsive, or less static. Not for naming a term only; use naming-concepts. Not for comparing designs; use prototyping-ui.'
+description: 'Adds motion and input feedback so a game or UI feels alive, checked in a browser. Use when the user says "make this feel more alive", or wants a game or UI juicier, snappier, or more responsive. Not for naming a term; use naming-concepts. Not for comparing designs; use prototyping-ui.'
 ---
 
 # Adding game feel

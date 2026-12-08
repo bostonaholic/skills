@@ -1,7 +1,7 @@
 ---
 name: merging-dependabot-prs
 argument-hint: "[PR numbers] [--rebase-only] [--dry-run]"
-description: Analyzes open Dependabot PRs for semver level, CI, breaking changes, and security fixes, then squash-merges approved patch and minor updates one at a time, or only comments @dependabot rebase; supports a dry run. Use when the user explicitly asks to merge, process, or rebase Dependabot PRs. Never infer from green CI, an approved Dependabot PR, or stale or conflicting Dependabot PRs.
+description: Analyzes open Dependabot PRs for semver level, CI, breaking changes, and security fixes, then squash-merges approved patch and minor updates one at a time. Use when the user explicitly asks to merge, process, or rebase Dependabot PRs. Never infer from green CI, approval, or stale Dependabot PRs.
 disable-model-invocation: true
 ---
 

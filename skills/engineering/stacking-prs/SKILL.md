@@ -1,6 +1,6 @@
 ---
 name: stacking-prs
-description: Splits a large change into stacked pull requests with GitHub's gh stack CLI. Use when the user says "stack PRs" or "create a PR stack", or when a change is too big to review as one PR, has dependent parts, or overlaps the same author's open PRs, or when creating, updating, syncing, merging, or recovering a gh stack stack.
+description: Splits a large change into stacked PRs with GitHub's gh stack CLI. Use when the user says "stack PRs", or asks to split a change into PRs, or when a change is too big to review as one PR, has dependent parts, or overlaps the author's open PRs, or when creating or syncing a gh stack stack.
 ---
 
 # Stacking PRs

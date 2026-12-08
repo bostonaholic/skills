@@ -1,6 +1,6 @@
 ---
 name: explaining-architecture
-description: Explains how a subsystem, feature flow, or runtime path works (architecture, data flow, file map, gotchas), with an optional critique by fresh-context critics. Read-only. Use when the user says "how does this work?", or when asked how a subsystem or flow works, how a request, event, or piece of data travels through the code, which files to start in, or where logic belongs. Not for why code is shaped as it is; use investigating-design-rationale. Not for explaining a PR or diff; use explaining-code.
+description: Explains how a subsystem or runtime path works, with a file map. Read-only. Use when the user says "how does this work?", or asks how a request, event, or data travels through the code, or which files to start in. Not for why; use investigating-design-rationale. Not for a diff; use explaining-code.
 effort: medium
 argument-hint: "[<subsystem, feature, or question>]"
 ---

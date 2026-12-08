@@ -1,6 +1,6 @@
 ---
 name: updating-changelogs
-description: Adds user-facing bullets under the Unreleased section of an existing Keep a Changelog CHANGELOG.md for the commits since the last release, skipping changes the section already covers. Use when the user says "update the changelog", or when the user explicitly asks to add changelog entries. Never infer from a finished change. Not for summarizing shipped work; use summarizing-shipped-work.
+description: Adds user-facing bullets under Unreleased in an existing Keep a Changelog file for commits since the last release. Use when the user says "update the changelog", or asks to add changelog entries. Never infer from a finished change. Not for summarizing shipped work; use summarizing-shipped-work.
 effort: medium
 argument-hint: "[<repo>]"
 ---

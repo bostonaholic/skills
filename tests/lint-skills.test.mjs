@@ -121,13 +121,13 @@ test("A1 reports a name with invalid characters or a reserved word", (t) => {
   );
 });
 
-test("A3 reports an overlong description and one containing an XML tag", (t) => {
-  const long = `${DESCRIPTION} ${"word ".repeat(220)}`;
+test("A3 reports a skill description over 300 characters and one containing an XML tag", (t) => {
+  const long = `${DESCRIPTION} ${"word ".repeat(60)}`;
   assertReports(
     t,
     compliant({ [`${SKILL}/SKILL.md`]: skillFile({ description: long }) }),
     "A3",
-    /description is \d+ characters; the limit is 1024/,
+    /description is \d+ characters; the limit is 300/,
   );
   assertReports(
     t,
@@ -672,10 +672,15 @@ const INCUBATING = "skills/incubating/sorting-widgets";
 const INCUBATING_YAML =
   'interface:\n  display_name: "Sorting Widgets"\n  short_description: "Sort widgets"\npolicy:\n  allow_implicit_invocation: false\n';
 
-function incubatingSkill({ name = "sorting-widgets", invocation = true, internal = true } = {}) {
+function incubatingSkill({
+  name = "sorting-widgets",
+  invocation = true,
+  internal = true,
+  description = "Sorts widgets by size. Use when the user asks to sort widgets.",
+} = {}) {
   const frontmatter = [
     `name: ${name}`,
-    "description: Sorts widgets by size. Use when the user asks to sort widgets.",
+    `description: ${description}`,
     invocation ? "disable-model-invocation: true" : null,
     internal ? "metadata:\n  internal: true" : null,
   ].filter(Boolean);
@@ -687,6 +692,12 @@ function incubatingSkill({ name = "sorting-widgets", invocation = true, internal
 
 test("an explicit-only, internal incubating skill passes without eval cases", (t) => {
   const run = runLint(t, compliant(incubatingSkill()));
+  assert.deepEqual(run, { status: 0, output: "" });
+});
+
+test("an incubating skill's description may pass 300 characters", (t) => {
+  const description = `Sorts widgets by size. Use when the user asks to sort widgets. ${"word ".repeat(60)}`;
+  const run = runLint(t, compliant(incubatingSkill({ description })));
   assert.deepEqual(run, { status: 0, output: "" });
 });
 

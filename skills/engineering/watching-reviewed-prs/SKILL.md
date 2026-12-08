@@ -1,6 +1,6 @@
 ---
 name: watching-reviewed-prs
-description: Watches a PR the user reviewed in a bounded loop, re-reviewing each author reply or push against the branch, rebutting what the code contradicts, and reporting what it verifies; when the user asks for approval, it also resolves threads and approves once every item settles. Use when the user says "watch this PR for review replies", or when the user asks to watch a PR they reviewed for replies or fixes, or to watch and approve it. Never infer approval from a watch request. Not for the user's own PR; use watching-authored-prs.
+description: Watches a PR the user reviewed in a loop, re-reviewing each author reply or push and rebutting what the code contradicts. Use when the user says "watch this PR for review replies", or asks to watch a PR they reviewed. Never infer approval. Not for the user's own PR; use watching-authored-prs.
 effort: medium
 argument-hint: "[<pr-number-or-url>] [and approve]"
 ---

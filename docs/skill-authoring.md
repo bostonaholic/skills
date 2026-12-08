@@ -64,7 +64,7 @@ with it.
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A1  | `name` is at most 64 characters of lowercase letters, digits, and hyphens, with no `anthropic` or `claude`. **lint**                                                                                                                                                                     |
 | A2  | `name` starts with a gerund (`reviewing-code`), so the collection follows one pattern. Avoid vague names.                                                                                                                                                                                |
-| A3  | `description` is non-empty, at most 1,024 characters, with no XML tags. **lint**                                                                                                                                                                                                         |
+| A3  | `description` is non-empty, with no XML tags, at most 300 characters for an active skill and 1,024 for an incubating skill or a subagent. Claude Code drops descriptions from the skill listing past a total budget, starting with the least-used skills. **lint**                       |
 | A4  | `description` is third person: it opens with a verb such as "Reviews" and never says I or you.                                                                                                                                                                                           |
 | A5  | `description` says what the skill does and when to use it, with a `Use when` clause.                                                                                                                                                                                                     |
 | A6  | `description` names specific key terms and triggers, plus exclusions for nearby skills. A model-invoked skill's description always says `Use when the user says "<phrase>"`, with a short phrase that starts it and appears in the README's Say column.                                  |
@@ -147,8 +147,10 @@ CI. The cases and the verdict script match the CLI in Claude Code 2.1.289.
 Each run costs money, so the suite never joins `npm test`.
 `.github/workflows/evals.yml` runs, through `npm run eval`, the cases
 `scripts/select-evals.mjs` picks for each pull request: the trigger and guard
-cases of each changed skill, or of every skill when a shared file changes. It
-runs every case weekly and compares the results with the last weekly run.
+cases of each changed skill, or of every skill when a shared file changes,
+at `--runs 3`: a case passes when 2 of its 3 runs pass. Each failing case
+then runs at the pull request's base, and the job fails only when the case
+passes there too, or is new. It runs every case weekly and compares the results with the last weekly run.
 Locally, every case runs in
 two arms: with the plugin's skills (the with-arm) and without them (the
 without-arm), each `--runs` times. The report gives each arm's score and the

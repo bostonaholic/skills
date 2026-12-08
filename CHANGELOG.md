@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.125.0] - 2026-12-08
+
+### Changed
+
+- Every skill description is 300 characters or fewer, so Claude Code keeps all of them in the skill listing. [#259](https://github.com/bostonaholic/skills/pull/259)
+- `writing-prose`, `writing-documentation`, `proving-claims`, `cleaning-up-sessions`, and `modernizing-prs` say when to load them before acting, so the model no longer skips them. [#259](https://github.com/bostonaholic/skills/pull/259)
+- The pull request evals job fails only on a regression: a case that fails 2 of 3 runs on the branch but passes at the base, or a new case that fails. [#259](https://github.com/bostonaholic/skills/pull/259)
+- `landing-prs` always hands a rebase conflict to `modernizing-prs`, and `cleaning-up-sessions` never deletes a kept item, even when asked. [#259](https://github.com/bostonaholic/skills/pull/259)
+
 ## [0.124.0] - 2026-12-04
 
 ### Added
@@ -1500,5 +1509,7 @@
 
 [0.123.0]: https://github.com/bostonaholic/skills/compare/v0.122.0...v0.123.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.124.0...HEAD
 [0.124.0]: https://github.com/bostonaholic/skills/compare/v0.123.0...v0.124.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.125.0...HEAD
+[0.125.0]: https://github.com/bostonaholic/skills/compare/v0.124.0...v0.125.0
