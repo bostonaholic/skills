@@ -105,18 +105,27 @@ jobs:
       - name: Run selected cases
         if: env.OIDC == '1' && github.event_name == 'pull_request' && env.CASES != ''
         run: |
+          set -o pipefail
           failed=""
+          errored=""
           for name in $CASES; do
             echo "::group::$name"
-            npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin || failed="$failed $name"
+            npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin 2>&1 | tee "$RUNNER_TEMP/eval.log" || failed="$failed $name"
+            if grep -q "API Error" "$RUNNER_TEMP/eval.log"; then errored="$errored $name"; fi
             echo "::endgroup::"
           done
           echo "FAILED=$failed" >> "$GITHUB_ENV"
+          # An API error scores 0 without grading, at the base too, so it proves nothing.
+          if [ -n "$errored" ]; then
+            echo "::error::API errors, no verdict:$errored"
+            exit 1
+          fi
       - name: Fail only on regressions against the base
         if: env.OIDC == '1' && github.event_name == 'pull_request' && env.FAILED != ''
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          set -o pipefail
           base="$RUNNER_TEMP/base"
           git worktree add --detach "$base" "$BASE_SHA"
           regressions=""
@@ -126,8 +135,10 @@ jobs:
               continue
             fi
             echo "::group::$name at base"
-            if (cd "$base" && npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin); then
+            if (cd "$base" && npm run eval -- "$name" --runs 3 -- --ablation none --trust-plugin) 2>&1 | tee "$RUNNER_TEMP/base.log"; then
               regressions="$regressions $name"
+            elif grep -q "API Error" "$RUNNER_TEMP/base.log"; then
+              regressions="$regressions $name(API-error-at-base)"
             else
               echo "::notice::$name also fails at the base; not a regression."
             fi
