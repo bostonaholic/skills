@@ -4,7 +4,7 @@
 
 ### Changed
 
-- `watching-authored-prs` and `watching-reviewed-prs` keep watching after the first 3 checks: every 30 minutes for 6 hours, then hourly for 24 hours, before handing off. [#PR](https://github.com/bostonaholic/skills/pull/PR)
+- `watching-authored-prs` and `watching-reviewed-prs` keep watching after the first 3 checks: every 30 minutes for 6 hours, then hourly for 24 hours, before handing off. [#261](https://github.com/bostonaholic/skills/pull/261)
 
 ## [0.125.0] - 2026-12-08
 
