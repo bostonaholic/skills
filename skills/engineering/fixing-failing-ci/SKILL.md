@@ -1,6 +1,6 @@
 ---
 name: fixing-failing-ci
-description: Fixes a PR's failing CI checks once per call: reads each failed log, ties it to a file the PR changed, makes a minimal fix, runs the check locally, commits, and pushes. Use when the user says "fix CI", or when landing-prs or watching-authored-prs calls it. Not for other bugs; use fixing-root-causes.
+description: 'Fixes a PR''s failing CI checks once per call: reads each failed log, ties it to a file the PR changed, makes a minimal fix, runs the check locally, commits, and pushes. Use when the user says "fix CI", or when landing-prs or watching-authored-prs calls it. Not for other bugs; use fixing-root-causes.'
 effort: medium
 argument-hint: "[<pr-number-or-url>]"
 ---
