@@ -9,9 +9,9 @@ grant allows it, since resolving a conflict is not a feedback or CI fix.
 ## Bind the checkout
 
 `modernizing-prs` pushes the checked-out branch, so first tie the
-checkout to the PR with the [CI fix binding](references/ci-fix.md#binding-and-editable-set)
-preflight and the poll's `head`. Ignore its `editable` set. On `binding: fail`
-or any nonzero exit, stop as `Merge conflict` and report the condition or the
+checkout to the PR with the [push binding preflight](shared/ci-fix-preflight.md)
+and the poll's `head`. Ignore its `editable` set. On `binding: fail` or any
+nonzero exit, stop as `Merge conflict` and report the condition or the
 stderr.
 
 ## Rebase

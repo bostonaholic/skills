@@ -1,6 +1,6 @@
 ---
 name: landing-prs
-description: 'Lands a reviewed pull request: rebases, runs pre-merge steps, waits for green CI, and squash-merges. Use when the user says "ship it", or explicitly asks to land, ship, or merge a reviewed PR. Never infer from approval or green CI alone. Not for rebasing only; use modernizing-prs.'
+description: 'Lands a reviewed pull request: rebases, runs pre-merge steps, marks a draft ready, gets failing CI fixed, and squash-merges. Use when the user says "ship it", or explicitly asks to land, ship, or merge a reviewed PR. Never infer from approval or green CI. Not for rebasing only; use modernizing-prs.'
 effort: medium
 argument-hint: "[<pr-number>]"
 ---
@@ -11,7 +11,10 @@ argument-hint: "[<pr-number>]"
 - Run only on a direct "ship it", "land the PR", or `/landing-prs`; an
   approved, green, or finished-looking PR is not ship intent.
 - That request also authorizes the rebase and the lease-guarded force-push a
-  behind branch needs; never stop to hand either back to the user.
+  behind branch needs, marking a draft PR ready for review, and pushing fixes
+  for failing CI; never stop to hand any of them back to the user.
+- Never merge with a failing check, and never skip, disable, or weaken a
+  check or test to make CI pass.
 - Once the CI gate below passes, merge without asking again.
 
 The scripts live in `<skill-dir>/scripts/` and run from the repository, on the
@@ -52,6 +55,9 @@ otherwise, including after `modernizing-prs` pushed, `git push`. Never
 a bare `--force`. If the push is rejected, report git's message verbatim
 and stop without retrying.
 
+Then run `gh pr ready <URL>`, which marks a draft PR ready for review and
+leaves a ready one as it is.
+
 ## CI gate
 
 Run `node "<skill-dir>/scripts/ci-gate.mjs" <URL>` in the background and act on its
@@ -63,10 +69,16 @@ exit code:
 - `10` (`rebase`): re-run [Before pushing](#before-pushing), rebase, push,
   and re-run the gate. After three rebases in one run, stop: "base keeps
   moving".
-- `1` (`fail`), `11` (`unstable`), `124` (`timeout`): stop with the verdict,
-  naming each `FAILED` check. `unstable` means a check that branch protection
-  does not require (codecov, for one) failed; it blocks the merge like any
-  other failure.
+- `1` (`fail`), `11` (`unstable`): `unstable` means a check that branch
+  protection does not require (codecov, for one) failed; it blocks the merge
+  like any other failure. Call the Skill tool with `fixing-failing-ci`, the
+  `URL`, and each `FAILED` check (see [skill calls](shared/skill-calls.md)).
+  When it reports a `fixed` check, re-run the gate. When it fixed none, stop
+  and relay its report. After three rounds that leave a check failing, stop
+  and name each `FAILED` check. If it is not installed, stop, name each
+  `FAILED` check, and end with `Next: fix the failing checks, then
+  /landing-prs <n>`.
+- `124` (`timeout`): stop with the verdict, naming each `FAILED` check.
 - `3` (`stop`): stop and report `STATUS` verbatim (`BLOCKED`, `DIRTY`,
   `DRAFT`, ...). Never merge on an unnamed status.
 - `143`: the harness killed it; re-run it in the background.

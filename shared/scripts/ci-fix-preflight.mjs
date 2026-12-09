@@ -1,14 +1,16 @@
 #!/usr/bin/env node
+// Canonical file: shared/scripts/ci-fix-preflight.mjs at the repository root. Edit it there,
+// then run npm run sync-shared.
 
 /**
- * Checks that the local checkout may push a CI fix to an authored PR, and
- * reads the files the fix may edit.
+ * Checks that a plain push from the local checkout reaches the PR's head
+ * branch, and reads the files the PR changed.
  *
- *     node "<skill-dir>/scripts/ci-fix-preflight.mjs" <pr-url> <polled-head>
+ *     node "<skill-dir>/shared/scripts/ci-fix-preflight.mjs" <pr-url> <polled-head>
  *
  * Run it from the PR's checkout. `<pr-url>` is
  * `https://<host>/<owner>/<repo>/pull/<n>`; `<polled-head>` is the 40-hex head
- * SHA the cycle's poll printed. Requires `git` and `gh` on PATH, `gh` signed in
+ * SHA the caller last read from the PR. Requires `git` and `gh` on PATH, `gh` signed in
  * to `<host>`. PR fields (`headRefName`, the head repository) are compared in
  * this script and never reach a command line; only local values do.
  *
@@ -59,8 +61,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPT = "ci-fix-preflight.mjs";
 const USAGE = `${SCRIPT}: usage: ${SCRIPT} <pr-url> <polled-head>`;
-// The skill file that explains each exit code.
-const DOC_PATH = fileURLToPath(new URL("../references/ci-fix.md", import.meta.url));
+// The shared file that explains each exit code.
+const DOC_PATH = fileURLToPath(new URL("../ci-fix-preflight.md", import.meta.url));
 
 // Same shape poll.mjs and fetch-pr-feedback.mjs accept.
 const PR_URL_PATTERN =

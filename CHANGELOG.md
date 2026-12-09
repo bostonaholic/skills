@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.127.0] - 2026-12-09
+
+### Added
+
+- `fixing-failing-ci` fixes a PR's failing CI checks once per call: it reads each failed log, ties the failure to a file the PR changed, makes the smallest fix, runs the check locally, commits, and pushes. [#258](https://github.com/bostonaholic/skills/pull/258)
+
+### Changed
+
+- `landing-prs` marks a draft PR ready for review before the CI gate, and on a failing check calls `fixing-failing-ci` and re-runs the gate instead of stopping. It never merges with a failing check. [#258](https://github.com/bostonaholic/skills/pull/258)
+- `watching-authored-prs` makes its CI fixes through `fixing-failing-ci`. [#258](https://github.com/bostonaholic/skills/pull/258)
+
 ## [0.126.0] - 2026-12-09
 
 ### Changed
@@ -1519,5 +1530,7 @@
 
 [0.125.0]: https://github.com/bostonaholic/skills/compare/v0.124.0...v0.125.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.126.0...HEAD
 [0.126.0]: https://github.com/bostonaholic/skills/compare/v0.125.0...v0.126.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.127.0...HEAD
+[0.127.0]: https://github.com/bostonaholic/skills/compare/v0.126.0...v0.127.0

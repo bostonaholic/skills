@@ -1,6 +1,6 @@
 # CI report
 
-Read this when reporting any entry of `newFailures` or `deferredFailures`, including one with `jobId: null`, for which `ci-log.sh` never runs.
+Read this when reporting any entry of `newFailures` or `deferredFailures`, including one with `jobId: null`, for which `ci-log.mjs` never runs.
 
 - With `jobId: null`, `noLog` says why no log exists.
 - Report `check` in a code span, its `state`, the head SHA, and an excerpt of
