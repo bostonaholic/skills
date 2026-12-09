@@ -13,7 +13,7 @@ argument-hint: "[<pr-number-or-url>] [and approve]"
   given, and print its arm report. Read [re-review](references/re-review.md) to
   judge each settlement and check each result, and
   [approve](references/approve.md) when the approval condition holds.
-- The [watch loop](shared/watch-loop.md) owns pacing, the 3-cycle soft cap, and
+- The [watch loop](shared/watch-loop.md) owns pacing, the cycle schedule and soft cap, and
   its own stops; bind its poll command to the poll below, its cycle-0 subject to
   the immediate path in arm, and its handoff state to the poll's `snapshot` and
   the state-file path.
@@ -88,7 +88,7 @@ documents.
 - Print one snapshot line per poll: the cycle, the poll's `snapshot`, the
   state-file path, and each write placed.
 - With no subagent to re-review or no way to run the next poll, name what is
-  missing and the cycles left of the 3, then stop; never notify only.
+  missing and the cycles left before the soft cap, then stop; never notify only.
 - Read [verdict actions](references/verdict-actions.md) before a resolve, a
   rebuttal (an `issue` in the [finding format](shared/findings.md)), or a
   reaction ([reaction mechanics](shared/reaction-mechanics.md)).

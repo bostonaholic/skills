@@ -12,7 +12,7 @@ argument-hint: "[<pr-number-or-url>]"
   grant), and hand off on approval. Never merge, even when asked to.
 - Feedback (review threads, plus PR-level summaries and comments) comes from the
   [pull-request comment retrieval](shared/pull-request-comments.md) script.
-- The [watch loop](shared/watch-loop.md) owns pacing, the 3-cycle soft cap, and
+- The [watch loop](shared/watch-loop.md) owns pacing, the cycle schedule and soft cap, and
   its own stops. Bind its poll command to the poll below, its cycle-0 subject to
   feedback and CI failures that already exist at arm, and its handoff state to
   the last `snapshot` line and the state file path.
