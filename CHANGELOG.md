@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.133.0] - 2026-12-10
+
 ### Added
 
 - `cleaning-up-sessions` lists untracked paths in the main checkout, each as a keep with no removal command. [#276](https://github.com/bostonaholic/skills/pull/276)
@@ -1577,5 +1579,7 @@
 
 [0.131.0]: https://github.com/bostonaholic/skills/compare/v0.130.0...v0.131.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.132.0...HEAD
 [0.132.0]: https://github.com/bostonaholic/skills/compare/v0.131.0...v0.132.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.133.0...HEAD
+[0.133.0]: https://github.com/bostonaholic/skills/compare/v0.132.0...v0.133.0
