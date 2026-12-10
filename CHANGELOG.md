@@ -7,6 +7,7 @@
 ### Added
 
 - Every skill states how often it should run in a repository in `metadata.frequency`, one value or a list, shown in a new Runs column in the catalog, so you can see which skills belong on a daily, weekly, or monthly schedule. [#264](https://github.com/bostonaholic/skills/pull/264)
+- `node scripts/schedule.mjs` writes a GitHub Actions workflow that runs every daily, weekly, and monthly skill in Claude Code on its cadence. [#278](https://github.com/bostonaholic/skills/pull/278)
 
 ## [0.134.0] - 2026-12-10
 

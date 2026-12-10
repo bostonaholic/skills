@@ -170,6 +170,16 @@ npx skills@latest update <name>
 
 This command installs only that skill. A skill that calls another skill names it, and stops or falls back when that skill is missing. An agent that installs named skills for you also installs the skills they call, as [For agents](#for-agents) step 3 says.
 
+## On a schedule
+
+Skills whose `metadata.frequency` names `daily`, `weekly`, or `monthly` can run in GitHub Actions. From a clone of this repository, write a workflow that runs each of them in Claude Code on its cadence:
+
+```sh
+node scripts/schedule.mjs --skip cleaning-up-sessions,freeing-disk-space > scheduled-skills.yml
+```
+
+Copy `scheduled-skills.yml` into `.github/workflows/` of the repository the skills should run in, and add an `ANTHROPIC_API_KEY` repository secret. `--skip` leaves out skills that act on a developer machine rather than a repository. Each job also runs from the Actions tab with a chosen cadence.
+
 ## For agents
 
 An agent installing on a user's behalf:
