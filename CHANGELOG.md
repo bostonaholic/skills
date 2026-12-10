@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.128.0] - 2026-12-10
+
 ### Added
 
 - Install paths for Codex, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, and Amp, plus a Cursor marketplace manifest and a Gemini CLI extension manifest. [#260](https://github.com/bostonaholic/skills/pull/260)
@@ -1540,5 +1542,7 @@
 
 [0.126.0]: https://github.com/bostonaholic/skills/compare/v0.125.0...v0.126.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.127.0...HEAD
 [0.127.0]: https://github.com/bostonaholic/skills/compare/v0.126.0...v0.127.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.128.0...HEAD
+[0.128.0]: https://github.com/bostonaholic/skills/compare/v0.127.0...v0.128.0
