@@ -13,6 +13,9 @@
 ### Changed
 
 - `landing-prs` never deletes the local head branch or its worktree after a merge, and leaves both to `cleaning-up-sessions`. [#274](https://github.com/bostonaholic/skills/pull/274)
+### Fixed
+
+- `reflecting` finds approved text that a write re-wrapped, and its apply report names the branch that holds the uncommitted edits. [#275](https://github.com/bostonaholic/skills/pull/275)
 
 ## [0.129.0] - 2026-12-10
 
