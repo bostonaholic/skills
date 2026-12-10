@@ -15,7 +15,7 @@ row per item:
 
 | Column     | Meaning                                                          |
 | ---------- | ---------------------------------------------------------------- |
-| `kind`     | `worktree`, `branch`, `scratch`, `port`, or `warning`            |
+| `kind`     | `worktree`, `branch`, `untracked`, `scratch`, `port`, `warning`  |
 | `target`   | path, branch name, or `:<port> pid <pid> (<cwd>)`                |
 | `age_days` | whole days since it last changed                                 |
 | `merged`   | `yes` when its tip is in the default branch or heads a merged PR |
@@ -27,6 +27,9 @@ delete or add `--force`, even when the user asks. List the kept item with its
 reason and leave deleting it to the user. The script already keeps the current branch and worktree, the default
 branch, anything with uncommitted or unpushed commits, unmerged work, and any
 worktree changed in the last 7 days.
+
+An `untracked` row is a path in the main checkout that git neither tracks nor
+ignores. It is always a keep: it may be the only copy of work.
 
 A `warning` row means a scratch tree under `/private/tmp/claude-*` has a commit
 from the last day. Quote it to the user before the table: a live session may

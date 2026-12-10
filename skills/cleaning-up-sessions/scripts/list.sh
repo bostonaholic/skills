@@ -12,7 +12,9 @@
 #
 #   kind  target  age_days  merged  action  command
 #
-#   kind      worktree, branch, scratch (a git tree under
+#   kind      worktree, branch, untracked (a path in the main checkout that
+#             git neither tracks nor ignores; a directory holding only such
+#             files is one row), scratch (a git tree under
 #             $CLEANUP_SCRATCH_ROOT/claude-*, default /private/tmp), or port
 #             (a listening process whose working directory is in the repo,
 #             other than a Claude Code session)
@@ -26,8 +28,8 @@
 #
 #   warning  <path>  <age_hours>h  -  keep (commits in the last day)  -
 #
-# Never proposes the current branch or worktree, the default branch, or
-# anything with uncommitted or unpushed commits. A worktree is proposed only
+# Never proposes the current branch or worktree, the default branch, an
+# untracked path, or anything with uncommitted or unpushed commits. A worktree is proposed only
 # when merged and unchanged for more than 7 days.
 #
 # Exit codes:
@@ -183,6 +185,15 @@ while IFS=$'\x1f' read -r branch tip track ct; do
   fi
   row branch "$branch" "$(days_since "$ct")" "$merged" "$action" "$cmd"
 done < <(g for-each-ref --format='%(refname:short)%1f%(objectname)%1f%(upstream:track)%1f%(committerdate:unix)' refs/heads)
+
+# Untracked, unignored paths in the main checkout. They may be the only copy of
+# work, so every row is a keep. A worktree inside the checkout has its own row.
+all_trees=$(g worktree list --porcelain | awk '/^worktree / { print substr($0, 10) }')
+while IFS= read -r -d '' rel; do
+  path=$repo/${rel%/}
+  grep -qFx "$path" <<<"$all_trees" && continue
+  row untracked "$path" "$(days_since "$(mtime "$path")")" - "keep (untracked)" -
+done < <(g ls-files --others --exclude-standard --directory --no-empty-directory -z)
 
 # Git trees in this repo's session scratch directories. A session directory is
 # named for its working directory with each / and . replaced by -, so the repo's
