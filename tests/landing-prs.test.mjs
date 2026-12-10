@@ -4,7 +4,9 @@
 // returning merge before CI finishes, on a stale base, on a second UNSTABLE, or on an
 // unnamed state, or waiting past its cap, returning rebase for a PR a merge queue can take,
 // or failing a head pushed before its checks attach; merge.sh merging without the head guard or the
-// "(#n)" subject, or calling a queued PR merged.
+// "(#n)" subject, or calling a queued PR merged; post-merge.mjs reporting pass while a run on
+// the merge commit is unfinished or failed, reading a failed gh read as a pass, or waiting
+// past its cap.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -25,6 +27,7 @@ const SKILL = resolve("skills/landing-prs/scripts");
 const PREFLIGHT = join(SKILL, "preflight.sh");
 const CI_GATE = join(SKILL, "ci-gate.mjs");
 const MERGE = join(SKILL, "merge.sh");
+const POST_MERGE = join(SKILL, "post-merge.mjs");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 const URL = "https://github.example/acme/api/pull/42";
 const OID = "5d7e9b1c3a2f4e6d8b0c1a3e5f7d9b2c4e6a8f0d";
@@ -762,4 +765,129 @@ test("merge.sh exits 1 when a gh read fails", (t) => {
   const { result } = merge(t, [[STATE, [{ err: "HTTP 502\n", code: 1 }]]]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /could not read PR #42/);
+});
+
+// ---- post-merge.mjs ----
+
+const RUNS = "run list";
+const runs = (...list) => ({
+  out: JSON.stringify(
+    list.map(([workflowName, status, conclusion = ""], i) => ({
+      databaseId: i + 1,
+      workflowName,
+      status,
+      conclusion,
+    })),
+  ),
+});
+
+function postMerge(t, rules, { args = [URL, OID], env = {} } = {}) {
+  const dir = scratch(t);
+  const { bin, log } = fakeGh(dir, rules);
+  const result = spawnSync(process.execPath, [POST_MERGE, ...args], {
+    encoding: "utf8",
+    env: { PATH: bin, POST_MERGE_POLL_SECONDS: "0", ...env },
+  });
+  const calls = ghCalls(log);
+  return { result, calls };
+}
+
+test("post-merge.mjs exits 2 on a malformed URL, oid, or option before any gh call", (t) => {
+  for (const args of [
+    [],
+    [URL],
+    [URL, "abc123"],
+    ["https://github.example/acme/api/issues/42", OID],
+    [URL, OID, "--cap-seconds"],
+    [URL, OID, "--cap-seconds", "soon"],
+    [URL, OID, "extra"],
+  ]) {
+    const { result, calls } = postMerge(t, [], { args });
+    assert.equal(result.status, 2, args.join(" "));
+    assert.match(result.stderr, /^post-merge\.mjs: usage: post-merge\.mjs /);
+    assert.deepEqual(calls, []);
+  }
+});
+
+test("post-merge.mjs exits 127 naming a missing gh", (t) => {
+  const result = spawnSync(process.execPath, [POST_MERGE, URL, OID], {
+    encoding: "utf8",
+    env: { PATH: scratch(t), POST_MERGE_POLL_SECONDS: "0" },
+  });
+  assert.equal(result.status, 127);
+  assert.match(result.stderr, /missing required tool: gh/);
+  assert.equal(result.stdout, "VERDICT=error\n");
+});
+
+test("post-merge.mjs waits for every run on the merge commit, then passes", (t) => {
+  const { result, calls } = postMerge(t, [
+    [
+      RUNS,
+      [
+        runs(),
+        runs(["Tests", "in_progress"], ["Deploy", "queued"]),
+        runs(["Tests", "completed", "success"], ["Deploy", "in_progress"]),
+        runs(["Tests", "completed", "success"], ["Deploy", "completed", "skipped"]),
+      ],
+    ],
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "VERDICT=pass\nRUN=success Tests\nRUN=skipped Deploy\n");
+  assert.equal(calls.length, 4);
+  assert.deepEqual(calls[0], [
+    "run",
+    "list",
+    "--repo",
+    "github.example/acme/api",
+    "--commit",
+    OID,
+    "--limit",
+    "100",
+    "--json",
+    "databaseId,workflowName,status,conclusion",
+  ]);
+});
+
+test("post-merge.mjs reports none when no run attaches within the settle polls", (t) => {
+  const { result, calls } = postMerge(t, [[RUNS, [runs()]]]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "VERDICT=none\n");
+  assert.equal(calls.length, 6);
+});
+
+test("post-merge.mjs exits 1 naming each run's conclusion when one fails", (t) => {
+  const { result } = postMerge(t, [
+    [RUNS, [runs(["Tests", "completed", "failure"], ["Deploy", "completed", "success"])]],
+  ]);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "VERDICT=fail\nRUN=failure Tests\nRUN=success Deploy\n");
+});
+
+test("post-merge.mjs retries a failed read and never reads it as a pass", (t) => {
+  const broken = { err: "HTTP 499\n", code: 1 };
+  const recovered = postMerge(t, [
+    [RUNS, [broken, broken, runs(["Tests", "completed", "success"])]],
+  ]);
+  assert.equal(recovered.result.status, 0, recovered.result.stderr);
+  assert.equal(recovered.result.stdout, "VERDICT=pass\nRUN=success Tests\n");
+
+  const down = postMerge(t, [[RUNS, [broken]]]);
+  assert.equal(down.result.status, 4);
+  assert.equal(down.result.stdout, "VERDICT=error\n");
+  assert.match(down.result.stderr, /HTTP 499/);
+  assert.equal(down.calls.length, 3);
+
+  const garbled = postMerge(t, [[RUNS, [{ out: "not json" }]]]);
+  assert.equal(garbled.result.status, 4);
+  assert.equal(garbled.result.stdout, "VERDICT=error\n");
+});
+
+test("post-merge.mjs exits 124 naming each run's state when the cap passes", (t) => {
+  const { result } = postMerge(
+    t,
+    [[RUNS, [runs(["Tests", "completed", "success"], ["Deploy", "in_progress"])]]],
+    { args: [URL, OID, "--cap-seconds", "0"] },
+  );
+  assert.equal(result.status, 124);
+  assert.equal(result.stdout, "VERDICT=timeout\nRUN=success Tests\nRUN=in_progress Deploy\n");
 });
