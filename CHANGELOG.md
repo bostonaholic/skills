@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.134.0] - 2026-12-10
+
 ### Fixed
 
 - `reflecting` and `writing-playbooks` transcripts keep a message the user sent mid-turn, and no longer count app events or compaction summaries as user turns. [#277](https://github.com/bostonaholic/skills/pull/277)
@@ -1584,5 +1586,7 @@
 
 [0.132.0]: https://github.com/bostonaholic/skills/compare/v0.131.0...v0.132.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.133.0...HEAD
 [0.133.0]: https://github.com/bostonaholic/skills/compare/v0.132.0...v0.133.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.134.0...HEAD
+[0.134.0]: https://github.com/bostonaholic/skills/compare/v0.133.0...v0.134.0
