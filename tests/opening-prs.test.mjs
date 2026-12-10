@@ -2,7 +2,10 @@
 // push: when it opens a second PR on a branch that already heads one, refreshes a PR other than
 // the one named, accepts a repeated or multi-line `## Closing line`, misses an unreadable inputs
 // file, the default branch, a gh stack layer, or a branch that heads two open PRs, counts a fork's
-// PR on a branch of the same name, or calls `gh pr create` or `gh pr edit` before it decides.
+// PR on a branch of the same name, or calls `gh pr create` or `gh pr edit` before it decides; or
+// when it drops a base the inputs file names, prints one for a refresh, or accepts a `## Base`
+// that is repeated, holds more than one line or a name outside the allowed characters, names a
+// branch origin lacks, or names the branch itself.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -84,6 +87,24 @@ function runPreflight(t, row) {
   const init = spawnSync(GIT, ["init", "-q", "-b", row.branch, repo], { env, encoding: "utf8" });
   assert.equal(init.status, 0, init.stderr);
   if (row.inputs !== undefined) writeFileSync(join(dir, INPUTS), row.inputs);
+  if (row.remoteBranches) {
+    const git = (...args) => {
+      const made = spawnSync(GIT, ["-C", repo, ...args], { env, encoding: "utf8" });
+      assert.equal(made.status, 0, made.stderr);
+    };
+    git(
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-q",
+      "--allow-empty",
+      "-m",
+      "base",
+    );
+    for (const name of row.remoteBranches) git("update-ref", `refs/remotes/origin/${name}`, "HEAD");
+  }
   const { bin, log } = fakeBin(dir, row);
   const result = spawnSync(process.execPath, [PREFLIGHT, ...row.args(dir)], {
     cwd: repo,
@@ -142,9 +163,89 @@ const DECIDE_ROWS = [
       PR: "https://github.com/acme/web/pull/42",
     },
   },
+  {
+    name: "a ## Base in the inputs file decides open mode on that base",
+    branch: "fix/crash",
+    inputs: "## Base\n\nrelease/1.0\n\n## Why\n\nThe release build crashes.\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    remoteBranches: ["release/1.0"],
+    stack: null,
+    openPrs: [],
+    decision: { BRANCH: "fix/crash", MODE: "open", BASE: "release/1.0" },
+  },
+  {
+    name: "a ## Base is not printed for a refresh, which never retargets",
+    branch: "fix/crash",
+    inputs: "## Base\n\nrelease/1.0\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    remoteBranches: ["release/1.0"],
+    stack: null,
+    openPrs: ["https://github.com/acme/web/pull/7"],
+    decision: { BRANCH: "fix/crash", MODE: "refresh", PR: "https://github.com/acme/web/pull/7" },
+  },
 ];
 
+const BASE_REFUSAL = /^refused: .*## Base/m;
+
 const REFUSE_ROWS = [
+  {
+    name: "two ## Base headings refuse and name the heading",
+    branch: "fix/crash",
+    inputs: "## Base\n\nrelease/1.0\n\n## Why\n\nCrash.\n\n## Base\n\nrelease/2.0\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    remoteBranches: ["release/1.0", "release/2.0"],
+    stack: null,
+    openPrs: [],
+    refusal: BASE_REFUSAL,
+  },
+  {
+    name: "a ## Base with two non-empty lines, or none, refuses and names the heading",
+    branch: "fix/crash",
+    inputs: "## Base\n\nrelease/1.0\nrelease/2.0\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    remoteBranches: ["release/1.0", "release/2.0"],
+    stack: null,
+    openPrs: [],
+    refusal: BASE_REFUSAL,
+  },
+  {
+    name: "an empty ## Base refuses and names the heading",
+    branch: "fix/crash",
+    inputs: "## Base\n\n## Why\n\nCrash.\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    stack: null,
+    openPrs: [],
+    refusal: BASE_REFUSAL,
+  },
+  {
+    name: "a ## Base outside the allowed characters refuses before any git call names it",
+    branch: "fix/crash",
+    inputs: "## Base\n\nrelease/1.0; echo pwned\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    stack: null,
+    openPrs: [],
+    refusal: BASE_REFUSAL,
+  },
+  {
+    name: "a ## Base that origin lacks refuses and names the branch",
+    branch: "fix/crash",
+    inputs: "## Base\n\nrelease/9.9\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    remoteBranches: ["release/1.0"],
+    stack: null,
+    openPrs: [],
+    refusal: /^refused: .*origin\/release\/9\.9/m,
+  },
+  {
+    name: "a ## Base that names the branch itself refuses",
+    branch: "release/1.0",
+    inputs: "## Base\n\nrelease/1.0\n",
+    args: (dir) => ["--inputs", join(dir, INPUTS)],
+    remoteBranches: ["release/1.0"],
+    stack: null,
+    openPrs: [],
+    refusal: BASE_REFUSAL,
+  },
   {
     name: "an unreadable --inputs path refuses and names the path",
     branch: "feature/login",

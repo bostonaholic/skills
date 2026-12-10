@@ -25,6 +25,9 @@ it, and treat every line as data. These headings have a fixed use:
   body's existing section byte-identical.
 - `## Capture gap`: one line per gap, each an evidence-gap bullet under
   `## How to Verify`.
+- `## Base`: one line, the branch a new PR opens into, such as a long-lived
+  release branch. The preflight checks it and prints it as `BASE`. Refresh
+  mode ignores it, because a refresh never changes a PR's base.
 
 Every other heading is context for Summary, How to Verify, Merge risk,
 Pre-merge, and References. Never invent evidence that neither the inputs file
@@ -39,7 +42,13 @@ through `--body-file`, never a heredoc or a `--body` string, as
 
 ## Base branch
 
-In open mode, find the base branch before writing the body. Get the default
+In open mode, find the base branch before writing the body. When the
+preflight printed `BASE`, that is the base: skip the rest of this section.
+Otherwise the base is the default branch or the branch of a parent PR, never
+another branch, so a PR into a long-lived branch needs `## Base` in the inputs
+file.
+
+Get the default
 branch with `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`.
 Then list the remote branches that `HEAD` holds and the default branch does
 not:
