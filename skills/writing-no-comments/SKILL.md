@@ -1,6 +1,8 @@
 ---
 name: writing-no-comments
 description: 'Bans source comments outside a short keep list in code the agent writes or edits. Use when the user says "no comments", or before the first code edit of every task, including code a subagent writes. Not for cleaning existing comments. The user runs removing-comments.'
+metadata:
+  frequency: always
 ---
 
 # Writing no comments

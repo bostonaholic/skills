@@ -3,6 +3,8 @@ name: reviewing-security
 description: 'Reviews a code diff for exploitable vulnerabilities in a fresh-context read-only subagent, reporting only high-confidence findings. Use when the user says "security review", or asks for one on a PR. Not for general review; use reviewing-code. Not for a third-party clone; use auditing-repo-security.'
 effort: high
 argument-hint: "[<diff target>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Security Review

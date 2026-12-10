@@ -2,7 +2,8 @@
 // Checks every tracked active and incubating skill and every tracked agents/*.md subagent against the mechanical
 // rules in docs/skill-authoring.md and prints one `path: ID message` line per violation.
 //   node scripts/lint-skills.mjs  exit 1 when any skill breaks a rule, 0 when all pass
-// Rules: A1 name, A3 description limits, A7 agents/openai.yaml present and agreeing on invocation, B3 no harness-specific files, frontmatter keys, or SKILL.md substitutions, B5 a
+// Rules: A1 name, A3 description limits, A7 agents/openai.yaml present and agreeing on invocation, A8 an
+// active skill's metadata.frequency set to known values, B3 no harness-specific files, frontmatter keys, or SKILL.md substitutions, B5 a
 // skill call only with a shared/skill-calls.md link from SKILL.md, C1 SKILL.md body of at most
 // 100 lines, C3 every references/ and shared/ file linked from SKILL.md, C4 a `## Contents` table
 // of contents in files over 100 lines, C5 forward-slash paths, C7 links and <skill-dir>/ paths that name tracked files in the skill, C8 -dir and -root
@@ -15,7 +16,14 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, posix } from "node:path";
 import { pathToFileURL } from "node:url";
-import { FRONTMATTER, SKILL_CALL, isIncubating, scalar } from "./catalog.mjs";
+import {
+  FREQUENCIES,
+  FRONTMATTER,
+  SKILL_CALL,
+  frequencies,
+  isIncubating,
+  scalar,
+} from "./catalog.mjs";
 import { references } from "./sync-shared.mjs";
 
 // Every ID this script reports. tests/lint-skills.test.mjs compares it with the
@@ -24,6 +32,7 @@ export const LINT_IDS = Object.freeze([
   "A1",
   "A3",
   "A7",
+  "A8",
   "B3",
   "B5",
   "C1",
@@ -185,6 +194,17 @@ function checkInvocation(dir, frontmatter, tracked, report) {
     !/^metadata:[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+internal:[ \t]*true[ \t]*$/m.test(frontmatter)
   )
     report("A7", "an incubating skill must set metadata.internal: true");
+}
+
+// A8. Incubating skills ship nowhere and are never catalogued, so they need no frequency.
+function checkFrequency(frontmatter, report) {
+  if (isIncubating(frontmatter)) return;
+  const values = frequencies(frontmatter);
+  const allowed = FREQUENCIES.join(", ");
+  if (!values.length) report("A8", `no metadata.frequency; set one or more of ${allowed}`);
+  for (const value of values)
+    if (!FREQUENCIES.includes(value))
+      report("A8", `metadata.frequency has "${value}"; use one or more of ${allowed}`);
 }
 
 // SKILL.md link targets without their #anchor or leading ./.
@@ -392,6 +412,7 @@ export function lintSkills() {
     checkPortability(dir, frontmatter[1], body, tracked, report);
     const trackedSet = new Set(tracked);
     checkInvocation(dir, frontmatter[1], trackedSet, report);
+    checkFrequency(frontmatter[1], report);
     const bodyLines = lineCount(body);
     if (bodyLines > BODY_MAX_LINES)
       report(

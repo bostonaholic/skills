@@ -3,6 +3,8 @@ name: attaching-pr-screenshots
 description: Uploads local images and short videos through GitHub's attachment pipeline and writes one verified Screenshots section into a PR body. Use when the user says "attach screenshots to the PR", or asks to. Never infer from local images. Not for capturing screenshots; use capturing-screenshots.
 effort: medium
 argument-hint: "[<pr-number-or-url>] [--entries <path> | --copy-from <result.json>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Attaching PR screenshots

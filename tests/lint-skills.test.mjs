@@ -20,8 +20,13 @@ const LINKS =
   "Read [the guide](references/guide.md) before reviewing. Follow [the rule](shared/rule.md).\n";
 const LONG_GUIDE = `# Guide\n\n## Contents\n\n- Steps\n\n## Steps\n\n${"Step.\n".repeat(100)}`;
 
-function skillFile({ name = "reviewing-widgets", description = DESCRIPTION, body = LINKS } = {}) {
-  return `---\nname: ${name}\ndescription: ${description}\n---\n\n# Reviewing widgets\n\n${body}`;
+function skillFile({
+  name = "reviewing-widgets",
+  description = DESCRIPTION,
+  body = LINKS,
+  metadata = "metadata:\n  frequency: per-pr\n",
+} = {}) {
+  return `---\nname: ${name}\ndescription: ${description}\n${metadata}---\n\n# Reviewing widgets\n\n${body}`;
 }
 
 const OPENAI_YAML =
@@ -185,7 +190,7 @@ test("B3 reports harness substitutions, unknown frontmatter keys, and stray file
 test("B3 accepts invocation metadata other harnesses ignore", (t) => {
   const meta = skillFile().replace(
     "---\n\n",
-    "argument-hint: <path>\neffort: low\ndisable-model-invocation: true\nmetadata:\n  owner: me\n---\n\n",
+    "argument-hint: <path>\neffort: low\ndisable-model-invocation: true\n---\n\n",
   );
   const run = runLint(
     t,
@@ -357,7 +362,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
     );
   });
 
-  // skillFile puts the body's first line on line 8, so the line after LINKS is line 9.
+  // skillFile puts the body's first line on line 10, so the line after LINKS is line 11.
   await t.test("<skill-dir>/scripts/missing.mjs", (t) => {
     assertReportsMatch(
       t,
@@ -366,7 +371,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
           body: `${LINKS}Run \`node <skill-dir>/scripts/missing.mjs\`.\n`,
         }),
       }),
-      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*scripts\/missing\.mjs/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 11: [^\n]*scripts\/missing\.mjs/m,
     );
   });
 
@@ -378,7 +383,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
           body: `${LINKS}Read \`<reviewing-widgets-skill-dir>/missing.md\`.\n`,
         }),
       }),
-      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*missing\.md/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 11: [^\n]*missing\.md/m,
     );
   });
 
@@ -390,7 +395,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
           body: `${LINKS}List \`<skill-dir>/scripts/\` first.\n`,
         }),
       }),
-      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*scripts\//m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 11: [^\n]*scripts\//m,
     );
   });
 });
@@ -455,14 +460,14 @@ test("C7 accepts tracked targets and skips targets it cannot resolve", async (t)
   await t.test("a backslash target gets only its C5 line", (t) => {
     const run = runLint(t, withScript("See [the guide](references\\missing.md).\n"));
     assert.equal(run.status, 1, run.output);
-    assert.match(run.output, /: C5 line 9: use forward slashes in "references\\missing\.md"/);
+    assert.match(run.output, /: C5 line 11: use forward slashes in "references\\missing\.md"/);
     assert.doesNotMatch(run.output, /: C7 /);
   });
 
   await t.test("<reviewing-code-skill-dir>/x.md gets only its C8 line", (t) => {
     const run = runLint(t, withScript("Read `<reviewing-code-skill-dir>/x.md`.\n"));
     assert.equal(run.status, 1, run.output);
-    assert.match(run.output, /: C8 line 9: /);
+    assert.match(run.output, /: C8 line 11: /);
     assert.doesNotMatch(run.output, /: C7 /);
   });
 });
@@ -474,7 +479,7 @@ test("C8 reports a -dir or -root placeholder that does not name the skill's own 
       compliant({
         [`${SKILL}/SKILL.md`]: skillFile({ body: `${LINKS}Run \`cd <app-root>\`.\n` }),
       }),
-      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?app-root>?" ends in -dir or -root but does not name this skill's directory; rename it, as in <out>$/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 11: placeholder "<?app-root>?" ends in -dir or -root but does not name this skill's directory; rename it, as in <out>$/m,
     );
   });
 
@@ -484,7 +489,7 @@ test("C8 reports a -dir or -root placeholder that does not name the skill's own 
       compliant({
         [`${SKILL}/SKILL.md`]: skillFile({ body: `${LINKS}Write to \`<out-dir>\`.\n` }),
       }),
-      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?out-dir>?" ends in -dir or -root/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 11: placeholder "<?out-dir>?" ends in -dir or -root/m,
     );
   });
 
@@ -496,7 +501,7 @@ test("C8 reports a -dir or -root placeholder that does not name the skill's own 
           body: `${LINKS}List \`<reviewing-code-skill-dir>\`.\n`,
         }),
       }),
-      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?reviewing-code-skill-dir>?" ends in -dir or -root/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 11: placeholder "<?reviewing-code-skill-dir>?" ends in -dir or -root/m,
     );
   });
 
@@ -665,6 +670,82 @@ test("A7 accepts a matching pair and reads disable-model-invocation: false as mo
     const run = runLint(t, compliant({ [`${SKILL}/SKILL.md`]: withInvocation("false") }));
     assert.deepEqual(run, { status: 0, output: "" });
   });
+});
+
+// ---------------------------------------------------------------------------------------------
+// A8: an active skill's metadata.frequency names known values
+
+test("A8 reports a missing or unknown metadata.frequency on an active skill", async (t) => {
+  await t.test("no metadata block", (t) => {
+    assertReports(
+      t,
+      compliant({ [`${SKILL}/SKILL.md`]: skillFile({ metadata: "" }) }),
+      "A8",
+      /frequency/,
+    );
+  });
+
+  await t.test("frequency at the top level, outside metadata", (t) => {
+    assertReports(
+      t,
+      compliant({ [`${SKILL}/SKILL.md`]: skillFile({ metadata: "frequency: daily\n" }) }),
+      "A8",
+      /frequency/,
+    );
+  });
+
+  await t.test("an unknown value", (t) => {
+    assertReports(
+      t,
+      compliant({
+        [`${SKILL}/SKILL.md`]: skillFile({ metadata: "metadata:\n  frequency: hourly\n" }),
+      }),
+      "A8",
+      /hourly/,
+    );
+  });
+
+  await t.test("an unknown value in a list", (t) => {
+    assertReports(
+      t,
+      compliant({
+        [`${SKILL}/SKILL.md`]: skillFile({ metadata: "metadata:\n  frequency: per-pr, hourly\n" }),
+      }),
+      "A8",
+      /hourly/,
+    );
+  });
+
+  await t.test("only a comma", (t) => {
+    assertReports(
+      t,
+      compliant({ [`${SKILL}/SKILL.md`]: skillFile({ metadata: "metadata:\n  frequency: ,\n" }) }),
+      "A8",
+      /frequency/,
+    );
+  });
+});
+
+test("A8 accepts every known frequency, quoted or not, alone or in a list, beside other metadata keys", async (t) => {
+  for (const frequency of [
+    "daily",
+    "weekly",
+    "monthly",
+    "per-feature",
+    "per-commit",
+    "per-pr",
+    "on-failure",
+    "always",
+    '"on-demand"',
+    "per-feature, monthly",
+    '"per-pr, daily"',
+  ]) {
+    await t.test(frequency, (t) => {
+      const metadata = `metadata:\n  owner: me\n  frequency: ${frequency}\n`;
+      const run = runLint(t, compliant({ [`${SKILL}/SKILL.md`]: skillFile({ metadata }) }));
+      assert.deepEqual(run, { status: 0, output: "" });
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------------------------

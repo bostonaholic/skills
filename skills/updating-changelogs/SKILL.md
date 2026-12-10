@@ -3,6 +3,8 @@ name: updating-changelogs
 description: Adds user-facing bullets under Unreleased in an existing Keep a Changelog file for commits since the last release. Use when the user says "update the changelog", or asks to add changelog entries. Never infer from a finished change. Not for summarizing shipped work; use summarizing-shipped-work.
 effort: medium
 argument-hint: "[<repo>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Updating changelogs

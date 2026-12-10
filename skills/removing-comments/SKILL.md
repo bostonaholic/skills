@@ -4,6 +4,8 @@ description: 'Removes every source comment outside a short keep list, checked by
 effort: high
 argument-hint: "[<files-or-diff>]"
 disable-model-invocation: true
+metadata:
+  frequency: per-feature, monthly
 ---
 
 # No Comments

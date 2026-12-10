@@ -3,6 +3,8 @@ name: grooming-backlogs
 description: 'Grooms a GitHub Projects backlog: verifies issues against the code, ranks and clusters them, and plans milestone, link, and closure changes, each needing approval. Use when the user says "groom the backlog", or asks to groom, triage, or prioritize a backlog, or to promote issues to Ready.'
 effort: high
 argument-hint: "[<project-number-or-url>] [--promote <issue-number> | --promote-top [<count>] [--focus <area>]]"
+metadata:
+  frequency: weekly
 ---
 
 # grooming-backlogs: plan, ask, wait, then execute

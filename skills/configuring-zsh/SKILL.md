@@ -2,6 +2,7 @@
 name: configuring-zsh
 description: Chooses the zsh startup file (.zshenv, .zprofile, .zshrc, .zlogin, or a ZSH_CUSTOM plugin) for a change and edits the dotfiles source behind the symlink. Use when the user says "update the zsh config", or when adding or moving env vars, PATH entries, aliases, functions, options, or completions.
 metadata:
+  frequency: on-demand
   filePattern:
     - "zsh/*"
     - "**/zshrc"

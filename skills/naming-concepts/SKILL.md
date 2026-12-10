@@ -1,6 +1,8 @@
 ---
 name: naming-concepts
 description: 'Names the engineering term for a phenomenon and the sentence that requests it. Use when the user says "what is this called", or describes a pattern without its name, such as coyote time, hitstop, optimistic UI, graceful degradation, or liveness. Not for defining the problem; use defining-problems.'
+metadata:
+  frequency: on-demand
 ---
 
 # Naming concepts

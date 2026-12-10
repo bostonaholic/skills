@@ -1,6 +1,8 @@
 ---
 name: testing-the-premise
 description: Names and tests the premise repeated failed fixes share. Use when the user says "test the premise", or when a second fix to one failure did not work, such as a memory limit raised again while the error persists; load it before the next fix. Not for a first diagnosis; use fixing-root-causes.
+metadata:
+  frequency: on-failure
 ---
 
 # Test the Premise

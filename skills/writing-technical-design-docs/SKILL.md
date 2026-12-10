@@ -1,6 +1,8 @@
 ---
 name: writing-technical-design-docs
 description: Drafts technical design docs that are directionally correct, deciding one-way doors, deferring two-way doors, and naming unknowns. Use when the user says "write a design doc", or asks to draft a design doc, RFC, or tech spec. Not for reviewing a design; use reviewing-design-docs.
+metadata:
+  frequency: per-feature
 ---
 
 # Writing Technical Design Docs

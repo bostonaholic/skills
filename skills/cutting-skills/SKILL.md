@@ -1,6 +1,8 @@
 ---
 name: cutting-skills
 description: Audits or trims an existing agent skill to its behavioral core and narrows over-broad triggers. Use when the user says "cut this skill", or asks to cut, simplify, shorten, or de-slop a SKILL.md or reduce its context cost. Never infer from a skill being long or edited for another purpose.
+metadata:
+  frequency: per-feature
 ---
 
 # Skill Cutter

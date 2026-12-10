@@ -2,6 +2,8 @@
 name: explaining-code
 description: Explains code or code changes in plain language, briefly by default or in full for a reviewer. Use when the user says "explain this PR", or asks to explain, summarize, or break down a PR, diff, file, or function. Not for how a whole subsystem works; use explaining-architecture.
 argument-hint: "[elie] <PR, file, function, branch, or concept>"
+metadata:
+  frequency: per-pr
 ---
 
 # Explaining code

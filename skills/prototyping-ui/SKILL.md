@@ -1,6 +1,8 @@
 ---
 name: prototyping-ui
 description: Builds several interactive HTML prototypes of one feature, each a different interaction model, then compares their usability and recommends one. Use when the user says "prototype this", or asks to prototype, mock up, or compare design options for a screen or flow. Not for the production feature.
+metadata:
+  frequency: per-feature
 ---
 
 # Prototyping UI

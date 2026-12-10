@@ -3,6 +3,8 @@ name: composing-agent-prompts
 description: Composes a self-contained, source-cited task prompt for another agent to run in a target repository, without running it. Use when the user says "write a prompt for another agent", or asks to write or hand off a prompt, brief, or task spec for one. Not for system prompts; use writing-system-prompts.
 effort: medium
 argument-hint: "[<task description>] [--repo <path>] [--out <path>]"
+metadata:
+  frequency: on-demand
 ---
 
 # Agent Prompt

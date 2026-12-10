@@ -1,6 +1,8 @@
 ---
 name: summarizing-friction-logs
 description: Aggregates frog friction logs across every repository in a workspace plus the global log into one prioritized dashboard. Use when the user says "show the friction dashboard", or asks for friction or papercuts across repos, or which friction to fix first.
+metadata:
+  frequency: weekly
 ---
 
 # Summarizing friction logs

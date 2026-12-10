@@ -1,6 +1,8 @@
 ---
 name: auditing-repo-security
 description: Audits a third-party or freshly cloned repo before install or run for install hooks, auto-run files, CVEs, typosquats, and malicious code, with a safe-to-run verdict. Use when the user says "is this repo safe to run?", or asks if a clone is safe. Not for a diff or PR; use reviewing-security.
+metadata:
+  frequency: on-demand
 ---
 
 # Auditing repo security
