@@ -2,8 +2,9 @@
 // deleting a branch with unpushed commits or keeps a squash-merged one; proposes removing
 // an unmerged worktree or one changed in the last 7 days, or keeps a merged one older than
 // that; stops printing a warning row for a scratch tree with a commit from the last day;
-// ages a scratch tree with no commits from 1970; or lists a Claude Code session as a dev
-// server to stop.
+// ages a scratch tree with no commits from 1970; lists a Claude Code session as a dev
+// server to stop; or misses an untracked path in the main checkout, proposes deleting one,
+// or lists an ignored path, a tracked file, or a worktree inside the checkout as untracked.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -215,6 +216,37 @@ test("list.sh proposes a merged worktree older than 7 days and keeps unmerged or
   assert.equal(fresh.merged, "yes");
   assert.notEqual(fresh.action, "delete");
   assert.equal(fresh.command, "-");
+});
+
+test("list.sh lists each untracked path in the main checkout as kept, with no command", (t) => {
+  const { dir, work } = repo(t);
+  mkdirSync(join(work, "tool-logs", "run"), { recursive: true });
+  writeFileSync(join(work, "tool-logs", "run", "a.log"), "a");
+  writeFileSync(join(work, "tool-logs", "b.log"), "b");
+  writeFileSync(join(work, "recovery with space.patch"), "p");
+  utimesSync(join(work, "recovery with space.patch"), OLD, OLD);
+  writeFileSync(join(work, ".git", "info", "exclude"), "ignored.txt\n");
+  writeFileSync(join(work, "ignored.txt"), "i");
+  git(work, ["worktree", "add", "-q", "-b", "inner", join(work, "inner-tree"), "main"]);
+  const outer = join(dir, "outer-tree");
+  git(work, ["worktree", "add", "-q", "-b", "outer", outer, "main"]);
+  writeFileSync(join(outer, "outer-only.txt"), "o");
+
+  const { result, rows } = list(t, { cwd: outer, path: fakeBin(dir) });
+  assert.equal(result.status, 0, result.stderr);
+
+  const untracked = rows.filter((row) => row.kind === "untracked");
+  assert.deepEqual(untracked.map((row) => row.target).sort(), [
+    join(work, "recovery with space.patch"),
+    join(work, "tool-logs"),
+  ]);
+  for (const row of untracked) {
+    assert.equal(row.merged, "-");
+    assert.equal(row.action, "keep (untracked)");
+    assert.equal(row.command, "-");
+  }
+  assert.ok(Number(rowFor(rows, "untracked", join(work, "recovery with space.patch")).age) >= 29);
+  assert.equal(rowFor(rows, "untracked", join(work, "tool-logs")).age, "0");
 });
 
 test("list.sh warns about a scratch tree with a commit from the last day", (t) => {
