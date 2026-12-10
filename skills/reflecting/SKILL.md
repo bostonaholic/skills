@@ -64,5 +64,6 @@ argument-hint: "[what to reflect on]"
 - Then list the sources read (with any unread part), and per item what was
   accepted, rejected, or sent to backlog with its evidence.
 - After the apply turn add what was applied or created (with its undo:
-  `git restore -- <path>` or delete the new file), what was skipped and why,
+  `git restore -- <path>` or delete the new file), the branch that holds the
+  edits and that they are uncommitted, what was skipped and why,
   the check verdict, and each filed issue URL or unfiled item with its reason.

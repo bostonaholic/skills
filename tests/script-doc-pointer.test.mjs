@@ -1037,6 +1037,14 @@ const ROWS = [
     target: "skills/reflecting/references/applying-edits.md",
   },
   {
+    label: "check-written.mjs usage",
+    script: "skills/reflecting/scripts/check-written.mjs",
+    interpreter: "node",
+    args: none,
+    exit: 1,
+    target: "skills/reflecting/references/applying-edits.md",
+  },
+  {
     label: "check-edit-target.sh usage",
     script: "skills/reflecting/scripts/check-edit-target.sh",
     interpreter: "bash",
