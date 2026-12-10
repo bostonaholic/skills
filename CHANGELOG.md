@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `opening-prs` opens a PR into the branch an inputs file names under `## Base`, such as a long-lived release branch. [#273](https://github.com/bostonaholic/skills/pull/273)
+
 ## [0.130.0] - 2026-12-10
 
 ### Changed
@@ -13,7 +17,6 @@
 ### Changed
 
 - `landing-prs` waits for the GitHub Actions runs the merge starts and reports each result, instead of pointing at `gh run list`. [#272](https://github.com/bostonaholic/skills/pull/272)
-
 ## [0.128.0] - 2026-12-10
 
 ### Added
