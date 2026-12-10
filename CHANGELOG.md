@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.135.0] - 2026-12-10
+
 ### Added
 
 - Every skill states how often it should run in a repository in `metadata.frequency`, one value or a list, shown in a new Runs column in the catalog, so you can see which skills belong on a daily, weekly, or monthly schedule. [#264](https://github.com/bostonaholic/skills/pull/264)
@@ -1592,5 +1594,7 @@
 
 [0.133.0]: https://github.com/bostonaholic/skills/compare/v0.132.0...v0.133.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.134.0...HEAD
 [0.134.0]: https://github.com/bostonaholic/skills/compare/v0.133.0...v0.134.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.135.0...HEAD
+[0.135.0]: https://github.com/bostonaholic/skills/compare/v0.134.0...v0.135.0
