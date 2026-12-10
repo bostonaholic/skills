@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `cleaning-up-sessions` lists untracked paths in the main checkout, each as a keep with no removal command. [#276](https://github.com/bostonaholic/skills/pull/276)
+
 ## [0.132.0] - 2026-12-10
 
 ### Fixed
@@ -13,10 +17,6 @@
 ### Added
 
 - `opening-prs` opens a PR into the branch an inputs file names under `## Base`, such as a long-lived release branch. [#273](https://github.com/bostonaholic/skills/pull/273)
-### Added
-
-- `cleaning-up-sessions` lists untracked paths in the main checkout, each as a keep with no removal command. [#276](https://github.com/bostonaholic/skills/pull/276)
-
 ## [0.130.0] - 2026-12-10
 
 ### Changed
