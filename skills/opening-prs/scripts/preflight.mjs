@@ -6,20 +6,24 @@
  *
  *     node "<skill-dir>/scripts/preflight.mjs" [<pr-number-or-url>] [--inputs <path>]
  *
- *     import { closingLineRefusal, decideMode } from "<skill-dir>/scripts/preflight.mjs";
+ *     import { baseFromInputs, closingLineRefusal, decideMode } from "<skill-dir>/scripts/preflight.mjs";
  *
  *   <pr-number-or-url>  refresh that PR; no open-PR lookup runs
  *   --inputs <path>     the caller's inputs file, checked for its
- *                       `## Closing line` heading
+ *                       `## Closing line` and `## Base` headings
  *
  * Run it from the repository, on the branch to push. It never pushes, and it
  * never calls `gh pr create` or `gh pr edit`.
  *
  * Checks, in order: the arguments; the inputs file, when named, reads and
  * holds at most one line exactly `## Closing line` with at most one non-empty
- * line under it; the current branch (a detached HEAD, or a name outside
+ * line under it, and at most one line exactly `## Base` with exactly one
+ * non-empty line under it, a branch name inside `[A-Za-z0-9._/-]`; the
+ * current branch (a detached HEAD, or a name outside
  * `[A-Za-z0-9._/-]`, refuses); the default
- * branch from `gh repo view`; the `gh stack` layer check, where a non-zero
+ * branch from `gh repo view`; a `## Base` branch, which must not be the
+ * current branch and must exist as `refs/remotes/origin/<base>`; the
+ * `gh stack` layer check, where a non-zero
  * `gh stack view --json` means the branch is in no stack; and, with no PR
  * argument only, `gh pr list --head <branch> --state open --json
  * url,isCrossRepository`. `--head` matches the branch name in every fork, so
@@ -32,6 +36,8 @@
  *   MODE    `open` when no open PR from this repository heads the branch,
  *           else `refresh`
  *   PR      refresh mode only: the PR argument, or the one open PR's URL
+ *   BASE    open mode only, and only when the inputs file has `## Base`:
+ *           the branch it names. A refresh never changes a PR's base
  *
  * Requires `git`, and `gh` authenticated for the repository's host.
  *
@@ -39,7 +45,7 @@
  *
  *   0  decided
  *   1  refused: stderr says `refused: <reason>`, naming the heading, path,
- *      branch, `stacking-prs`, or the open PR URLs. Nothing was pushed
+ *      branch, base, `stacking-prs`, or the open PR URLs. Nothing was pushed
  *   2  usage or fault: a bad argument, `git` or `gh` missing, or a failed
  *      `git` or `gh` call, whose stderr comes first
  */
@@ -53,11 +59,27 @@ const DOC_PATH = fileURLToPath(new URL("../SKILL.md", import.meta.url));
 
 const USAGE = "usage: preflight.mjs [<pr-number-or-url>] [--inputs <path>]";
 const CLOSING_HEADING = "## Closing line";
+const BASE_HEADING = "## Base";
 const PR_ARGUMENT =
   /^(?:\d+|https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\/pull\/\d+)$/;
-// The skill puts the branch into `git push` and `gh pr list` command text, so
-// it holds only these ASCII characters. Git already refuses a leading `-`.
+// The skill puts the branch and the base into `git push`, `gh pr list`, and
+// `gh pr create` command text, so each holds only these ASCII characters. Git
+// already refuses a leading `-` in a branch name.
 const BRANCH_NAME = /^[A-Za-z0-9._/-]+$/;
+
+/**
+ * How often `heading` appears as a whole line in `text`, and the non-empty
+ * lines between its first appearance and the next `## ` heading.
+ */
+function headingBody(text, heading) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const starts = lines.flatMap((line, index) => (line === heading ? [index] : []));
+  if (starts.length === 0) return { count: 0, body: [] };
+  const rest = lines.slice(starts[0] + 1);
+  const next = rest.findIndex((line) => line.startsWith("## "));
+  const body = (next < 0 ? rest : rest.slice(0, next)).filter((line) => line.trim() !== "");
+  return { count: starts.length, body };
+}
 
 /**
  * The reason an inputs file's `## Closing line` heading is unusable, or "".
@@ -65,17 +87,35 @@ const BRANCH_NAME = /^[A-Za-z0-9._/-]+$/;
  * to the next `## ` heading hold at most one non-empty line.
  */
 export function closingLineRefusal(text) {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
-  const starts = lines.flatMap((line, index) => (line === CLOSING_HEADING ? [index] : []));
-  if (starts.length === 0) return "";
-  if (starts.length > 1) return `the inputs file repeats the \`${CLOSING_HEADING}\` heading`;
-  const rest = lines.slice(starts[0] + 1);
-  const next = rest.findIndex((line) => line.startsWith("## "));
-  const body = (next < 0 ? rest : rest.slice(0, next)).filter((line) => line.trim() !== "");
+  const { count, body } = headingBody(text, CLOSING_HEADING);
+  if (count > 1) return `the inputs file repeats the \`${CLOSING_HEADING}\` heading`;
   if (body.length > 1) {
     return `the inputs file's \`${CLOSING_HEADING}\` holds ${body.length} non-empty lines, not one`;
   }
   return "";
+}
+
+/**
+ * The base branch an inputs file's `## Base` heading names: `{}` when the
+ * heading is absent, `{base}`, or `{refusal}` when the heading repeats, does
+ * not hold exactly one non-empty line, or names a branch outside BRANCH_NAME.
+ */
+export function baseFromInputs(text) {
+  const { count, body } = headingBody(text, BASE_HEADING);
+  if (count === 0) return {};
+  if (count > 1) return { refusal: `the inputs file repeats the \`${BASE_HEADING}\` heading` };
+  if (body.length !== 1) {
+    return {
+      refusal: `the inputs file's \`${BASE_HEADING}\` holds ${body.length} non-empty lines, not one`,
+    };
+  }
+  const base = body[0].trim();
+  if (!BRANCH_NAME.test(base) || base.startsWith("-")) {
+    return {
+      refusal: `the inputs file's \`${BASE_HEADING}\` names a branch outside the allowed characters [A-Za-z0-9._/-]`,
+    };
+  }
+  return { base };
 }
 
 /**
@@ -149,6 +189,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   const args = parseArgs(process.argv.slice(2));
   if (args.error) fault(args.error);
 
+  let base;
   if (args.inputs !== undefined) {
     let text;
     try {
@@ -158,6 +199,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     }
     const reason = closingLineRefusal(text);
     if (reason) refuse(reason);
+    const named = baseFromInputs(text);
+    if (named.refusal) refuse(named.refusal);
+    base = named.base;
   }
 
   const branch = run("git", ["branch", "--show-current"]).trim();
@@ -170,6 +214,24 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     ?.name;
   if (typeof defaultBranch !== "string") fault("gh repo view printed no default branch");
   if (branch === defaultBranch) refuse(`${branch} is the repository's default branch`);
+
+  if (base !== undefined) {
+    if (base === branch) {
+      refuse(`the inputs file's \`${BASE_HEADING}\` names ${branch}, the branch to push`);
+    }
+    // Exit status is the probe: rev-parse --quiet exits non-zero, with no
+    // output, on a ref that does not exist.
+    const ref = spawnSync(
+      "git",
+      ["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${base}`],
+      {
+        stdio: "ignore",
+      },
+    );
+    if (ref.status !== 0) {
+      refuse(`origin/${base}, the base the inputs file names, is not a fetched remote branch`);
+    }
+  }
 
   // Exit status is the probe: gh stack exits non-zero on a branch in no stack,
   // and when the extension is absent, so its stderr is discarded.
@@ -214,5 +276,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
 
   const lines = [`BRANCH=${branch}`, `MODE=${decision.mode}`];
   if (decision.mode === "refresh") lines.push(`PR=${decision.pr}`);
+  else if (base !== undefined) lines.push(`BASE=${base}`);
   process.stdout.write(`${lines.join("\n")}\n`);
 }

@@ -22,8 +22,11 @@ argument-hint: "[<pr-number-or-url>] [--inputs <path>]"
    ```
 
    Pass the PR argument and the inputs path as the user or caller gave them.
+   When the user names the base branch and no inputs file was given, first
+   write one that holds `## Base` and the name, and pass it.
    Exit 1 is a refusal and exit 2 is a fault: report stderr and stop, with
-   nothing pushed. Exit 0 prints `BRANCH`, `MODE`, and, in refresh mode, `PR`.
+   nothing pushed. Exit 0 prints `BRANCH`, `MODE`, in refresh mode `PR`, and
+   in open mode `BASE` when the inputs file names one.
 
 2. **Write the title and body** per the
    [body template](references/body-template.md), read before writing: every
