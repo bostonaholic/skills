@@ -22,6 +22,7 @@ const SCRIPTS = [
   [`${E}/writing-playbooks/scripts`, "check-playbook.mjs", [], 2],
   ["skills/reflecting/scripts", "write-target.mjs", [], 1],
   ["skills/reflecting/scripts", "list-sessions.mjs", [], 1],
+  ["skills/reflecting/scripts", "check-written.mjs", [], 1],
   [`${E}/attaching-pr-screenshots/scripts`, "splice.mjs", [], 2],
   [`${E}/attaching-pr-screenshots/scripts`, "asset-url.mjs", [], 2],
   [`${E}/attaching-pr-screenshots/scripts`, "write-body.mjs", [], 2],

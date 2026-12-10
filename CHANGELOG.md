@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.132.0] - 2026-12-10
+
+### Fixed
+
+- `reflecting` finds approved text that a write re-wrapped, and its apply report names the branch that holds the uncommitted edits. [#275](https://github.com/bostonaholic/skills/pull/275)
+
 ## [0.131.0] - 2026-12-10
 
 ### Added
@@ -13,7 +19,6 @@
 ### Changed
 
 - `landing-prs` never deletes the local head branch or its worktree after a merge, and leaves both to `cleaning-up-sessions`. [#274](https://github.com/bostonaholic/skills/pull/274)
-
 ## [0.129.0] - 2026-12-10
 
 ### Changed
@@ -1567,5 +1572,7 @@
 
 [0.130.0]: https://github.com/bostonaholic/skills/compare/v0.129.0...v0.130.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.131.0...HEAD
 [0.131.0]: https://github.com/bostonaholic/skills/compare/v0.130.0...v0.131.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.132.0...HEAD
+[0.132.0]: https://github.com/bostonaholic/skills/compare/v0.131.0...v0.132.0

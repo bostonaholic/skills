@@ -40,11 +40,25 @@ creation):
 - **Exit 1 is an error.** Every item for that target skips, and the report
   names each item with the stderr.
 
-After the write, re-read the file for each approved item's text. Report each
-item whose text it lacks as skipped, with what the file holds instead.
+After the write, write each approved item's text to its own file in the run
+cache, then run:
+`node "<skill-dir>/scripts/check-written.mjs" "<target>" "<run cache>/text-<n>.txt"...`
+
+It counts each run of whitespace as one space, so text the write re-wrapped
+still counts. Never search for the text by hand instead.
+
+- **Exit 0:** the file holds every item's text.
+- **Exit 3:** report each `missing:` item as skipped, with what the file holds
+  instead.
+- **Exit 1:** report stderr, and report the target's items as unchecked.
 
 The report gives one undo per target (`git restore -- <path>`, or delete the
 new file) and lists the items that undo reverts.
+
+Every write lands in the working tree of the branch that is checked out. This
+skill never switches branches, commits, pushes, or opens a pull request. The
+report names that branch (`git branch --show-current`) and says the edits are
+uncommitted, so the user decides what happens to them.
 
 ## Where a write may land
 
