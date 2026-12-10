@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `reflecting` and `writing-playbooks` transcripts keep a message the user sent mid-turn, and no longer count app events or compaction summaries as user turns. [#277](https://github.com/bostonaholic/skills/pull/277)
+
 ## [0.133.0] - 2026-12-10
 
 ### Added
@@ -13,10 +17,6 @@
 ### Fixed
 
 - `reflecting` finds approved text that a write re-wrapped, and its apply report names the branch that holds the uncommitted edits. [#275](https://github.com/bostonaholic/skills/pull/275)
-### Fixed
-
-- `reflecting` and `writing-playbooks` transcripts keep a message the user sent mid-turn, and no longer count app events or compaction summaries as user turns. [#277](https://github.com/bostonaholic/skills/pull/277)
-
 ## [0.131.0] - 2026-12-10
 
 ### Added
