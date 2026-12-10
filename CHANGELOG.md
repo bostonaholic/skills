@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.130.0] - 2026-12-10
+
 ### Changed
 
 - `landing-prs` never deletes the local head branch or its worktree after a merge, and leaves both to `cleaning-up-sessions`. [#274](https://github.com/bostonaholic/skills/pull/274)
@@ -1556,5 +1558,7 @@
 
 [0.128.0]: https://github.com/bostonaholic/skills/compare/v0.127.0...v0.128.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.129.0...HEAD
 [0.129.0]: https://github.com/bostonaholic/skills/compare/v0.128.0...v0.129.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.130.0...HEAD
+[0.130.0]: https://github.com/bostonaholic/skills/compare/v0.129.0...v0.130.0
