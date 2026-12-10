@@ -3,6 +3,8 @@ name: landing-prs
 description: 'Lands a reviewed pull request: rebases, runs pre-merge steps, marks a draft ready, gets failing CI fixed, and squash-merges. Use when the user says "ship it", or explicitly asks to land, ship, or merge a reviewed PR. Never infer from approval or green CI. Not for rebasing only; use modernizing-prs.'
 effort: medium
 argument-hint: "[<pr-number>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Landing PRs

@@ -26,9 +26,9 @@ export const INSTALL_DOC = "INSTALL.md";
 export const README_START = "<!-- generated:start -->";
 export const README_END = "<!-- generated:end -->";
 
-const TABLE_HEADER = ["Skill", "Say", "Invoked by", "What it does"];
+const TABLE_HEADER = ["Skill", "Say", "Invoked by", "Runs", "What it does"];
 const SAY_LEGEND =
-  "Say a quoted phrase, or ask in your own words, and the matching skill loads. A skill shown as a command starts only when you run it, written in [the form your harness uses](AGENTS.md#what-the-skills-are). Invoked by lists what can start a skill: you (user), the agent on its own (model), or another skill (skill).";
+  "Say a quoted phrase, or ask in your own words, and the matching skill loads. A skill shown as a command starts only when you run it, written in [the form your harness uses](AGENTS.md#what-the-skills-are). Invoked by lists what can start a skill: you (user), the agent on its own (model), or another skill (skill). Runs says how often a skill should run in a repository: on a daily, weekly, or monthly schedule, once per feature, commit, or PR, on a failure, always, or on demand.";
 
 export const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 export const SKILL_CALL = /call\s+the\s+Skill\s+tool\s+with\s+`([a-z0-9-]+)`/gi;
@@ -79,6 +79,30 @@ export function metadataValue(frontmatter, key) {
   return undefined;
 }
 
+// How often a skill should run in a repository: a schedule, a workflow event, a failure, a
+// standing rule, or ad hoc. SKILL.md sets one or more as metadata.frequency; lint-skills checks
+// them (A8).
+export const FREQUENCIES = Object.freeze([
+  "daily",
+  "weekly",
+  "monthly",
+  "per-feature",
+  "per-commit",
+  "per-pr",
+  "on-failure",
+  "always",
+  "on-demand",
+]);
+
+// metadata.frequency as a list. The value is a comma-separated string such as
+// "per-feature, monthly", because the Agent Skills specification holds metadata values as strings.
+export function frequencies(frontmatter) {
+  return (metadataValue(frontmatter, "frequency") ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export function isIncubating(frontmatter) {
   return metadataValue(frontmatter, "status") === "incubating";
 }
@@ -123,6 +147,7 @@ function loadSkill(path, skillNames, errors) {
     summary: shortDescription.replace(/\.$/, ""),
     description,
     argumentHint: scalar(frontmatter, "argument-hint") ?? "",
+    frequencies: frequencies(frontmatter),
     userInvoked,
     modelOnly: scalar(frontmatter, "user-invocable") === "false",
     say,
@@ -164,6 +189,7 @@ function tableRow(skill, called) {
     `[\`${skill.name}\`](./${skill.directory}/SKILL.md)`,
     skill.userInvoked ? `\`/${skill.name}\`` : skill.say ? `"${skill.say}"` : "(automatic)",
     invokedBy(skill, called),
+    skill.frequencies.join(", "),
     `${skill.summary}.`,
   ];
 }

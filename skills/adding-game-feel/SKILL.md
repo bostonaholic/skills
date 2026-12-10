@@ -1,6 +1,8 @@
 ---
 name: adding-game-feel
 description: 'Adds motion and input feedback so a game or UI feels alive, checked in a browser. Use when the user says "make this feel more alive", or wants a game or UI juicier, snappier, or more responsive. Not for naming a term; use naming-concepts. Not for comparing designs; use prototyping-ui.'
+metadata:
+  frequency: per-feature, monthly
 ---
 
 # Adding game feel

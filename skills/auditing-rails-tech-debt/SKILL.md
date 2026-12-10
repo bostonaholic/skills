@@ -1,6 +1,8 @@
 ---
 name: auditing-rails-tech-debt
 description: Audits a Rails app for tech debt, citing each finding to PoEAA, SOLID, or the Rails guides with file:line evidence. Use when the user says "audit Rails tech debt", or asks about Rails anti-patterns, fat models, callback abuse, or N+1 queries. Not for over-engineering; use simplifying-ruby-code.
+metadata:
+  frequency: monthly
 ---
 
 # Rails tech debt audit

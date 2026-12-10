@@ -1,6 +1,8 @@
 ---
 name: defining-problems
 description: Interviews the user to define the problem, who has it, evidence, impact, and success criteria, before any solution. Use when the user says "what problem are we solving?", or asks to define a problem. Never infer from a feature or bug request. Not for a design; use writing-technical-design-docs.
+metadata:
+  frequency: per-feature
 ---
 
 # Defining Problems

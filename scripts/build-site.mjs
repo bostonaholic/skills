@@ -86,6 +86,9 @@ function sectionHtml(skill) {
     `  <p>${escapeHtml(skill.summary)}.</p>`,
     `  <p class="muted">${escapeHtml(skill.description)}</p>`,
     `  <p>Usage: ${usage}</p>`,
+    ...(skill.frequencies.length
+      ? [`  <p>Runs: ${escapeHtml(skill.frequencies.join(", "))}</p>`]
+      : []),
     ...(skill.userInvoked ? ["  <p>Explicit invocation only.</p>"] : []),
     ...(calls.length ? [`  <p>Calls: ${calls.join(", ")}.</p>`] : []),
     `  <pre><code>${escapeHtml(NPX_ADD_SKILL.replace("<name>", skill.name))}</code></pre>`,

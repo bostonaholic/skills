@@ -1,6 +1,8 @@
 ---
 name: writing-prose
 description: Writes prose for people in a plain, short style with no em dashes. Use when the user says "write this up", and load it before writing any announcement, message, or explanation. Not for docs; use writing-documentation. Not for agent prompts; use writing-system-prompts or composing-agent-prompts.
+metadata:
+  frequency: always
 ---
 
 # Writing Prose

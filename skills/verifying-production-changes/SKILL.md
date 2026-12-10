@@ -1,6 +1,8 @@
 ---
 name: verifying-production-changes
 description: Verifies a merged change took effect in production by revision ancestry and cohort sampling, reporting a bound, not "fully deployed". Use when the user says "is it live in prod?", or asks if a merged change is live, even with deploy output in hand, or gates on a deploy. Not for CI or build state.
+metadata:
+  frequency: per-pr
 ---
 
 # Verify a production change

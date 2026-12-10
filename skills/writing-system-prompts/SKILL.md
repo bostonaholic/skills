@@ -1,6 +1,8 @@
 ---
 name: writing-system-prompts
 description: Writes and reviews system prompts for agents and LLM products with a fixed section order and quality checklist. Use when the user says "write a system prompt", or when drafting or auditing one for missing stop criteria or tool rules. Not for compressing an existing prompt; use improving-prompts.
+metadata:
+  frequency: on-demand
 ---
 
 # System Prompt Engineering

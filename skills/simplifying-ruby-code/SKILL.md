@@ -1,6 +1,8 @@
 ---
 name: simplifying-ruby-code
 description: Rewrites over-engineered Ruby and Rails classes, such as stateless service objects, as Data, Struct, modules, or functions. Use when the user says "simplify this Ruby", or asks to refactor, simplify, or review an over-engineered Ruby class. Not for a tech-debt audit; use auditing-rails-tech-debt.
+metadata:
+  frequency: per-feature
 ---
 
 # Simplifying Ruby Code

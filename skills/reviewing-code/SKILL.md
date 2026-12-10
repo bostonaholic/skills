@@ -3,6 +3,8 @@ name: reviewing-code
 description: 'Reviews a diff, branch, or PR in a fresh read-only subagent and posts findings and a verdict to the PR. Use when the user says "code review", or asks to review code, a diff, a branch, or a PR; never inline. Not for design docs; use reviewing-design-docs. Not for security; use reviewing-security.'
 effort: high
 argument-hint: "[<diff target>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Code Review

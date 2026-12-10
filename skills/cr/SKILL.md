@@ -2,6 +2,8 @@
 name: cr
 description: Starts a reviewing-code review of an optional diff target, as a short alias for that skill. Use when the user explicitly invokes cr, optionally followed by a branch, PR, commit range, or pasted diff. Never infer from a plain review request; reviewing-code handles that.
 disable-model-invocation: true
+metadata:
+  frequency: per-pr
 ---
 
 # Code review shortcut

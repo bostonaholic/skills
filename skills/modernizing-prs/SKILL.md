@@ -3,6 +3,8 @@ name: modernizing-prs
 description: Brings the checked-out PR up to date after checking its intent against the base, then rebases and pushes with a lease, or stops. Use when the user says "modernize this PR", and load it before resolving any rebase conflict, including one landing-prs hits. Never infer from a stale branch.
 effort: high
 argument-hint: "[<pr-number-or-url>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Modernizing PRs

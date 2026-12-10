@@ -3,6 +3,8 @@ name: capturing-screenshots
 description: Captures deterministic, visually verified screenshots of a running web or native app with a manifest. Use when the user says "take screenshots", or when asked for screenshots of an app or its screens. Not for attaching images to a PR; use attaching-pr-screenshots.
 effort: high
 argument-hint: "[--out <dir>] [--url <app-url>] [<what to shoot>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Capturing screenshots

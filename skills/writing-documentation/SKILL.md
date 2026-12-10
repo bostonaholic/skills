@@ -1,6 +1,8 @@
 ---
 name: writing-documentation
 description: Writes documentation so its prose holds only what code cannot express. Use when the user says "document this", or when writing or editing a README, docs/ or architecture page, AGENTS.md, or doc comments. Not for design docs; use writing-technical-design-docs. Not for other prose; use writing-prose.
+metadata:
+  frequency: per-feature, monthly
 ---
 
 # Writing documentation

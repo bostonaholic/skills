@@ -1,6 +1,8 @@
 ---
 name: testing-behavior-not-implementation
 description: 'Checks each test asserts what the code''s users can observe, so it fails when behavior breaks and passes when only internals change. Use when the user says "test behavior, not implementation", or before the first test edit of a task. Not for auditing a suite; use auditing-tests.'
+metadata:
+  frequency: per-feature, monthly
 ---
 
 # Test Behavior, Not Implementation

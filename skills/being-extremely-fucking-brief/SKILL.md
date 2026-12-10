@@ -1,6 +1,8 @@
 ---
 name: being-extremely-fucking-brief
 description: 'Keeps every reply to the user to three lines or fewer, with no preamble, recap, or closing offer. Use when the user says "be brief", or when about to reply to the user: load it before every reply, even when no other skill applies. Load it alongside any other skill, never instead of one.'
+metadata:
+  frequency: always
 ---
 
 # Be extremely fucking brief

@@ -1,6 +1,8 @@
 ---
 name: choosing-determinism
 description: Moves each skill step whose correct result is fixed by its inputs into a script the skill runs, leaving the model only judgment. Use when the user says "script the deterministic steps", or when creating a skill or changing its steps, commands, or parsing. Not for trimming; use cutting-skills.
+metadata:
+  frequency: per-feature
 ---
 
 # Choosing Determinism

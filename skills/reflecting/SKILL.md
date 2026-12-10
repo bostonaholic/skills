@@ -3,6 +3,8 @@ name: reflecting
 description: Mines agent sessions, or sources such as PR review comments, for learnings, then proposes approval-gated edits to skills, AGENTS.md, docs, or issues. Use when the user says "reflect" or "reflect on ...", or asks to reflect on a session or sources. Never infer from session end or friction.
 effort: high
 argument-hint: "[what to reflect on]"
+metadata:
+  frequency: weekly
 ---
 
 # Reflecting

@@ -1,6 +1,8 @@
 ---
 name: visualizing-codebases
 description: Builds an interactive static D3 site that visualizes a codebase with C4 views, dependency cycles, and an A to F architecture grade. Use when the user says "visualize this codebase", or asks for C4 diagrams or an architecture grade. Not for prose walkthroughs; use explaining-architecture.
+metadata:
+  frequency: monthly
 ---
 
 # Visualizing codebases

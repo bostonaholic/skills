@@ -1,6 +1,8 @@
 ---
 name: cleaning-up-sessions
 description: Lists what agent sessions left in a repository (worktrees, merged branches, scratch trees, dev servers) and removes each only after approval. Use when the user says "clean up", and load it before deleting any branch or worktree, even when told to force it. Not for disk space; use freeing-disk-space.
+metadata:
+  frequency: daily
 ---
 
 # Cleaning up sessions

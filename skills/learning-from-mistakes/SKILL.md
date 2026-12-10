@@ -1,6 +1,8 @@
 ---
 name: learning-from-mistakes
 description: Codifies the latest correction as a fix in the skill or plugin that went wrong, or a rule in CLAUDE.md or AGENTS.md, once approved. Use when the user says "learn from this mistake", or asks to remember a lesson or make a mistake impossible. Not for a whole session; use reflecting.
+metadata:
+  frequency: on-failure
 ---
 
 # Learn From Mistake

@@ -3,6 +3,8 @@ name: investigating-design-rationale
 description: Answers why code is shaped as it is, rating each claim's evidence and naming unchecked sources. Read-only. Use when the user says "why is it built this way?", or asks why a value or limit was chosen or what was rejected; load it before answering. Not for how code works; use explaining-architecture.
 effort: high
 argument-hint: "[<question, file, symbol, or decision>]"
+metadata:
+  frequency: on-demand
 ---
 
 # Investigating design rationale

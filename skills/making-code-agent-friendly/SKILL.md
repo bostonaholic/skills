@@ -3,6 +3,8 @@ name: making-code-agent-friendly
 description: 'Refactors code so many agents can change it in parallel without merge conflicts, and lists the shared files a design or diff edits. Use when the user says "make this agent-friendly" or "check shared files", or asks where parallel agents will collide. Not for general code review; use reviewing-code.'
 effort: high
 argument-hint: "[audit [<path>...] | review [<diff target>] | refactor <finding> | shared-files [<design or feature> | <diff target>] [<package directory>]]"
+metadata:
+  frequency: monthly
 ---
 
 # Making code agent-friendly

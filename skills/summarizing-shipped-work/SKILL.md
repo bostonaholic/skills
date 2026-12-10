@@ -2,6 +2,8 @@
 name: summarizing-shipped-work
 description: Summarizes the user's merged GitHub PRs for a timeframe into a grouped, linked shipped-work report with highlights, and offers to update a brag doc. Use when the user says "what shipped?", or asks what the user shipped in a period, for a status update, or to update a brag doc.
 argument-hint: "[timeframe] [owner...]"
+metadata:
+  frequency: weekly
 ---
 
 # Summarizing shipped work

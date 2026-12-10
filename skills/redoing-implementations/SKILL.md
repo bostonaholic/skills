@@ -2,6 +2,8 @@
 name: redoing-implementations
 description: Rebuilds the current implementation from scratch as the simplest approved design that fits what was learned. Use when the user explicitly asks to redo the work or start over. Never infer from a failing or complex implementation. Not for a new requirement; use redesigning-from-first-principles.
 disable-model-invocation: true
+metadata:
+  frequency: per-feature
 ---
 
 # Elegant Redo

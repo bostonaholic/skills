@@ -3,6 +3,8 @@ name: improving-codebases
 description: 'Sweeps a git repository, making implicit state machines explicit in TLA+ and refactoring high-churn files, leaving edits uncommitted. Use when the user says "improve this codebase". Never infer from a review or explain request. Not for tests or complexity; use auditing-tests or auditing-complexity.'
 effort: high
 argument-hint: "[<path or subsystem> ...] [--out <dir>] [--env <NAME> ...]"
+metadata:
+  frequency: monthly
 ---
 
 # Improving codebases

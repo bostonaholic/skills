@@ -3,6 +3,8 @@ name: addressing-pr-comments
 description: Triages open PR feedback, verifying each thread, review, and comment against the code, then carrying out each recommended option and pausing only on exclusions. Use when the user says "address the PR comments", or explicitly asks to address or fix PR comments. Never infer from unresolved comments.
 effort: high
 argument-hint: "[<pr-number-or-url>]"
+metadata:
+  frequency: per-pr
 ---
 
 # Addressing PR comments

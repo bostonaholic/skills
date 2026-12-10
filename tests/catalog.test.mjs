@@ -131,7 +131,7 @@ test("flat inputs retain names, source paths, calls, and invocation labels in ge
     "skills/alpha/SKILL.md":
       "---\nname: alpha\ndescription: Fixture reader.\ndisable-model-invocation: true\n---\nCall the Skill tool with `beta`.\n",
     "skills/beta/SKILL.md":
-      '---\nname: beta\ndescription: Fixture writer. Use when the user says "run beta".\n---\n',
+      '---\nname: beta\ndescription: Fixture writer. Use when the user says "run beta".\nmetadata:\n  frequency: per-feature, weekly\n---\n',
     "skills/zeta/SKILL.md":
       '---\nname: zeta\ndescription: Fixture helper. Use when the user says "run zeta".\nuser-invocable: false\n---\n',
     "skills/deprecated/old/SKILL.md.disabled":
@@ -142,7 +142,7 @@ test("flat inputs retain names, source paths, calls, and invocation labels in ge
   const readme = readFileSync(join(root, "README.md"), "utf8");
   assert.match(
     readme,
-    /## Skills\n\nSay a quoted phrase[\s\S]*\n\n\| Skill +\| Say +\| Invoked by +\| What it does +\|/,
+    /## Skills\n\nSay a quoted phrase[\s\S]*\n\n\| Skill +\| Say +\| Invoked by +\| Runs +\| What it does +\|/,
   );
   assert.ok(!readme.includes("### Engineering"), readme);
   assert.ok(!readme.includes("### Productivity"), readme);
@@ -152,6 +152,8 @@ test("flat inputs retain names, source paths, calls, and invocation labels in ge
   assert.equal(rowCells(readmeRow(root, "alpha"))[2], "user");
   assert.equal(rowCells(readmeRow(root, "beta"))[2], "user, model, skill");
   assert.equal(rowCells(readmeRow(root, "zeta"))[2], "model");
+  assert.equal(rowCells(readmeRow(root, "beta"))[3], "per-feature, weekly");
+  assert.equal(rowCells(readmeRow(root, "alpha"))[3], "");
   assert.ok(!readme.includes("### Skill calls"), readme);
   assert.ok(!readme.includes("Some skills call others"), readme);
   assert.ok(!readme.includes("Explicit invocation only"), readme);
@@ -256,9 +258,9 @@ test("a skill without agents/openai.yaml is listed with the first sentence of it
   assert.equal(run.status, 0, run.output);
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const table = [
-    "| Skill                              | Say         | Invoked by  | What it does            |",
-    "| ---------------------------------- | ----------- | ----------- | ----------------------- |",
-    '| [`gamma`](./skills/gamma/SKILL.md) | "run gamma" | user, model | Use for fixture checks. |',
+    "| Skill                              | Say         | Invoked by  | Runs | What it does            |",
+    "| ---------------------------------- | ----------- | ----------- | ---- | ----------------------- |",
+    '| [`gamma`](./skills/gamma/SKILL.md) | "run gamma" | user, model |      | Use for fixture checks. |',
   ].join("\n");
   assert.ok(readme.includes(table), `README.md lacks the padded gamma table:\n${readme}`);
   assert.ok(!readme.includes("### Productivity"), readme);
@@ -276,10 +278,10 @@ test("a column header wider than every body cell sets that column's width", (t) 
   assert.equal(run.status, 0, run.output);
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const table = [
-    "| Skill                                  | Say           | Invoked by  | What it does |",
-    "| -------------------------------------- | ------------- | ----------- | ------------ |",
-    '| [`delta`](./skills/delta/SKILL.md)     | "run delta"   | user, model | Use it.      |',
-    '| [`epsilon`](./skills/epsilon/SKILL.md) | "run epsilon" | user, model | Use for a.   |',
+    "| Skill                                  | Say           | Invoked by  | Runs | What it does |",
+    "| -------------------------------------- | ------------- | ----------- | ---- | ------------ |",
+    '| [`delta`](./skills/delta/SKILL.md)     | "run delta"   | user, model |      | Use it.      |',
+    '| [`epsilon`](./skills/epsilon/SKILL.md) | "run epsilon" | user, model |      | Use for a.   |',
   ].join("\n");
   assert.ok(readme.includes(table), `README.md lacks the header-widest table:\n${readme}`);
 });
@@ -307,6 +309,7 @@ for (const { label, value, cell } of CELL_ESCAPE_CASES) {
       "[`pipe`](./skills/pipe/SKILL.md)",
       '"run pipe"',
       "user, model",
+      "",
       cell,
     ]);
     const header = readFileSync(join(root, "README.md"), "utf8")
