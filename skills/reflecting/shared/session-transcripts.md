@@ -40,7 +40,7 @@ This form writes `sources/<name>.jsonl` under the run cache (suffixed `-2`, `-3`
 
 ## Read the normalized file
 
-Each line is one JSON record: `type` (`user` or `assistant`), `isUserTurn` (true only for a real user prompt, never a tool result or host injection), and `text` (the record's complete text, tool calls and results included).
+Each line is one JSON record: `type` (`user` or `assistant`), `isUserTurn` (true only for a real user prompt, including one sent while the agent was working; never a tool result, host injection, or compaction summary), and `text` (the record's complete text, tool calls and results included).
 
 - Read every record in consecutive chunks until the end of the file. Never select only recent records or truncate long entries to fit a context window. Report any unread range rather than claiming a complete review.
 - Cite a record by its line number in the normalized file.

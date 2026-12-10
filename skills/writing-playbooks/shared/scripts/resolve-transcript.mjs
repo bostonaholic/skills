@@ -95,6 +95,14 @@ const CLAUDE_INJECTION_TAGS = [
 ];
 
 /**
+ * App events that arrive as a Claude `type: "user"` record. Each is a whole
+ * injected block that opens its span, so these are matched as prefixes: a user
+ * who merely mentions one mid-prompt still counts as a user turn. Newer records
+ * also carry `turnOrigin`, which is checked first.
+ */
+const CLAUDE_INJECTION_PREFIXES = ["<ci-monitor-event>"];
+
+/**
  * Codex injections, which arrive as `role: "user"` messages. Each is a whole
  * injected block that opens its span, so these are matched as prefixes: a user
  * who merely mentions one mid-prompt still counts as a user turn.
@@ -109,7 +117,10 @@ const CODEX_INJECTION_PREFIXES = [
 /** Codex message roles that carry host and project instructions, never a turn. */
 const CODEX_DROPPED_ROLES = new Set(["developer", "system"]);
 
-/** The two Claude record types a lens may read. Every other type is dropped. */
+/**
+ * The two Claude record types a lens may read. Every other type is dropped,
+ * except an attachment that carries a message the user sent mid-turn.
+ */
 const CLAUDE_ALLOWED_TYPES = new Set(["user", "assistant"]);
 
 /** Argv chunk size for the fixed-string search — well inside ARG_MAX. */
@@ -559,8 +570,29 @@ export function isUserTurn(record) {
   if (record.type !== "user") return false;
   if ("toolUseResult" in record) return false;
   if (record.isMeta === true) return false;
+  // A compaction summary is the host's text, even though it is stamped `human`.
+  if (record.isCompactSummary === true) return false;
+  // The app stamps who started the turn; anything but a person is an injection.
+  if (typeof record.turnOrigin === "string" && record.turnOrigin !== "human") return false;
   const text = spanText(record);
+  if (CLAUDE_INJECTION_PREFIXES.some((prefix) => text.trimStart().startsWith(prefix))) return false;
   return !CLAUDE_INJECTION_TAGS.some((tag) => text.includes(tag));
+}
+
+/**
+ * The text of a message the user sent while the agent was working, or null.
+ * The app delivers it as a `queued_command` attachment, not a `user` record.
+ * It also queues task notifications this way, under another `origin.kind`.
+ */
+function midTurnPrompt(record) {
+  const attachment = record.attachment;
+  if (record.type !== "attachment" || attachment === null || typeof attachment !== "object") {
+    return null;
+  }
+  if (attachment.type !== "queued_command" || attachment.origin?.kind !== "human") return null;
+  const { prompt } = attachment;
+  if (typeof prompt === "string") return prompt;
+  return Array.isArray(prompt) ? prompt.map(blockText).join("\n") : null;
 }
 
 /**
@@ -575,6 +607,10 @@ export function classifyRecord(record) {
 
   const type = typeof record.type === "string" ? record.type : null;
   if (type === null) return { format: null };
+  const midTurn = midTurnPrompt(record);
+  if (midTurn !== null) {
+    return { format: "claude-code", keep: { type: "user", isUserTurn: true, text: midTurn } };
+  }
   if (!CLAUDE_ALLOWED_TYPES.has(type)) return { format: "claude-code", drop: type };
   return {
     format: "claude-code",
