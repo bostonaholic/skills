@@ -28,6 +28,10 @@ claude plugin update bostonaholic@skills
 
 ## Cursor
 
+Cursor loads plugin skills from `skills/<name>/SKILL.md`. This repository's `.cursor-plugin/plugin.json` lists the published skills, and `.cursor-plugin/marketplace.json` lets you import the repo from GitHub. See [Agent skills](https://cursor.com/docs/context/skills).
+
+Install the plugin:
+
 ```sh
 git clone https://github.com/bostonaholic/skills ~/.cursor/plugins/local/bostonaholic
 ```
@@ -38,7 +42,83 @@ Then run `Developer: Reload Window`. To update:
 git -C ~/.cursor/plugins/local/bostonaholic pull
 ```
 
-Teams can instead import this repository as a team marketplace from the Cursor dashboard.
+Teams can instead import this repository as a team marketplace from the Cursor dashboard, or from Customize with From GitHub Repository. That import reads `.cursor-plugin/marketplace.json`.
+
+To copy the published skills into your user skill directory instead of installing the plugin:
+
+```sh
+npx skills@latest add bostonaholic/skills --skill '*' --agent cursor --global --yes
+```
+
+That writes each skill to `~/.cursor/skills/<name>/`. A project install without `--global` writes `.agents/skills/<name>/`. Cursor also reads `~/.agents/skills/` and `.cursor/skills/`.
+
+## Codex
+
+Codex reads project skills from `.agents/skills/<name>/SKILL.md` and user skills from `~/.agents/skills/<name>/SKILL.md`. See [Build skills](https://developers.openai.com/codex/skills). The skills CLI installs there with `--agent codex`:
+
+```sh
+npx skills@latest add bostonaholic/skills --skill '*' --agent codex --global --yes
+```
+
+`~/.codex/skills/` is the legacy user directory. The current Codex docs do not list it. Cursor still reads it for compatibility, as the [Cursor skills page](https://cursor.com/docs/context/skills) says.
+
+Each skill's `agents/openai.yaml` is the Codex display name and invocation policy.
+
+## Gemini CLI
+
+A Gemini extension is this repository: `gemini-extension.json` at the root, and each skill at `skills/<name>/SKILL.md`. See the [extension reference](https://geminicli.com/docs/extensions/reference/). Gemini CLI loads extensions from `~/.gemini/extensions`.
+
+User skills are `~/.gemini/skills/<name>/` or `~/.agents/skills/<name>/`. Workspace skills are `.gemini/skills/<name>/` or `.agents/skills/<name>/`. See [Agent Skills](https://geminicli.com/docs/cli/skills/).
+
+The skills CLI skips a skill with `metadata.internal: true`, which is how incubating skills stay out of this install:
+
+```sh
+npx skills@latest add bostonaholic/skills --skill '*' --agent gemini-cli --global --yes
+```
+
+That writes `~/.gemini/skills/<name>/`. An extension install of this repository discovers every `skills/<name>/SKILL.md`, including incubating skills. Use the skills CLI when you want the published set.
+
+## GitHub Copilot and VS Code
+
+Copilot reads project skills from `.github/skills/<name>/SKILL.md`, `.claude/skills/<name>/SKILL.md`, or `.agents/skills/<name>/SKILL.md`, and personal skills from `~/.copilot/skills/<name>/SKILL.md` or `~/.agents/skills/<name>/SKILL.md`. See [Adding agent skills](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills) and the [VS Code Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference).
+
+```sh
+gh skill install bostonaholic/skills
+npx skills@latest add bostonaholic/skills --skill '*' --agent github-copilot --global --yes
+```
+
+The skills CLI `--global` install writes `~/.copilot/skills/<name>/`. Without `--global` it writes `.agents/skills/<name>/` in the project.
+
+## Windsurf
+
+The current [Windsurf skills page](https://docs.windsurf.com/windsurf/cascade/skills) documents Devin Local, which reads workspace skills from `.devin/skills/<name>/SKILL.md` and also from `.agents/skills/` and the legacy `.windsurf/skills/`. Global skills are `~/.config/devin/skills/<name>/` and `~/.agents/skills/`.
+
+The skills CLI's Windsurf agent still installs to `.windsurf/skills/<name>/` in a project and `~/.codeium/windsurf/skills/<name>/` for a user. See [Supported agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
+```sh
+npx skills@latest add bostonaholic/skills --skill '*' --agent windsurf --global --yes
+```
+
+## OpenCode
+
+OpenCode reads `~/.config/opencode/skills/<name>/SKILL.md`, plus `~/.agents/skills/` and `~/.claude/skills/`. In a project it reads `.opencode/skills/<name>/SKILL.md`, plus `.agents/skills/` and `.claude/skills/`. See [Skills](https://opencode.ai/docs/skills/).
+
+```sh
+npx skills@latest add bostonaholic/skills --skill '*' --agent opencode --global --yes
+```
+
+That writes `~/.config/opencode/skills/<name>/`. The `updating-bostonaholic-skills` skill updates copies already in that directory.
+
+## Amp
+
+Amp reads project skills from `.agents/skills/<name>/SKILL.md` and personal skills from `~/.config/agents/skills/` and `~/.agents/skills/`. See [Skills](https://ampcode.com/docs/customize/skills).
+
+```sh
+amp skill add https://github.com/bostonaholic/skills
+npx skills@latest add bostonaholic/skills --skill '*' --agent amp --global --yes
+```
+
+`amp skill add` writes `.agents/skills/`. `--global` writes `~/.config/agents/skills/`. The skills CLI `--global` install writes the same personal directory.
 
 ## Grok Bot
 
@@ -97,9 +177,9 @@ An agent installing on a user's behalf:
 1. In Claude Code, run the `claude plugin` install commands in the `sh` block above. In Cursor, run the Cursor clone command above. In Grok Bot, run the Grok Bot install commands above on the bot's computer, adding `--set strategy` when the bot does not write code; add the plugin instead only when the account's team marketplace offers it.
 2. Elsewhere, install without prompts. When the user names skills instead of the whole set, do step 3 first: it builds the `--skill` list and the agents for this command. Otherwise run `npx skills@latest add bostonaholic/skills --skill '*' --agent <agent> --yes`. Pass `--agent '*'` to install on every agent. Add `--global` for a user-level install; ask the user which scope they want if they did not say.
 3. When the user names skills instead of the whole set, also install the skills they call. Build the list before you install anything:
-   1. Start a list with the named skills. When a named skill has no directory under `skills/engineering/` or `skills/productivity/`, tell the user it is not a skill in this repository, and run nothing.
+   1. Start a list with the named skills. When a named skill has no `skills/<name>/SKILL.md`, or that file sets `metadata.status` to `incubating`, tell the user it is not an active skill in this repository, and run nothing.
    2. In an up-to-date copy of this repository, read every `.md` file in each listed skill's directory, `references/` included. With no copy, clone the repository to a temporary directory. When the clone fails, stop and report it.
-   3. Add each name written with exactly the phrase "call the Skill tool with `<name>`" when `skills/engineering/<name>/` or `skills/productivity/<name>/` exists and the name is not on the list. Match the phrase in any letter case, so "Call the Skill tool with" at the start of a sentence counts. The phrase can also wrap across lines, even between two of its words.
+   3. Add each name written with exactly the phrase "call the Skill tool with `<name>`" when `skills/<name>/SKILL.md` exists, that file does not set `metadata.status` to `incubating`, and the name is not on the list. Match the phrase in any letter case, so "Call the Skill tool with" at the start of a sentence counts. The phrase can also wrap across lines, even between two of its words.
    4. Do sub-steps 2 and 3 for each newly added skill. Stop when a pass adds no name.
    5. Name each target agent, as step 2's `--agent <agent>` does. Never pass `--agent '*'`. When the user asks for every agent, ask which agents they use, and run no command until they answer.
    6. For each agent, drop each called skill that `npx skills@latest list --global --agent <agent>` shows. For a project-level install, also drop each one `npx skills@latest list --agent <agent>` shows. Keep every named skill, even one that `list` shows: the command installs it again, as step 2 does.

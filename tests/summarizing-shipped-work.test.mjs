@@ -22,7 +22,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPT = resolve("skills/productivity/summarizing-shipped-work/scripts/fetch-shipped-prs.sh");
+const SCRIPT = resolve("skills/summarizing-shipped-work/scripts/fetch-shipped-prs.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 // Every external command the script runs besides `gh`.
 const TOOLS = ["jq", "date", "mktemp", "rm", "sleep"];
@@ -290,9 +290,7 @@ test("fetch-shipped-prs.sh prints one line per PR with links de-duplicated and c
   assert.deepEqual(lines[1].title_ticket_links, { "WEB-7": null });
 });
 
-const TIMEFRAME = resolve(
-  "skills/productivity/summarizing-shipped-work/scripts/resolve-timeframe.mjs",
-);
+const TIMEFRAME = resolve("skills/summarizing-shipped-work/scripts/resolve-timeframe.mjs");
 
 function timeframe(...args) {
   return spawnSync(process.execPath, [TIMEFRAME, ...args], { encoding: "utf8" });

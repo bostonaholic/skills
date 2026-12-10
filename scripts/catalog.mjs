@@ -57,6 +57,32 @@ export function scalar(text, key) {
   return value ? unquote(value) : undefined;
 }
 
+// A skill directory is skills/<name>/SKILL.md. Incubating skills live there too and set
+// metadata.status to incubating, which keeps them out of the catalog and the published manifests.
+export const SKILL_ENTRY = /^skills\/[^/]+\/SKILL\.md$/;
+
+export function metadataValue(frontmatter, key) {
+  const lines = frontmatter.split(/\r?\n/);
+  let inBlock = false;
+  for (const line of lines) {
+    if (/^metadata:\s*$/.test(line)) {
+      inBlock = true;
+      continue;
+    }
+    if (!inBlock) continue;
+    if (!/^[ \t]/.test(line)) break;
+    const match = line.match(new RegExp(`^[ \\t]+${key}:[ \\t]*(.*)$`));
+    if (!match) continue;
+    const value = match[1].trim();
+    return value ? unquote(value) : undefined;
+  }
+  return undefined;
+}
+
+export function isIncubating(frontmatter) {
+  return metadataValue(frontmatter, "status") === "incubating";
+}
+
 function calls(dir, skillNames) {
   const called = new Set();
   for (const path of lsFiles(dir)) {
@@ -93,7 +119,6 @@ function loadSkill(path, skillNames, errors) {
   return {
     name,
     directory: dir,
-    category: path.split("/")[1],
     displayName: scalar(yaml, "display_name") ?? name,
     summary: shortDescription.replace(/\.$/, ""),
     description,
@@ -107,30 +132,21 @@ function loadSkill(path, skillNames, errors) {
 
 // Returns the tracked skills sorted by name. Throws CatalogError naming every bad SKILL.md.
 export function loadCatalog() {
-  const paths = lsFiles("skills/*/*/SKILL.md").filter((path) =>
-    /^skills\/(engineering|productivity)\/[^/]+\/SKILL\.md$/.test(path),
-  );
+  const paths = lsFiles("skills/*/SKILL.md").filter((path) => {
+    if (!SKILL_ENTRY.test(path)) return false;
+    const frontmatter = readFileSync(path, "utf8").match(FRONTMATTER)?.[1] ?? "";
+    return !isIncubating(frontmatter);
+  });
   const skillNames = new Set();
   const errors = [];
   for (const path of paths) {
     const name = basename(dirname(path));
-    if (skillNames.has(name))
-      errors.push(`${path}: duplicate skill name "${name}" across categories`);
+    if (skillNames.has(name)) errors.push(`${path}: duplicate skill name "${name}"`);
     skillNames.add(name);
   }
   const skills = paths.map((path) => loadSkill(path, skillNames, errors));
   if (errors.length) throw new CatalogError(errors.join("\n"));
   return skills.sort((a, b) => (a.name < b.name ? -1 : 1));
-}
-
-export function skillGroups(catalog) {
-  return [
-    { heading: "Engineering", skills: catalog.filter((skill) => skill.category === "engineering") },
-    {
-      heading: "Productivity",
-      skills: catalog.filter((skill) => skill.category === "productivity"),
-    },
-  ].filter((group) => group.skills.length);
 }
 
 function invokedBy(skill, called) {
@@ -190,15 +206,12 @@ export function renderReadme(catalog) {
     "",
   ];
   lines.push(`Or follow the [installation instructions](${INSTALL_DOC}).`, "", "## Skills", "");
-  lines.push(SAY_LEGEND, "");
-  for (const group of skillGroups(catalog)) {
-    lines.push(
-      `### ${group.heading}`,
-      "",
-      ...table([TABLE_HEADER, ...group.skills.map((skill) => tableRow(skill, called))]),
-      "",
-    );
-  }
+  lines.push(
+    SAY_LEGEND,
+    "",
+    ...table([TABLE_HEADER, ...catalog.map((skill) => tableRow(skill, called))]),
+    "",
+  );
   return `\n\n${lines.join("\n")}\n`;
 }
 

@@ -27,7 +27,7 @@ const SOURCE = resolve(".");
 const SCRIPTS = JSON.parse(readFileSync("package.json", "utf8")).scripts;
 const ENV = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
 const RULE = "# Fixture rule\n\nCurrent bytes.\n";
-const COPY = "skills/engineering/widget/shared/rule.md";
+const COPY = "skills/widget/shared/rule.md";
 const URL = "https://github.com/bostonaholic/skills";
 const RELEASED = `# Changelog\n\n## [Unreleased]\n\n## [0.1.0] - 2026-01-01\n\n- Initial fixture release.\n\n[Unreleased]: ${URL}/compare/v0.1.0...HEAD\n[0.1.0]: ${URL}/releases/tag/v0.1.0\n`;
 const keyDir = mkdtempSync(join(tmpdir(), "release-test-signing-"));
@@ -97,11 +97,12 @@ function fixture(t, { bootstrap = false } = {}) {
     }),
     ".claude-plugin/plugin.json": JSON.stringify({ name: "fixture", version: "0.1.0" }),
     ".cursor-plugin/plugin.json": JSON.stringify({ name: "fixture", version: "0.1.0" }),
+    "gemini-extension.json": JSON.stringify({ name: "fixture", version: "0.1.0" }),
     "CHANGELOG.md": bootstrap
       ? "# Changelog\n\n## [Unreleased]\n\n- Initial fixture release.\n"
       : RELEASED,
     "shared/rule.md": RULE,
-    "skills/engineering/widget/SKILL.md": "Read [the fixture rule](shared/rule.md).\n",
+    "skills/widget/SKILL.md": "Read [the fixture rule](shared/rule.md).\n",
     [COPY]: RULE,
   };
   for (const [path, text] of Object.entries(files)) write(root, path, text);
@@ -142,7 +143,7 @@ function run(f, script, args = [], env = {}) {
 }
 
 function runtimeEdit(f) {
-  write(f.root, "skills/engineering/widget/behavior.txt", "Changed fixture behavior.\n");
+  write(f.root, "skills/widget/behavior.txt", "Changed fixture behavior.\n");
   write(
     f.root,
     "CHANGELOG.md",
@@ -213,7 +214,9 @@ test("runtime classification excludes archives and tooling and ignores manifest 
     ),
     true,
   );
-  assert.equal(runtimeChanged(["skills/productivity/widget/file"], before, after), true);
+  assert.equal(runtimeChanged(["skills/widget/file"], before, after), true);
+  assert.equal(runtimeChanged(["skills/opening-prs/SKILL.md"], before, after), true);
+  assert.equal(runtimeChanged(["skills/writing-no-tests/SKILL.md"], before, after), false);
   assert.equal(runtimeChanged(["agents/widget.md"], before, after), true);
 });
 
@@ -222,6 +225,8 @@ test("manifest descriptions can be added, edited, or removed without a release",
     ".claude-plugin/plugin.json",
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/plugin.json",
+    ".cursor-plugin/marketplace.json",
+    "gemini-extension.json",
   ]) {
     const manifest = { name: "fixture" };
     if (path.endsWith("marketplace.json")) manifest.plugins = [{ name: "fixture", source: "./" }];
@@ -252,7 +257,7 @@ test("manifest descriptions can be added, edited, or removed without a release",
 
 test("description edits do not hide functional manifest changes", () => {
   const cases = [
-    [".claude-plugin/plugin.json", { skills: ["./skills/engineering/widget"] }],
+    [".claude-plugin/plugin.json", { skills: ["./skills/widget"] }],
     [
       ".claude-plugin/plugin.json",
       { mcpServers: { fixture: { command: "fixture", env: { description: "functional value" } } } },
@@ -263,7 +268,7 @@ test("description edits do not hide functional manifest changes", () => {
     const before = {
       name: "fixture",
       description: "Old",
-      skills: ["./skills/engineering/old"],
+      skills: ["./skills/old"],
       plugins: [{ name: "fixture", source: "./" }],
       mcpServers: { fixture: { command: "fixture", env: { description: "old functional value" } } },
     };
@@ -331,7 +336,12 @@ test("preparation repairs copies, versions all manifests, and can be re-entered 
   const result = run(f, "release:prepare", ["minor", "base"]);
   assert.equal(result.status, 0, result.output);
   assert.equal(readFileSync(join(f.root, COPY), "utf8"), RULE + "Updated.\n");
-  for (const path of ["package.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json"])
+  for (const path of [
+    "package.json",
+    ".claude-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+    "gemini-extension.json",
+  ])
     assert.equal(readJson(f.root, path).version, "0.2.0");
   commit(f.root, "chore(version): 0.2.0");
   const again = run(f, "release:prepare", ["minor", "base"]);
@@ -368,7 +378,12 @@ test("development-only PRs need no bump and reject a version-only bump", (t) => 
   commit(f.root);
   assert.equal(run(f, "release:prepare", ["minor", "base"]).status, 0);
   assert.equal(run(f, "release:check", ["base"]).status, 0);
-  for (const path of ["package.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json"]) {
+  for (const path of [
+    "package.json",
+    ".claude-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+    "gemini-extension.json",
+  ]) {
     const manifest = readJson(f.root, path);
     manifest.version = "0.2.0";
     write(f.root, path, JSON.stringify(manifest));
@@ -405,7 +420,7 @@ for (const problem of ["stale", "missing", "extra"]) {
     const f = fixture(t);
     if (problem === "stale") write(f.root, COPY, "Stale.\n");
     if (problem === "missing") rmSync(join(f.root, COPY));
-    if (problem === "extra") write(f.root, "skills/engineering/widget/shared/extra.md", "Extra.\n");
+    if (problem === "extra") write(f.root, "skills/widget/shared/extra.md", "Extra.\n");
     commit(f.root);
     const result = run(f, "release:publish");
     assert.notEqual(result.status, 0);

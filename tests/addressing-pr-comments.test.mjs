@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPTS = resolve("skills/engineering/addressing-pr-comments/scripts");
+const SCRIPTS = resolve("skills/addressing-pr-comments/scripts");
 const BUILD_ITEMS = join(SCRIPTS, "build-items.mjs");
 const SETTLE_ITEM = join(SCRIPTS, "settle-item.mjs");
 const HOST = "ghe.example.invalid";

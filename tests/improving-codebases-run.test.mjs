@@ -24,9 +24,7 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const SCRIPTS = fileURLToPath(
-  new URL("../skills/engineering/improving-codebases/scripts/", import.meta.url),
-);
+const SCRIPTS = fileURLToPath(new URL("../skills/improving-codebases/scripts/", import.meta.url));
 
 const GIT_ENV = {
   GIT_CONFIG_GLOBAL: "/dev/null",

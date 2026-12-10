@@ -9,9 +9,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPT = resolve(
-  "skills/productivity/learning-from-mistakes/scripts/resolve-instructions-file.sh",
-);
+const SCRIPT = resolve("skills/learning-from-mistakes/scripts/resolve-instructions-file.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 
 function scratch(t) {

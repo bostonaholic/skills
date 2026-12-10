@@ -14,7 +14,7 @@ import * as lint from "../scripts/lint-skills.mjs";
 
 const LINT = resolve("scripts/lint-skills.mjs");
 const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
-const SKILL = "skills/engineering/reviewing-widgets";
+const SKILL = "skills/reviewing-widgets";
 const DESCRIPTION = "Reviews widgets for defects. Use when the user asks to review a widget.";
 const LINKS =
   "Read [the guide](references/guide.md) before reviewing. Follow [the rule](shared/rule.md).\n";
@@ -248,7 +248,7 @@ test("B5 reports a skill call that SKILL.md does not pair with a shared/skill-ca
     assertReportsMatch(
       t,
       compliant({ [`${SKILL}/SKILL.md`]: skillFile({ body }) }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: B5 \S*SKILL\.md calls explaining-widgets with the Skill tool; link \[skill call rules\]\(shared\/skill-calls\.md\) from SKILL\.md$/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: B5 \S*SKILL\.md calls explaining-widgets with the Skill tool; link \[skill call rules\]\(shared\/skill-calls\.md\) from SKILL\.md$/m,
     );
   });
 
@@ -257,7 +257,7 @@ test("B5 reports a skill call that SKILL.md does not pair with a shared/skill-ca
     assertReportsMatch(
       t,
       compliant({ [`${SKILL}/references/guide.md`]: guide }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: B5 \S*references\/guide\.md calls explaining-widgets with the Skill tool; link \[skill call rules\]\(shared\/skill-calls\.md\) from SKILL\.md$/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: B5 \S*references\/guide\.md calls explaining-widgets with the Skill tool; link \[skill call rules\]\(shared\/skill-calls\.md\) from SKILL\.md$/m,
     );
   });
 
@@ -270,7 +270,7 @@ test("B5 reports a skill call that SKILL.md does not pair with a shared/skill-ca
         [`${SKILL}/shared/handoff.md`]:
           "# Handoff\n\nCall the Skill tool with `explaining-widgets`.\n",
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: B5 \S*shared\/handoff\.md calls explaining-widgets with the Skill tool; link \[skill call rules\]\(shared\/skill-calls\.md\) from SKILL\.md$/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: B5 \S*shared\/handoff\.md calls explaining-widgets with the Skill tool; link \[skill call rules\]\(shared\/skill-calls\.md\) from SKILL\.md$/m,
     );
   });
 
@@ -283,11 +283,11 @@ test("B5 reports a skill call that SKILL.md does not pair with a shared/skill-ca
         [`${SKILL}/SKILL.md`]: skillFile({
           body: `${LINKS}Then call the Skill tool with \`explaining-widgets\`.\n`,
         }),
-        "skills/productivity/reviewing-gadgets/SKILL.md": skillFile({
+        "skills/reviewing-gadgets/SKILL.md": skillFile({
           name: "reviewing-gadgets",
           body: "Call the Skill tool with `explaining-gadgets`.\n",
         }),
-        "skills/productivity/reviewing-gadgets/agents/openai.yaml": OPENAI_YAML,
+        "skills/reviewing-gadgets/agents/openai.yaml": OPENAI_YAML,
         "evals/productivity/reviewing-gadgets/reviewing-gadgets-trigger/prompt.md": "Review it.\n",
         "evals/productivity/reviewing-gadgets/reviewing-gadgets-guard/prompt.md": "Explain it.\n",
         "evals/productivity/reviewing-gadgets/reviewing-gadgets-core/prompt.md": "Fix it.\n",
@@ -296,11 +296,11 @@ test("B5 reports a skill call that SKILL.md does not pair with a shared/skill-ca
     assert.equal(run.status, 1, run.output);
     assert.match(
       run.output,
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: B5 [^\n]*calls explaining-widgets with the Skill tool/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: B5 [^\n]*calls explaining-widgets with the Skill tool/m,
     );
     assert.match(
       run.output,
-      /^skills\/productivity\/reviewing-gadgets\/SKILL\.md: B5 [^\n]*calls explaining-gadgets with the Skill tool/m,
+      /^skills\/reviewing-gadgets\/SKILL\.md: B5 [^\n]*calls explaining-gadgets with the Skill tool/m,
     );
   });
 });
@@ -343,7 +343,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
         [`${SKILL}/references/guide.md`]: `${LONG_GUIDE}See [the notes](notes.md).\n`,
         [`${SKILL}/references/notes.md`]: "# Notes\n",
       }),
-      'skills/engineering/reviewing-widgets/references/guide.md: C7 line 109: "notes.md" is not a tracked file at skills/engineering/reviewing-widgets/notes.md. Link from the skill directory, as in references/notes.md',
+      'skills/reviewing-widgets/references/guide.md: C7 line 109: "notes.md" is not a tracked file at skills/reviewing-widgets/notes.md. Link from the skill directory, as in references/notes.md',
     );
   });
 
@@ -353,7 +353,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
       compliant({
         [`${SKILL}/shared/rule.md`]: "# Rule\n\nSee [the guide](references/guide.md).\n",
       }),
-      'skills/engineering/reviewing-widgets/shared/rule.md: C7 line 3: "references/guide.md" is not a tracked file at skills/engineering/reviewing-widgets/shared/references/guide.md.',
+      'skills/reviewing-widgets/shared/rule.md: C7 line 3: "references/guide.md" is not a tracked file at skills/reviewing-widgets/shared/references/guide.md.',
     );
   });
 
@@ -366,7 +366,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
           body: `${LINKS}Run \`node <skill-dir>/scripts/missing.mjs\`.\n`,
         }),
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*scripts\/missing\.mjs/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*scripts\/missing\.mjs/m,
     );
   });
 
@@ -378,7 +378,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
           body: `${LINKS}Read \`<reviewing-widgets-skill-dir>/missing.md\`.\n`,
         }),
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*missing\.md/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*missing\.md/m,
     );
   });
 
@@ -390,7 +390,7 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
           body: `${LINKS}List \`<skill-dir>/scripts/\` first.\n`,
         }),
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*scripts\//m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C7 line 9: [^\n]*scripts\//m,
     );
   });
 });
@@ -474,7 +474,7 @@ test("C8 reports a -dir or -root placeholder that does not name the skill's own 
       compliant({
         [`${SKILL}/SKILL.md`]: skillFile({ body: `${LINKS}Run \`cd <app-root>\`.\n` }),
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?app-root>?" ends in -dir or -root but does not name this skill's directory; rename it, as in <out>$/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?app-root>?" ends in -dir or -root but does not name this skill's directory; rename it, as in <out>$/m,
     );
   });
 
@@ -484,7 +484,7 @@ test("C8 reports a -dir or -root placeholder that does not name the skill's own 
       compliant({
         [`${SKILL}/SKILL.md`]: skillFile({ body: `${LINKS}Write to \`<out-dir>\`.\n` }),
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?out-dir>?" ends in -dir or -root/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?out-dir>?" ends in -dir or -root/m,
     );
   });
 
@@ -496,7 +496,7 @@ test("C8 reports a -dir or -root placeholder that does not name the skill's own 
           body: `${LINKS}List \`<reviewing-code-skill-dir>\`.\n`,
         }),
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?reviewing-code-skill-dir>?" ends in -dir or -root/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: C8 line 9: placeholder "<?reviewing-code-skill-dir>?" ends in -dir or -root/m,
     );
   });
 
@@ -523,7 +523,7 @@ test("G1 reports a skill missing its trigger, guard, or core case", (t) => {
   assert.equal(run.status, 1, run.output);
   assert.match(
     run.output,
-    /^skills\/engineering\/reviewing-widgets\/SKILL\.md: G1 evals\/engineering\/reviewing-widgets\/ lacks reviewing-widgets-core\b/m,
+    /^skills\/reviewing-widgets\/SKILL\.md: G1 evals\/engineering\/reviewing-widgets\/ lacks reviewing-widgets-core\b/m,
   );
   assert.doesNotMatch(run.output, /reviewing-widgets-(trigger|guard)/);
 });
@@ -535,7 +535,7 @@ test("G1 skips a skill named in EVALS_PENDING", (t) => {
   );
   const name = Object.keys(lint.EVALS_PENDING)[0];
   if (!name) return t.skip("EVALS_PENDING is empty");
-  const dir = `skills/engineering/${name}`;
+  const dir = `skills/${name}`;
   const run = runLint(t, {
     [`${dir}/SKILL.md`]: skillFile({ name }),
     [`${dir}/references/guide.md`]: LONG_GUIDE,
@@ -555,8 +555,10 @@ test("every EVALS_PENDING entry names an active skill that still lacks a case", 
     "function",
     "scripts/lint-skills.mjs exports no missingEvalCases function",
   );
-  const skills = gitFiles("skills/*/*/SKILL.md").filter((path) =>
-    /^skills\/(engineering|productivity)\/[^/]+\/SKILL\.md$/.test(path),
+  const skills = gitFiles("skills/*/SKILL.md").filter(
+    (path) =>
+      /^skills\/[^/]+\/SKILL\.md$/.test(path) &&
+      !readFileSync(path, "utf8").includes("status: incubating"),
   );
   const prompts = new Set(
     gitFiles("evals").filter((path) =>
@@ -564,7 +566,7 @@ test("every EVALS_PENDING entry names an active skill that still lacks a case", 
     ),
   );
   const problems = Object.keys(lint.EVALS_PENDING).flatMap((name) => {
-    const skillPath = skills.find((path) => path.split("/")[2] === name);
+    const skillPath = skills.find((path) => path.split("/")[1] === name);
     if (!skillPath)
       return [
         `EVALS_PENDING in scripts/lint-skills.mjs: ${name} is not an active skill. Delete its entry.`,
@@ -592,7 +594,7 @@ test("A7 reports a missing openai.yaml, a disagreeing invocation pair, and a val
     assertReportsLine(
       t,
       files,
-      "skills/engineering/reviewing-widgets/SKILL.md: A7 no agents/openai.yaml; add one",
+      "skills/reviewing-widgets/SKILL.md: A7 no agents/openai.yaml; add one",
     );
   });
 
@@ -600,7 +602,7 @@ test("A7 reports a missing openai.yaml, a disagreeing invocation pair, and a val
     assertReportsLine(
       t,
       compliant({ [`${SKILL}/SKILL.md`]: withInvocation("true") }),
-      "skills/engineering/reviewing-widgets/SKILL.md: A7 disable-model-invocation is true, so agents/openai.yaml must set policy.allow_implicit_invocation: false",
+      "skills/reviewing-widgets/SKILL.md: A7 disable-model-invocation is true, so agents/openai.yaml must set policy.allow_implicit_invocation: false",
     );
   });
 
@@ -611,7 +613,7 @@ test("A7 reports a missing openai.yaml, a disagreeing invocation pair, and a val
         [`${SKILL}/SKILL.md`]: withInvocation("true"),
         [`${SKILL}/agents/openai.yaml`]: `${OPENAI_YAML}policy:\n  allow_implicit_invocation: true\n`,
       }),
-      "skills/engineering/reviewing-widgets/SKILL.md: A7 disable-model-invocation is true, so agents/openai.yaml must set policy.allow_implicit_invocation: false",
+      "skills/reviewing-widgets/SKILL.md: A7 disable-model-invocation is true, so agents/openai.yaml must set policy.allow_implicit_invocation: false",
     );
   });
 
@@ -621,7 +623,7 @@ test("A7 reports a missing openai.yaml, a disagreeing invocation pair, and a val
       compliant({
         [`${SKILL}/agents/openai.yaml`]: `${OPENAI_YAML}policy:\n  allow_implicit_invocation: false\n`,
       }),
-      /^skills\/engineering\/reviewing-widgets\/SKILL\.md: A7 [^\n]*allow_implicit_invocation/m,
+      /^skills\/reviewing-widgets\/SKILL\.md: A7 [^\n]*allow_implicit_invocation/m,
     );
   });
 
@@ -632,7 +634,7 @@ test("A7 reports a missing openai.yaml, a disagreeing invocation pair, and a val
         [`${SKILL}/SKILL.md`]: withInvocation("true # note"),
         [`${SKILL}/agents/openai.yaml`]: `${OPENAI_YAML}policy:\n  allow_implicit_invocation: false\n`,
       }),
-      'skills/engineering/reviewing-widgets/SKILL.md: A7 disable-model-invocation is "true # note"; write true or false',
+      'skills/reviewing-widgets/SKILL.md: A7 disable-model-invocation is "true # note"; write true or false',
     );
   });
 
@@ -642,7 +644,7 @@ test("A7 reports a missing openai.yaml, a disagreeing invocation pair, and a val
       compliant({
         [`${SKILL}/agents/openai.yaml`]: `${OPENAI_YAML}policy:\n  allow_implicit_invocation: yes\n`,
       }),
-      'skills/engineering/reviewing-widgets/SKILL.md: A7 allow_implicit_invocation is "yes"; write true or false',
+      'skills/reviewing-widgets/SKILL.md: A7 allow_implicit_invocation is "yes"; write true or false',
     );
   });
 });
@@ -668,7 +670,7 @@ test("A7 accepts a matching pair and reads disable-model-invocation: false as mo
 // ---------------------------------------------------------------------------------------------
 // Incubating skills: linted, no eval cases, explicit-only, and internal
 
-const INCUBATING = "skills/incubating/sorting-widgets";
+const INCUBATING = "skills/sorting-widgets";
 const INCUBATING_YAML =
   'interface:\n  display_name: "Sorting Widgets"\n  short_description: "Sort widgets"\npolicy:\n  allow_implicit_invocation: false\n';
 
@@ -682,7 +684,7 @@ function incubatingSkill({
     `name: ${name}`,
     `description: ${description}`,
     invocation ? "disable-model-invocation: true" : null,
-    internal ? "metadata:\n  internal: true" : null,
+    `metadata:\n${[internal ? "  internal: true" : null, "  status: incubating"].filter(Boolean).join("\n")}`,
   ].filter(Boolean);
   return {
     [`${INCUBATING}/SKILL.md`]: `---\n${frontmatter.join("\n")}\n---\n\n# Sorting widgets\n\nSort them.\n`,

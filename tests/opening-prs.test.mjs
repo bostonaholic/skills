@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
-const PREFLIGHT = resolve("skills/engineering/opening-prs/scripts/preflight.mjs");
+const PREFLIGHT = resolve("skills/opening-prs/scripts/preflight.mjs");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 const GIT = spawnSync("bash", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
 const INPUTS = "pr-inputs-home.md";

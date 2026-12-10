@@ -12,12 +12,9 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import {
-  renderReport,
-  validateReport,
-} from "../skills/engineering/auditing-tests/scripts/render-report.mjs";
+import { renderReport, validateReport } from "../skills/auditing-tests/scripts/render-report.mjs";
 
-const RENDER = resolve("skills/engineering/auditing-tests/scripts/render-report.mjs");
+const RENDER = resolve("skills/auditing-tests/scripts/render-report.mjs");
 
 const EVIDENCE = {
   location: "tests/cache.test.js:40 clears on write",

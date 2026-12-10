@@ -22,12 +22,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-import {
-  declaredCwd,
-  newestFirst,
-} from "../skills/productivity/reflecting/scripts/list-sessions.mjs";
+import { declaredCwd, newestFirst } from "../skills/reflecting/scripts/list-sessions.mjs";
 
-const SCRIPTS = resolve("skills/productivity/reflecting/scripts");
+const SCRIPTS = resolve("skills/reflecting/scripts");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 
 function scratch(t) {

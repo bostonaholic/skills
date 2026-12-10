@@ -277,7 +277,7 @@ function cloneRelease(source, tag, parent) {
     throw new UpdateError(`${tag} of ${source} has no .claude-plugin/plugin.json skills array`);
   }
   const names = manifest.skills.map((path) => {
-    const match = /^\.\/skills\/[a-z]+\/([a-z0-9-]+)$/.exec(path);
+    const match = /^\.\/skills\/([a-z0-9-]+)$/.exec(path);
     if (!match || !existsSync(join(directory, path, "SKILL.md"))) {
       throw new UpdateError(`${tag} lists a skill path this script cannot read: ${path}`);
     }

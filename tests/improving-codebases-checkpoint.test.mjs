@@ -1,4 +1,4 @@
-// Acceptance tests for skills/engineering/improving-codebases/scripts/checkpoint.mjs: a failed make
+// Acceptance tests for skills/improving-codebases/scripts/checkpoint.mjs: a failed make
 // step undoes only its own work, verify names every path outside the step's bounds, and the script
 // stops on a tree it cannot undo. Each case runs a copy of the skill's scripts beside a synthetic
 // lane brief, so no case reads the real brief. Fixture commits use a /dev/null global config.
@@ -22,9 +22,7 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const SCRIPTS = fileURLToPath(
-  new URL("../skills/engineering/improving-codebases/scripts/", import.meta.url),
-);
+const SCRIPTS = fileURLToPath(new URL("../skills/improving-codebases/scripts/", import.meta.url));
 const CHECKPOINT = join(SCRIPTS, "checkpoint.mjs");
 
 const GIT_ENV = {

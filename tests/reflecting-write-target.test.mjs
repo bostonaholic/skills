@@ -8,12 +8,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import {
-  resolveEditTarget,
-  shadowedCopies,
-} from "../skills/productivity/reflecting/scripts/write-target.mjs";
+import { resolveEditTarget, shadowedCopies } from "../skills/reflecting/scripts/write-target.mjs";
 
-const SCRIPT = resolve("skills/productivity/reflecting/scripts/write-target.mjs");
+const SCRIPT = resolve("skills/reflecting/scripts/write-target.mjs");
 
 function scratchDir(t) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "write-target-")));

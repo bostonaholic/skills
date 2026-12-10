@@ -29,7 +29,7 @@ function buildFixture(t, { files, outsideFiles, links }) {
   const repo = join(base, "repo");
   const outside = join(base, "outside");
   for (const [root, entries] of [
-    [repo, { "skills/engineering/widget/SKILL.md": SKILL, ...files }],
+    [repo, { "skills/widget/SKILL.md": SKILL, ...files }],
     [outside, outsideFiles],
   ]) {
     for (const [path, text] of Object.entries(entries)) {

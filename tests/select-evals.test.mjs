@@ -20,7 +20,7 @@ test("selectEvalCases maps changed paths to cases", async (t) => {
   const rows = [
     [
       "a skill file selects that skill's trigger and guard cases",
-      ["skills/engineering/alpha/SKILL.md"],
+      ["skills/alpha/SKILL.md"],
       ["alpha-guard", "alpha-guard-beta", "alpha-guard-calibrate-bad", "alpha-trigger"],
     ],
     [

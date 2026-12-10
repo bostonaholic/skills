@@ -1,4 +1,4 @@
-// Runs skills/engineering/updating-changelogs/scripts/changelog-candidates.mjs against scratch repos.
+// Runs skills/updating-changelogs/scripts/changelog-candidates.mjs against scratch repos.
 import assert from "node:assert/strict";
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 
-const SCRIPT = resolve("skills/engineering/updating-changelogs/scripts/changelog-candidates.mjs");
+const SCRIPT = resolve("skills/updating-changelogs/scripts/changelog-candidates.mjs");
 
 function scratchRepo(t) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "changelog-candidates-")));

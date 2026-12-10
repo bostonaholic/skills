@@ -18,9 +18,9 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 
-import { isValidRepoPath } from "../skills/productivity/reflecting/scripts/write-target.mjs";
+import { isValidRepoPath } from "../skills/reflecting/scripts/write-target.mjs";
 
-const SCRIPTS = resolve("skills/productivity/reflecting/scripts");
+const SCRIPTS = resolve("skills/reflecting/scripts");
 const SHARED_SCRIPTS = resolve("shared/scripts");
 
 function scratchDir(t) {

@@ -4,6 +4,7 @@ description: Inventories a repository's agent-facing text (AGENTS.md, CLAUDE.md,
 disable-model-invocation: true
 metadata:
   internal: true
+  status: incubating
 ---
 
 # Mechanizing instruction rules

@@ -20,7 +20,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPTS = resolve("skills/engineering/freeing-disk-space/scripts");
+const SCRIPTS = resolve("skills/freeing-disk-space/scripts");
 const MEASURE = join(SCRIPTS, "measure-caches.sh");
 const PINNED = join(SCRIPTS, "list-pinned-versions.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();

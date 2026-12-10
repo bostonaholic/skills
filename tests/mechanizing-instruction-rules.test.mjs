@@ -19,12 +19,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
-import {
-  classify,
-  collect,
-} from "../skills/incubating/mechanizing-instruction-rules/scripts/inventory.mjs";
-import { blind } from "../skills/incubating/mechanizing-instruction-rules/scripts/blind.mjs";
-import { score } from "../skills/incubating/mechanizing-instruction-rules/scripts/scorecard.mjs";
+import { classify, collect } from "../skills/mechanizing-instruction-rules/scripts/inventory.mjs";
+import { blind } from "../skills/mechanizing-instruction-rules/scripts/blind.mjs";
+import { score } from "../skills/mechanizing-instruction-rules/scripts/scorecard.mjs";
 
 function scratch(t) {
   const dir = mkdtempSync(join(tmpdir(), "mechanizing-instruction-rules-"));

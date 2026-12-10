@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const scriptUrl = new URL(
-  "../skills/engineering/addressing-pr-comments/scripts/re-request-review.mjs",
+  "../skills/addressing-pr-comments/scripts/re-request-review.mjs",
   import.meta.url,
 );
 const scriptPath = fileURLToPath(scriptUrl);

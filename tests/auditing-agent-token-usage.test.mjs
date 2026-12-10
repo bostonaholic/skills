@@ -18,9 +18,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-const SCRIPT = resolve(
-  "skills/engineering/auditing-agent-token-usage/scripts/audit-token-usage.sh",
-);
+const SCRIPT = resolve("skills/auditing-agent-token-usage/scripts/audit-token-usage.sh");
 const BASH = spawnSync("bash", ["-c", "command -v bash"], { encoding: "utf8" }).stdout.trim();
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -76,7 +74,7 @@ test("a missing jq exits 1 naming it", (t) => {
   assert.equal(result.status, 1);
   assert.equal(
     result.stderr,
-    `missing: jq\nsee ${realpathSync(resolve("skills/engineering/auditing-agent-token-usage/SKILL.md"))}\n`,
+    `missing: jq\nsee ${realpathSync(resolve("skills/auditing-agent-token-usage/SKILL.md"))}\n`,
   );
 });
 

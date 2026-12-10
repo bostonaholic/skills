@@ -16,4 +16,4 @@ Their shared files are frozen copies and are not updated by `sync-shared`.
 - [using-gh-cli](using-gh-cli/SKILL.md.disabled): retired; evals showed it rarely triggered and current models handle its gh cases without it.
 - [using-jq](using-jq/SKILL.md.disabled): retired; current models already know its jq gotchas.
 
-To reactivate a skill, move it to `skills/engineering/<name>/` or `skills/productivity/<name>/`, rename `SKILL.md.disabled` to `SKILL.md`, update the plugin manifest, and regenerate shared copies and the catalog.
+To reactivate a skill, move it to `skills/<name>/` or `skills/<name>/`, rename `SKILL.md.disabled` to `SKILL.md`, update the plugin manifest, and regenerate shared copies and the catalog.

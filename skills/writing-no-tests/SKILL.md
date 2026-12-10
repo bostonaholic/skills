@@ -4,6 +4,7 @@ description: Dares the agent to write no tests. Use when the user says "write te
 disable-model-invocation: true
 metadata:
   internal: true
+  status: incubating
 ---
 
 # Write no tests

@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const SKILL = resolve("skills/engineering/landing-prs/scripts");
+const SKILL = resolve("skills/landing-prs/scripts");
 const PREFLIGHT = join(SKILL, "preflight.sh");
 const CI_GATE = join(SKILL, "ci-gate.mjs");
 const MERGE = join(SKILL, "merge.sh");

@@ -43,12 +43,16 @@ function escaped(text) {
 }
 
 function trackedSkills() {
-  return execFileSync("git", ["-C", REPO, "ls-files", "-z", "--", "skills/*/*/SKILL.md"], {
+  return execFileSync("git", ["-C", REPO, "ls-files", "-z", "--", "skills/*/SKILL.md"], {
     encoding: "utf8",
   })
     .split("\0")
-    .filter((path) => /^skills\/(engineering|productivity)\/[^/]+\/SKILL\.md$/.test(path))
-    .map((path) => path.split("/")[2])
+    .filter(
+      (path) =>
+        /^skills\/[^/]+\/SKILL\.md$/.test(path) &&
+        !readFileSync(join(REPO, path), "utf8").includes("status: incubating"),
+    )
+    .map((path) => path.split("/")[1])
     .sort();
 }
 
@@ -98,8 +102,8 @@ function fixtureRepo(t, files) {
   return root;
 }
 
-function readmeRow(root, category, name) {
-  const prefix = `| [\`${name}\`](./skills/${category}/${name}/SKILL.md) `;
+function readmeRow(root, name) {
+  const prefix = `| [\`${name}\`](./skills/${name}/SKILL.md) `;
   const row = readFileSync(join(root, "README.md"), "utf8")
     .split("\n")
     .find((line) => line.startsWith(prefix));
@@ -118,17 +122,17 @@ function rowCells(row) {
 
 const FIXTURE_README = `# Fixture\n\n${START}\n${END}\n`;
 
-test("categorized inputs retain names, source paths, calls, and invocation labels in generated outputs", (t) => {
+test("flat inputs retain names, source paths, calls, and invocation labels in generated outputs", (t) => {
   const root = fixtureRepo(t, {
     "README.md": FIXTURE_README,
     "docs/CNAME": "example.test\n",
     "docs/style.css": "body { margin: 0; }\n",
     "docs/copy-code.js": "",
-    "skills/engineering/alpha/SKILL.md":
+    "skills/alpha/SKILL.md":
       "---\nname: alpha\ndescription: Fixture reader.\ndisable-model-invocation: true\n---\nCall the Skill tool with `beta`.\n",
-    "skills/productivity/beta/SKILL.md":
+    "skills/beta/SKILL.md":
       '---\nname: beta\ndescription: Fixture writer. Use when the user says "run beta".\n---\n',
-    "skills/engineering/zeta/SKILL.md":
+    "skills/zeta/SKILL.md":
       '---\nname: zeta\ndescription: Fixture helper. Use when the user says "run zeta".\nuser-invocable: false\n---\n',
     "skills/deprecated/old/SKILL.md.disabled":
       '---\nname: old\ndescription: Archived fixture. Use when the user says "run old".\n---\n',
@@ -136,14 +140,18 @@ test("categorized inputs retain names, source paths, calls, and invocation label
   const run = runCli(CATALOG, root, "--write");
   assert.equal(run.status, 0, run.output);
   const readme = readFileSync(join(root, "README.md"), "utf8");
-  assert.match(readme, /### Engineering\n\n\| Skill +\| Say +\| Invoked by +\| What it does +\|/);
-  assert.match(readme, /### Productivity\n\n\| Skill +\| Say +\| Invoked by +\| What it does +\|/);
-  assert.ok(readme.includes("./skills/productivity/beta/SKILL.md"));
-  assert.equal(rowCells(readmeRow(root, "engineering", "alpha"))[1], "`/alpha`");
-  assert.equal(rowCells(readmeRow(root, "productivity", "beta"))[1], '"run beta"');
-  assert.equal(rowCells(readmeRow(root, "engineering", "alpha"))[2], "user");
-  assert.equal(rowCells(readmeRow(root, "productivity", "beta"))[2], "user, model, skill");
-  assert.equal(rowCells(readmeRow(root, "engineering", "zeta"))[2], "model");
+  assert.match(
+    readme,
+    /## Skills\n\nSay a quoted phrase[\s\S]*\n\n\| Skill +\| Say +\| Invoked by +\| What it does +\|/,
+  );
+  assert.ok(!readme.includes("### Engineering"), readme);
+  assert.ok(!readme.includes("### Productivity"), readme);
+  assert.ok(readme.includes("./skills/beta/SKILL.md"));
+  assert.equal(rowCells(readmeRow(root, "alpha"))[1], "`/alpha`");
+  assert.equal(rowCells(readmeRow(root, "beta"))[1], '"run beta"');
+  assert.equal(rowCells(readmeRow(root, "alpha"))[2], "user");
+  assert.equal(rowCells(readmeRow(root, "beta"))[2], "user, model, skill");
+  assert.equal(rowCells(readmeRow(root, "zeta"))[2], "model");
   assert.ok(!readme.includes("### Skill calls"), readme);
   assert.ok(!readme.includes("Some skills call others"), readme);
   assert.ok(!readme.includes("Explicit invocation only"), readme);
@@ -151,9 +159,9 @@ test("categorized inputs retain names, source paths, calls, and invocation label
   const html = readFileSync(join(buildSite(t, root), "index.html"), "utf8");
   assert.deepEqual(
     [...html.matchAll(/<section id="([^"]+)"/g)].map(([, id]) => id),
-    ["alpha", "zeta", "beta"],
+    ["alpha", "beta", "zeta"],
   );
-  for (const dir of ["engineering/alpha", "productivity/beta"]) {
+  for (const dir of ["alpha", "beta"]) {
     assert.ok(html.includes(`https://github.com/bostonaholic/skills/tree/main/skills/${dir}`));
   }
   assert.ok(html.includes("Explicit invocation only."));
@@ -163,18 +171,20 @@ test("categorized inputs retain names, source paths, calls, and invocation label
   assert.ok(html.includes("--skill beta"));
 });
 
-test("catalog rejects ambiguous command names across categories", (t) => {
-  const entry =
-    '---\nname: widget\ndescription: Fixture command. Use when the user says "run widget".\n---\n';
+test("catalog omits a skill whose metadata.status is incubating", (t) => {
   const root = fixtureRepo(t, {
     "README.md": FIXTURE_README,
-    "skills/engineering/widget/SKILL.md": entry,
-    "skills/productivity/widget/SKILL.md": entry,
+    "skills/widget/SKILL.md":
+      "---\nname: widget\ndescription: Fixture draft.\nmetadata:\n  internal: true\n  status: incubating\n---\n",
+    "skills/alpha/SKILL.md":
+      '---\nname: alpha\ndescription: Fixture reader. Use when the user says "run alpha".\n---\n',
   });
   const run = runCli(CATALOG, root, "--write");
-  assert.equal(run.status, 1, run.output);
-  assert.match(run.output, /duplicate skill name "widget"/);
-  assert.equal(readFileSync(join(root, "README.md"), "utf8"), FIXTURE_README);
+  assert.equal(run.status, 0, run.output);
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  assert.ok(readme.includes("./skills/alpha/SKILL.md"), readme);
+  assert.ok(!readme.includes("widget"), readme);
+  assert.ok(!readme.includes("Fixture draft"), readme);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -195,7 +205,7 @@ test("the committed README generated block equals renderReadme(loadCatalog())", 
 
 test("the site has one section per tracked skill, keyed by the skill name", (t) => {
   const skills = trackedSkills();
-  assert.ok(skills.length > 0, "found no tracked skills/*/*/SKILL.md");
+  assert.ok(skills.length > 0, "found no tracked skills/*/SKILL.md");
   const html = readFileSync(join(buildSite(t, REPO), "index.html"), "utf8");
   const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).sort();
   assert.deepEqual(sections, skills);
@@ -213,7 +223,7 @@ test("the site HTML-escapes argument hints from its input", (t) => {
     "docs/CNAME": "example.test\n",
     "docs/style.css": "body { margin: 0; }\n",
     "docs/copy-code.js": "",
-    "skills/engineering/widget/SKILL.md": `---\nname: widget\ndescription: Use for fixture checks. Use when the user says "run widget".\nargument-hint: '${hint}'\n---\n\n# widget\n`,
+    "skills/widget/SKILL.md": `---\nname: widget\ndescription: Use for fixture checks. Use when the user says "run widget".\nargument-hint: '${hint}'\n---\n\n# widget\n`,
   });
   const html = readFileSync(join(buildSite(t, root), "index.html"), "utf8");
   assert.ok(html.includes(escaped(hint)), "hint missing in escaped form");
@@ -226,29 +236,29 @@ test("the site HTML-escapes argument hints from its input", (t) => {
 test("a Skill tool call wrapped across a line break still marks the callee invoked by skill", (t) => {
   const root = fixtureRepo(t, {
     "README.md": FIXTURE_README,
-    "skills/engineering/alpha/SKILL.md":
+    "skills/alpha/SKILL.md":
       "---\nname: alpha\ndescription: 'Use for fixture checks. Use when the user says \"run alpha\".'\n---\n\n# alpha\n\nWhen the report is ready, call the Skill tool\nwith `beta` to publish it.\n",
-    "skills/engineering/beta/SKILL.md":
+    "skills/beta/SKILL.md":
       "---\nname: beta\ndescription: 'Use for fixture publishing. Use when the user says \"run beta\".'\n---\n\n# beta\n",
   });
   const run = runCli(CATALOG, root, "--write");
   assert.equal(run.status, 0, run.output);
-  assert.equal(rowCells(readmeRow(root, "engineering", "beta"))[2], "user, model, skill");
+  assert.equal(rowCells(readmeRow(root, "beta"))[2], "user, model, skill");
 });
 
 test("a skill without agents/openai.yaml is listed with the first sentence of its description", (t) => {
   const root = fixtureRepo(t, {
     "README.md": FIXTURE_README,
-    "skills/engineering/gamma/SKILL.md":
+    "skills/gamma/SKILL.md":
       "---\nname: gamma\ndescription: 'Use for fixture checks. Produces a fixture report. Use when the user says \"run gamma\".'\n---\n\n# gamma\n",
   });
   const run = runCli(CATALOG, root, "--write");
   assert.equal(run.status, 0, run.output);
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const table = [
-    "| Skill                                          | Say         | Invoked by  | What it does            |",
-    "| ---------------------------------------------- | ----------- | ----------- | ----------------------- |",
-    '| [`gamma`](./skills/engineering/gamma/SKILL.md) | "run gamma" | user, model | Use for fixture checks. |',
+    "| Skill                              | Say         | Invoked by  | What it does            |",
+    "| ---------------------------------- | ----------- | ----------- | ----------------------- |",
+    '| [`gamma`](./skills/gamma/SKILL.md) | "run gamma" | user, model | Use for fixture checks. |',
   ].join("\n");
   assert.ok(readme.includes(table), `README.md lacks the padded gamma table:\n${readme}`);
   assert.ok(!readme.includes("### Productivity"), readme);
@@ -257,19 +267,19 @@ test("a skill without agents/openai.yaml is listed with the first sentence of it
 test("a column header wider than every body cell sets that column's width", (t) => {
   const root = fixtureRepo(t, {
     "README.md": FIXTURE_README,
-    "skills/engineering/delta/SKILL.md":
+    "skills/delta/SKILL.md":
       "---\nname: delta\ndescription: 'Use it. Use when the user says \"run delta\".'\n---\n\n# delta\n",
-    "skills/engineering/epsilon/SKILL.md":
+    "skills/epsilon/SKILL.md":
       "---\nname: epsilon\ndescription: 'Use for a. Use when the user says \"run epsilon\".'\n---\n\n# epsilon\n",
   });
   const run = runCli(CATALOG, root, "--write");
   assert.equal(run.status, 0, run.output);
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const table = [
-    "| Skill                                              | Say           | Invoked by  | What it does |",
-    "| -------------------------------------------------- | ------------- | ----------- | ------------ |",
-    '| [`delta`](./skills/engineering/delta/SKILL.md)     | "run delta"   | user, model | Use it.      |',
-    '| [`epsilon`](./skills/engineering/epsilon/SKILL.md) | "run epsilon" | user, model | Use for a.   |',
+    "| Skill                                  | Say           | Invoked by  | What it does |",
+    "| -------------------------------------- | ------------- | ----------- | ------------ |",
+    '| [`delta`](./skills/delta/SKILL.md)     | "run delta"   | user, model | Use it.      |',
+    '| [`epsilon`](./skills/epsilon/SKILL.md) | "run epsilon" | user, model | Use for a.   |',
   ].join("\n");
   assert.ok(readme.includes(table), `README.md lacks the header-widest table:\n${readme}`);
 });
@@ -286,15 +296,15 @@ for (const { label, value, cell } of CELL_ESCAPE_CASES) {
   test(`a pipe or newline in a short_description stays inside its table cell (${label})`, (t) => {
     const root = fixtureRepo(t, {
       "README.md": FIXTURE_README,
-      "skills/engineering/pipe/SKILL.md":
+      "skills/pipe/SKILL.md":
         "---\nname: pipe\ndescription: 'Use for fixture checks. Use when the user says \"run pipe\".'\n---\n\n# pipe\n",
-      "skills/engineering/pipe/agents/openai.yaml": `interface:\n  short_description: ${value}\n`,
+      "skills/pipe/agents/openai.yaml": `interface:\n  short_description: ${value}\n`,
     });
     const run = runCli(CATALOG, root, "--write");
     assert.equal(run.status, 0, run.output);
-    const row = readmeRow(root, "engineering", "pipe");
+    const row = readmeRow(root, "pipe");
     assert.deepEqual(rowCells(row), [
-      "[`pipe`](./skills/engineering/pipe/SKILL.md)",
+      "[`pipe`](./skills/pipe/SKILL.md)",
       '"run pipe"',
       "user, model",
       cell,
@@ -309,7 +319,7 @@ for (const { label, value, cell } of CELL_ESCAPE_CASES) {
 test("--write exits 1 naming the missing generated-block marker", (t) => {
   const root = fixtureRepo(t, {
     "README.md": `# Fixture\n\n${END}\n`,
-    "skills/engineering/gamma/SKILL.md":
+    "skills/gamma/SKILL.md":
       "---\nname: gamma\ndescription: 'Use for fixture checks. Use when the user says \"run gamma\".'\n---\n\n# gamma\n",
   });
   const run = runCli(CATALOG, root, "--write");
@@ -320,18 +330,18 @@ test("--write exits 1 naming the missing generated-block marker", (t) => {
 test("catalog --check exits 1 naming a SKILL.md whose name differs from its directory", (t) => {
   const root = fixtureRepo(t, {
     "README.md": FIXTURE_README,
-    "skills/engineering/delta/SKILL.md":
+    "skills/delta/SKILL.md":
       "---\nname: epsilon\ndescription: 'Use for fixture checks. Use when the user says \"run epsilon\".'\n---\n\n# delta\n",
   });
   const run = runCli(CATALOG, root, "--check");
   assert.equal(run.status, 1, run.output);
-  assert.ok(run.output.includes("skills/engineering/delta/SKILL.md"), run.output);
+  assert.ok(run.output.includes("skills/delta/SKILL.md"), run.output);
 });
 
 test("catalog --check exits 1 naming a stale block after a description changes", (t) => {
   const root = fixtureRepo(t, {
     "README.md": FIXTURE_README,
-    "skills/engineering/gamma/SKILL.md":
+    "skills/gamma/SKILL.md":
       "---\nname: gamma\ndescription: 'Use for fixture checks. Use when the user says \"run gamma\".'\n---\n\n# gamma\n",
   });
   const write = runCli(CATALOG, root, "--write");
@@ -339,7 +349,7 @@ test("catalog --check exits 1 naming a stale block after a description changes",
   const fresh = runCli(CATALOG, root, "--check");
   assert.equal(fresh.status, 0, fresh.output);
   writeFileSync(
-    join(root, "skills/engineering/gamma/SKILL.md"),
+    join(root, "skills/gamma/SKILL.md"),
     "---\nname: gamma\ndescription: 'Use for changed checks. Use when the user says \"run gamma\".'\n---\n\n# gamma\n",
   );
   const stale = runCli(CATALOG, root, "--check");
@@ -352,10 +362,10 @@ test("build-site exits 1 naming a SKILL.md whose name differs from its directory
     "docs/CNAME": "skills.bostonaholic.dev\n",
     "docs/style.css": "body { margin: 0; }\n",
     "docs/copy-code.js": "",
-    "skills/engineering/delta/SKILL.md":
+    "skills/delta/SKILL.md":
       "---\nname: epsilon\ndescription: 'Use for fixture checks. Use when the user says \"run epsilon\".'\n---\n\n# delta\n",
   });
   const run = runCli(BUILD_SITE, root, join(root, "site"));
   assert.equal(run.status, 1, run.output);
-  assert.ok(run.output.includes("skills/engineering/delta/SKILL.md"), run.output);
+  assert.ok(run.output.includes("skills/delta/SKILL.md"), run.output);
 });

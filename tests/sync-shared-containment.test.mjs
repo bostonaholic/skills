@@ -42,7 +42,7 @@ function fixture(t, links, { rule = "rule-one.md", moveSkills = false } = {}) {
   for (const [path, text] of Object.entries({
     "shared/rule-one.md": RULE,
     "shared/scripts/fetch.mjs": "console.log('fetch');\n",
-    "skills/engineering/widget/SKILL.md": skill(rule),
+    "skills/widget/SKILL.md": skill(rule),
   })) {
     if (Object.keys(links).some((link) => path === link || path.startsWith(`${link}/`))) continue;
     mkdirSync(dirname(join(repo, path)), { recursive: true });
@@ -73,7 +73,7 @@ function refuses(output, path) {
 
 // The contents of every file in the skill's copy directory, read without following a link.
 function skillCopies(repo) {
-  const dir = join(repo, "skills", "engineering", "widget", "shared");
+  const dir = join(repo, "skills", "widget", "shared");
   if (!lstatSync(dir, { throwIfNoEntry: false })?.isDirectory()) return [];
   return readdirSync(dir, { recursive: true })
     .filter((file) => lstatSync(join(dir, file)).isFile())
@@ -90,24 +90,20 @@ for (const args of [[], ["--check"]]) {
   const mode = args.length ? "--check" : "write mode";
 
   test(`${mode} refuses a skill whose shared/ is a symlink and leaves the outside directory intact`, (t) => {
-    const { repo, sentinel } = fixture(t, { "skills/engineering/widget/shared": "." });
+    const { repo, sentinel } = fixture(t, { "skills/widget/shared": "." });
     const run = runSync(repo, ...args);
     assert.equal(run.status, 1, run.output);
-    assert.match(run.output, /skills\/engineering\/widget\/shared\b.*symlink/, run.output);
+    assert.match(run.output, /skills\/widget\/shared\b.*symlink/, run.output);
     assert.equal(readFileSync(sentinel, "utf8"), SENTINEL);
   });
 
   test(`${mode} refuses a symlinked file inside shared/ and leaves its outside target intact`, (t) => {
     const { repo, sentinel } = fixture(t, {
-      "skills/engineering/widget/shared/rule-one.md": "sentinel.md",
+      "skills/widget/shared/rule-one.md": "sentinel.md",
     });
     const run = runSync(repo, ...args);
     assert.equal(run.status, 1, run.output);
-    assert.match(
-      run.output,
-      /skills\/engineering\/widget\/shared\/rule-one\.md\b.*symlink/,
-      run.output,
-    );
+    assert.match(run.output, /skills\/widget\/shared\/rule-one\.md\b.*symlink/, run.output);
     assert.equal(readFileSync(sentinel, "utf8"), SENTINEL);
   });
 
@@ -115,9 +111,9 @@ for (const args of [[], ["--check"]]) {
     const { repo, outside } = fixture(t, {}, { moveSkills: true });
     const run = runSync(repo, ...args);
     assert.equal(run.status, 1, run.output);
-    assert.ok(refuses(run.output, "skills/engineering/widget"), run.output);
+    assert.ok(refuses(run.output, "skills/widget"), run.output);
     assert.equal(
-      existsSync(join(outside, "skills", "engineering", "widget", "shared")),
+      existsSync(join(outside, "skills", "widget", "shared")),
       false,
       "created a shared/ outside the repository",
     );
@@ -134,41 +130,38 @@ for (const args of [[], ["--check"]]) {
     );
   });
 
-  test(`${mode} refuses a symlinked category before creating shared copies`, (t) => {
+  test(`${mode} refuses a symlinked skill directory before creating shared copies`, (t) => {
     const { repo, outside } = fixture(t, {});
-    renameSync(join(repo, "skills/engineering"), join(outside, "engineering"));
-    symlinkSync(join(outside, "engineering"), join(repo, "skills/engineering"));
+    renameSync(join(repo, "skills/widget"), join(outside, "widget"));
+    symlinkSync(join(outside, "widget"), join(repo, "skills/widget"));
     const run = runSync(repo, ...args);
     assert.equal(run.status, 1, run.output);
-    assert.ok(refuses(run.output, "skills/engineering/widget"), run.output);
-    assert.equal(existsSync(join(outside, "engineering/widget/shared")), false);
+    assert.ok(refuses(run.output, "skills/widget"), run.output);
+    assert.equal(existsSync(join(outside, "widget/shared")), false);
   });
 
   test(`${mode} refuses a tracked skill file that is a symlink before reading it`, (t) => {
-    const { repo } = fixture(t, { "skills/engineering/widget/references/notes.md": "sentinel.md" });
+    const { repo } = fixture(t, { "skills/widget/references/notes.md": "sentinel.md" });
     const run = runSync(repo, ...args);
     assert.equal(run.status, 1, run.output);
-    assert.ok(refuses(run.output, "skills/engineering/widget/references/notes.md"), run.output);
+    assert.ok(refuses(run.output, "skills/widget/references/notes.md"), run.output);
   });
 
   test(`${mode} refuses a skill whose shared/scripts/ is a symlink and leaves the outside directory intact`, (t) => {
-    const { repo, sentinel } = fixture(t, { "skills/engineering/widget/shared/scripts": "." });
+    const { repo, sentinel } = fixture(t, { "skills/widget/shared/scripts": "." });
     const run = runSync(repo, ...args);
     assert.equal(run.status, 1, run.output);
-    assert.ok(refuses(run.output, "skills/engineering/widget/shared/scripts"), run.output);
+    assert.ok(refuses(run.output, "skills/widget/shared/scripts"), run.output);
     assert.equal(readFileSync(sentinel, "utf8"), SENTINEL);
   });
 
   test(`${mode} refuses a symlinked script copy and leaves its outside target intact`, (t) => {
     const { repo, sentinel } = fixture(t, {
-      "skills/engineering/widget/shared/scripts/fetch.mjs": "sentinel.md",
+      "skills/widget/shared/scripts/fetch.mjs": "sentinel.md",
     });
     const run = runSync(repo, ...args);
     assert.equal(run.status, 1, run.output);
-    assert.ok(
-      refuses(run.output, "skills/engineering/widget/shared/scripts/fetch.mjs"),
-      run.output,
-    );
+    assert.ok(refuses(run.output, "skills/widget/shared/scripts/fetch.mjs"), run.output);
     assert.equal(readFileSync(sentinel, "utf8"), SENTINEL);
   });
 

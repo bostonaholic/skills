@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const FAILING_CHECKS = resolve("skills/engineering/fixing-failing-ci/scripts/failing-checks.mjs");
+const FAILING_CHECKS = resolve("skills/fixing-failing-ci/scripts/failing-checks.mjs");
 const CI_LOG = resolve("shared/scripts/ci-log.mjs");
 const PREFLIGHT = resolve("shared/scripts/ci-fix-preflight.mjs");
 

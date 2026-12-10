@@ -52,10 +52,21 @@ esac
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
-# Prints "<name> <path>" for every active skill directory.
+# Prints "<name> <path>" for every active skill directory. Skips a skill whose
+# frontmatter sets metadata.status to incubating. skills/deprecated/ holds
+# SKILL.md.disabled and is not matched.
 active_skills() {
-  for entry in skills/engineering/*/SKILL.md skills/productivity/*/SKILL.md; do
+  for entry in skills/*/SKILL.md; do
     [ -f "$entry" ] || continue
+    if awk '
+      BEGIN { fm = 0 }
+      /^---$/ { fm++; next }
+      fm == 1 && /^[[:space:]]*status:[[:space:]]*incubating[[:space:]]*$/ { found = 1 }
+      fm >= 2 { exit }
+      END { exit !found }
+    ' "$entry"; then
+      continue
+    fi
     dir=${entry%/SKILL.md}
     echo "${dir##*/} $dir"
   done

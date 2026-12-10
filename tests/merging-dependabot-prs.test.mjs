@@ -19,13 +19,10 @@ import {
   matchAdvisories,
   maxLevel,
   parsePairs,
-} from "../skills/engineering/merging-dependabot-prs/scripts/lib.mjs";
-import {
-  applyNotes,
-  renderMerge,
-} from "../skills/engineering/merging-dependabot-prs/scripts/render-plan.mjs";
+} from "../skills/merging-dependabot-prs/scripts/lib.mjs";
+import { applyNotes, renderMerge } from "../skills/merging-dependabot-prs/scripts/render-plan.mjs";
 
-const SCRIPTS = resolve("skills/engineering/merging-dependabot-prs/scripts");
+const SCRIPTS = resolve("skills/merging-dependabot-prs/scripts");
 const HEAD = "5e1c9a7d3b2f4e6a8c0d1f3e5a7b9c2d4e6f8a0b";
 const OTHER_HEAD = "0000000000000000000000000000000000000000";
 

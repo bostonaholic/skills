@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const SCRIPT = fileURLToPath(
-  new URL("../skills/engineering/improving-codebases/scripts/churn.mjs", import.meta.url),
+  new URL("../skills/improving-codebases/scripts/churn.mjs", import.meta.url),
 );
 
 const GIT_ENV = {

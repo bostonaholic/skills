@@ -26,7 +26,6 @@ import {
   NPX_ADD_SKILL,
   REPO_URL,
   loadCatalog,
-  skillGroups,
 } from "./catalog.mjs";
 
 const TITLE = "bostonaholic/skills";
@@ -96,11 +95,7 @@ function sectionHtml(skill) {
 }
 
 function skillsHtml(catalog) {
-  const lines = ['<h2 id="skills">Skills</h2>'];
-  for (const group of skillGroups(catalog)) {
-    lines.push(`<h3>${escapeHtml(group.heading)}</h3>`, ...group.skills.flatMap(sectionHtml));
-  }
-  return lines;
+  return ['<h2 id="skills">Skills</h2>', ...catalog.flatMap(sectionHtml)];
 }
 
 // The official GitHub ribbon snippet: https://github.blog/news-insights/the-library/github-ribbons/
