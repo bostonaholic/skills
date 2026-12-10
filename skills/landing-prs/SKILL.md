@@ -89,8 +89,7 @@ exit code:
 
 Run `"<skill-dir>/scripts/merge.sh" <URL> <HEAD>`.
 
-- `0`: report the `MERGED` commit, then go to
-  [After the merge](#after-the-merge).
+- `0`: report the `MERGED` commit; go to [After the merge](#after-the-merge).
 - `3`: the head moved after the gate. Re-run the CI gate once; a second `3`
   stops.
 - `5`: not merged yet (merge queue or auto-merge); report that.
@@ -104,3 +103,4 @@ background, and report its `VERDICT` and every `RUN` line in the same turn.
 Never hand the user a command to watch the runs. On any result but `pass` or
 `none`, report it with its stderr; never fix, rerun, or revert on it. It covers
 GitHub Actions runs only, so do not assume any other release is done.
+Never delete the local head branch or worktree: `cleaning-up-sessions` does.
