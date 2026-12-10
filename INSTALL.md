@@ -172,13 +172,37 @@ This command installs only that skill. A skill that calls another skill names it
 
 ## On a schedule
 
-Skills whose `metadata.frequency` names `daily`, `weekly`, or `monthly` can run in GitHub Actions. From a clone of this repository, write a workflow that runs each of them in Claude Code on its cadence:
+`scripts/schedule.mjs` writes a GitHub Actions workflow that runs every skill whose `metadata.frequency` names `daily`, `weekly`, or `monthly` in Claude Code on that cadence.
 
-```sh
-node scripts/schedule.mjs --skip cleaning-up-sessions,freeing-disk-space > scheduled-skills.yml
-```
+Use it so the recurring skills, such as backlog grooming and test audits, run without anyone remembering to start them. The skills, not you, say how often they run, so regenerating the workflow picks up a skill that joins or leaves a schedule.
 
-Copy `scheduled-skills.yml` into `.github/workflows/` of the repository the skills should run in, and add an `ANTHROPIC_API_KEY` repository secret. `--skip` leaves out skills that act on a developer machine rather than a repository. Each job also runs from the Actions tab with a chosen cadence.
+### Generate and install
+
+1. Pull the latest skills, then generate from the root of your clone. Run from a subdirectory, the script finds no skills.
+
+   ```sh
+   node scripts/schedule.mjs --skip cleaning-up-sessions,freeing-disk-space > scheduled-skills.yml
+   ```
+
+2. Read the `skill:` list under each job and add to `--skip` every skill you do not want running unattended. Regenerate.
+3. Copy `scheduled-skills.yml` into `.github/workflows/` of the repository the skills should run in.
+4. Add an `ANTHROPIC_API_KEY` repository secret there.
+5. In that repository's Actions tab, run "Scheduled skills" once by hand, choosing a cadence, to check it before the first scheduled run.
+
+### What you get
+
+- A "Scheduled skills" workflow with one job per cadence that has skills. Each job runs each of its skills as a separate matrix run, so one failing skill does not stop the rest.
+- Each run installs the latest `bostonaholic` plugin and runs `claude -p "/bostonaholic:<skill>"`. Its log holds the skill's report.
+- Skills that act on the repository do so with the job's `GITHUB_TOKEN`: they can push, open and edit issues, and comment on and merge pull requests.
+- A `--skip` name that is not a skill fails with exit 1 and names it. So does a catalog with no calendar skills left.
+
+### Before you rely on it
+
+- Every skill runs with every tool allowed and no one to approve. A skill that normally stops for approval ends its run at that point and reports instead; one that acts without asking, such as `merging-dependabot-prs`, acts.
+- `metadata.frequency` says how often a skill runs, not where. Skills that work on a developer machine, such as cleaning up worktrees, freeing disk space, updating your installed skills, or reading local session transcripts, do nothing useful on a runner. Skip them.
+- Each run spends API credit on the key in `ANTHROPIC_API_KEY`.
+- The plugin is not pinned, so a scheduled run uses whatever version is published that day.
+- To change when a cadence runs, edit its `cron:` line in the generated file, then copy that line's value into its job's `if:`. The job matches the cron string exactly, so editing only one of the pair stops that job from running.
 
 ## For agents
 
