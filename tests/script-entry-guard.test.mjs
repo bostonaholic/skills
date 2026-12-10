@@ -49,6 +49,7 @@ const SCRIPTS = [
   [`${E}/merging-dependabot-prs/scripts`, "render-plan.mjs", ["x", "x", "x", "x"], 2],
   [`${E}/merging-dependabot-prs/scripts`, "act.mjs", ["x", "x", "x", "x"], 2],
   [`${E}/landing-prs/scripts`, "ci-gate.mjs", [], 2],
+  [`${E}/landing-prs/scripts`, "post-merge.mjs", [], 2],
   [`${E}/fixing-failing-ci/scripts`, "failing-checks.mjs", [], 2],
   [`${E}/auditing-repo-security/scripts`, "scan-deps.mjs", [], 2],
   [`${E}/auditing-repo-security/scripts`, "score.mjs", ["findings.json"], 2],

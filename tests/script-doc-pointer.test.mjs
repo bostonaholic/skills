@@ -91,6 +91,14 @@ const ROWS = [
     exit: 2,
     target: "skills/landing-prs/SKILL.md",
   },
+  {
+    label: "post-merge.mjs",
+    script: "skills/landing-prs/scripts/post-merge.mjs",
+    interpreter: "node",
+    args: none,
+    exit: 2,
+    target: "skills/landing-prs/SKILL.md",
+  },
   // mining-ideas
   {
     label: "gather.sh",
