@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `being-extremely-fucking-brief` asks for plain sentences instead of fragments, and for clear over short when they conflict. [#282](https://github.com/bostonaholic/skills/pull/282)
+
 ## [0.136.0] - 2026-12-11
 
 ### Fixed
