@@ -15,6 +15,13 @@
  * plan has the id the user confirmed. With DRY_RUN=true it prints each
  * command and copy instead of running it.
  *
+ * When the release's own skills/updating-bostonaholic-skills/scripts/update.mjs
+ * differs from this file, this script runs that one with the same arguments and
+ * exits with its code, so a release that changes its manifest or layout is read
+ * by the updater that ships with it. The release's updater runs with
+ * UPDATING_BOSTONAHOLIC_SKILLS_RELEASE_UPDATER=true and does not hand off again.
+ * A release without that file is read by this script.
+ *
  * Harnesses, each inspected only when an install of the collection exists in
  * it. Nothing is ever installed into a harness that lacks the collection, and
  * a skill is never added to a copy directory that did not already hold it:
@@ -75,6 +82,7 @@
  * Environment: HOME, XDG_CONFIG_HOME, XDG_DATA_HOME, XDG_STATE_HOME,
  * CLAUDE_CONFIG_DIR, and CODEX_HOME locate the installs. UPDATING_BOSTONAHOLIC_SKILLS_SOURCE
  * replaces the release repository (a URL or path), for tests only.
+ * UPDATING_BOSTONAHOLIC_SKILLS_RELEASE_UPDATER=true marks a run the release's updater.
  *
  * Stdout, `plan`: the release tag, the installs found, one numbered step per
  * gap with each exact command, `Blocked` lines, `left:` lines, then
@@ -120,6 +128,8 @@ const DOC_PATH = fileURLToPath(new URL("../references/blockers-and-failures.md",
 const USAGE = `${SCRIPT}: usage: ${SCRIPT} plan | ${SCRIPT} apply <plan-id>\n`;
 
 const DEFAULT_SOURCE = "https://github.com/bostonaholic/skills.git";
+const RELEASE_UPDATER = "skills/updating-bostonaholic-skills/scripts/update.mjs";
+const RELEASE_UPDATER_MARK = "UPDATING_BOSTONAHOLIC_SKILLS_RELEASE_UPDATER";
 const PLUGIN_ID = "bostonaholic@skills";
 const MARKETPLACE = "skills";
 // The `skills` CLI records this as the source of each skill it installed from the collection.
@@ -145,6 +155,7 @@ function environment() {
       "updating-bostonaholic-skills/backups",
     ),
     dryRun: process.env.DRY_RUN === "true",
+    releaseUpdater: process.env[RELEASE_UPDATER_MARK] === "true",
     // `entries` lists what the harness's copies carry; null means the whole skill directory.
     copyHarnesses: [
       {
@@ -272,12 +283,31 @@ function cloneRelease(source, tag, parent) {
     ],
     `cannot clone ${tag} of ${source}`,
   );
+  return directory;
+}
+
+// The exit code of the release's own updater when it differs from this script, else undefined.
+function runReleaseUpdater(context, releaseDirectory, argv) {
+  if (context.releaseUpdater) return undefined;
+  const script = join(releaseDirectory, RELEASE_UPDATER);
+  if (!existsSync(script)) return undefined;
+  if (readFileSync(script).equals(readFileSync(fileURLToPath(import.meta.url)))) return undefined;
+  const result = spawnSync(process.execPath, [script, ...argv], {
+    stdio: "inherit",
+    env: { ...process.env, [RELEASE_UPDATER_MARK]: "true" },
+  });
+  if (result.error) throw new UpdateError(`cannot run ${script}: ${result.error.message}`);
+  return result.status ?? EXIT.failure;
+}
+
+function readRelease(tag, directory) {
   const manifest = readJsonIfPresent(join(directory, ".claude-plugin/plugin.json"));
   if (!Array.isArray(manifest?.skills)) {
-    throw new UpdateError(`${tag} of ${source} has no .claude-plugin/plugin.json skills array`);
+    throw new UpdateError(`${tag} has no .claude-plugin/plugin.json skills array`);
   }
   const names = manifest.skills.map((path) => {
-    const match = /^\.\/skills\/([a-z0-9-]+)$/.exec(path);
+    // Releases before 0.128.0 nest each skill under a category directory.
+    const match = /^\.\/skills\/(?:[a-z0-9-]+\/)?([a-z0-9-]+)$/.exec(path);
     if (!match || !existsSync(join(directory, path, "SKILL.md"))) {
       throw new UpdateError(`${tag} lists a skill path this script cannot read: ${path}`);
     }
@@ -620,9 +650,8 @@ function inspectSkillsCli(context, plan) {
   });
 }
 
-function buildPlan(context, parent) {
-  const tag = latestTag(context.source);
-  const plan = newPlan(cloneRelease(context.source, tag, parent));
+function buildPlan(context, release) {
+  const plan = newPlan(release);
   plan.lockNames = lockedCollectionNames(context);
   inspectClaude(context, plan);
   inspectCodex(context, plan);
@@ -632,7 +661,7 @@ function buildPlan(context, parent) {
   const identity = JSON.stringify(
     plan.steps.map((step) => [step.harness, step.gap, stepLines(step)]),
   );
-  plan.id = createHash("sha1").update(`${tag}\n${identity}`).digest("hex");
+  plan.id = createHash("sha1").update(`${release.tag}\n${identity}`).digest("hex");
   return plan;
 }
 
@@ -834,9 +863,18 @@ function main(argv) {
     return EXIT.usage;
   }
   const parent = mkdtempSync(join(tmpdir(), "updating-bostonaholic-skills-"));
+  // A failing release updater's `see` line names a file in this clone, so the clone stays.
+  let keepClone = false;
   try {
     const context = environment();
-    const plan = buildPlan(context, parent);
+    const tag = latestTag(context.source);
+    const directory = cloneRelease(context.source, tag, parent);
+    const delegated = runReleaseUpdater(context, directory, argv);
+    if (delegated !== undefined) {
+      keepClone = delegated !== EXIT.ok;
+      return delegated;
+    }
+    const plan = buildPlan(context, readRelease(tag, directory));
     if (parsed.command === "apply") return applyPlan(context, plan, parsed.planId);
     renderPlan(context, plan);
     return plan.blockers.length > 0 ? EXIT.blocked : EXIT.ok;
@@ -846,7 +884,7 @@ function main(argv) {
     process.stderr.write(`see ${DOC_PATH}\n`);
     return EXIT.failure;
   } finally {
-    rmSync(parent, { recursive: true, force: true });
+    if (!keepClone) rmSync(parent, { recursive: true, force: true });
   }
 }
 

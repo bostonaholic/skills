@@ -6,6 +6,7 @@ Read this when `update.mjs` exits 1 or 4, or prints a `Blocked` or `left:` line.
 
 - Exit codes
 - Blockers
+- Release could not be read
 - Failed steps
 - Left lines
 - Backups
@@ -43,6 +44,26 @@ Nothing runs while any blocker stands, in any harness.
 - **`skills-cli` ... `npx is not on PATH`**: the `skills` CLI lock lists a
   retired skill, and its removal needs `npx`. Put Node's `npx` on PATH, or run
   the `skills remove -g` command by hand and re-plan.
+
+## Release could not be read
+
+The script runs the release's own `update.mjs` when it differs from the
+installed copy, so the release's manifest is read by the updater that ships
+with it. Updaters older than this behavior parse the manifest themselves and
+fail on a layout they do not know, such as
+`lists a skill path this script cannot read: ./skills/<name>` from a 0.127.0 or
+older install reading the flat layout. Run the latest release's updater once
+from a temporary clone; it updates the installs, including this skill:
+
+```sh
+source=https://github.com/bostonaholic/skills.git
+tag=$(git ls-remote --tags --refs --sort=-v:refname "$source" 'v*' | head -1 | sed 's|.*refs/tags/||')
+clone=$(mktemp -d)
+git clone --quiet --depth 1 --branch "$tag" "$source" "$clone"
+node "$clone/skills/updating-bostonaholic-skills/scripts/update.mjs" plan
+node "$clone/skills/updating-bostonaholic-skills/scripts/update.mjs" apply <plan-id>
+rm -rf "$clone"
+```
 
 ## Failed steps
 
