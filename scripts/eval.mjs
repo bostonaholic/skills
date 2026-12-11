@@ -60,10 +60,10 @@ const BASH_GRANTS = [
 // Per-command caps in USD, from docs/skill-authoring.md: recorded runs for the whole suite,
 // before-and-after caps for one skill or case.
 const SUITE_CAPS = {
-  readonly: { haiku: 25, sonnet: 85, opus: 100 },
-  bash: { haiku: 5, sonnet: 10, opus: 20 },
+  readonly: { haiku: 25, sonnet: 85, opus: 100, fable: 200 },
+  bash: { haiku: 5, sonnet: 10, opus: 20, fable: 40 },
 };
-const SCOPED_CAPS = { haiku: 5, sonnet: 10, opus: 30 };
+const SCOPED_CAPS = { haiku: 5, sonnet: 10, opus: 30, fable: 60 };
 
 class UsageError extends Error {}
 
