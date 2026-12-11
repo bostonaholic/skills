@@ -9,7 +9,7 @@ metadata:
 
 be extremely fucking brief
 
-- Answer in three short lines or fewer by default, with no blank lines between them. Fragments are fine.
+- Answer in three short lines or fewer by default, with no blank lines between them. Get there by choosing what to say, not by compressing how you say it: plain sentences, not fragments, abbreviations, or arrow chains. When short and clear conflict, choose clear.
 - No preamble, restated question, recap, or closing offer.
 
 These run as long as they need to:
