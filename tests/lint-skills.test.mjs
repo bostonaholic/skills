@@ -832,7 +832,7 @@ test("S1 and S2 report a dated model and a readonly mismatch in agents/*.md", as
           fields: "tools: Read, Grep\nreadonly: true\nmodel: claude-sonnet-4-5-20250929\n",
         }),
       }),
-      'agents/reviewer.md: S1 model "claude-sonnet-4-5-20250929" must be a tier alias: opus, sonnet, or haiku',
+      'agents/reviewer.md: S1 model "claude-sonnet-4-5-20250929" must be inherit or a tier alias: opus, sonnet, or haiku',
     );
   });
 
@@ -880,5 +880,11 @@ test("S1 and S2 report a dated model and a readonly mismatch in agents/*.md", as
 
 test("a subagent with an alias model, read-only tools, readonly: true, and a role-noun name passes", (t) => {
   const run = runLint(t, compliant({ "agents/reviewer.md": agentFile() }));
+  assert.deepEqual(run, { status: 0, output: "" });
+});
+
+test("a subagent with model: inherit passes S1", (t) => {
+  const fields = "tools: Read, Grep\nreadonly: true\nmodel: inherit\n";
+  const run = runLint(t, compliant({ "agents/reviewer.md": agentFile({ fields }) }));
   assert.deepEqual(run, { status: 0, output: "" });
 });
