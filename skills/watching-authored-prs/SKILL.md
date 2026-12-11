@@ -1,7 +1,6 @@
 ---
 name: watching-authored-prs
 description: Watches the user's own PR in a loop, triaging feedback and reporting failing CI until approval, then hands off to landing-prs without merging. Use when the user says "watch this PR", or asks to watch their PR. Never infer from an open PR. Not for a PR the user reviewed; use watching-reviewed-prs.
-effort: medium
 argument-hint: "[<pr-number-or-url>]"
 metadata:
   frequency: per-pr
