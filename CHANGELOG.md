@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.140.1] - 2026-12-11
+
 ### Fixed
 
 - `updating-bostonaholic-skills` runs the latest release's own update script when it differs from the installed one, so a later change to the release layout no longer breaks the update. Installs from 0.127.0 or older that fail with `lists a skill path this script cannot read` need a one-time run of the latest release's script from a temporary clone, as the skill's blockers reference shows. [#285](https://github.com/bostonaholic/skills/pull/285)
@@ -1660,5 +1662,7 @@
 
 [0.139.0]: https://github.com/bostonaholic/skills/compare/v0.138.0...v0.139.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.140.0...HEAD
 [0.140.0]: https://github.com/bostonaholic/skills/compare/v0.139.0...v0.140.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.140.1...HEAD
+[0.140.1]: https://github.com/bostonaholic/skills/compare/v0.140.0...v0.140.1
