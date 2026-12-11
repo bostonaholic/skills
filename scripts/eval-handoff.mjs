@@ -52,13 +52,13 @@ const USAGE = `usage: npm run eval:handoff -- [options]
   --model <m>          model for every claude run (default sonnet)
   --runs <1-5>         arm-runs per arm (default 3)
   --max-cost-usd <usd> command cap, split equally over 6 x --runs claude runs
-                       (default haiku $1, sonnet $2, opus $5 per claude run)
+                       (default haiku $1, sonnet $2, opus $5, fable $10 per claude run)
   --dry-run            print the claude commands and run nothing
   -h, --help           print this usage`;
 const DEFAULTS = { model: "sonnet", runs: 3, dryRun: false };
 const MAX_RUNS = 5;
 // Provisional per-claude-run amounts in USD; the default cap is this times the planned runs.
-const PER_RUN_USD = { haiku: 1, sonnet: 2, opus: 5 };
+const PER_RUN_USD = { haiku: 1, sonnet: 2, opus: 5, fable: 10 };
 const ARMS = ["with", "without"];
 // Absorbs float error such as 0.29 * 100 = 28.999999999999996 before the cent floor.
 const CENT_EPSILON = 1e-9;

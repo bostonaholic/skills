@@ -138,7 +138,7 @@ only what a frontier model would otherwise get wrong.
 | ID  | Rule                                                                                                                                                                                                                                  |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | G1  | Each active skill has at least three evaluations, built before large edits and scored against a run without the skill. Cases live in `evals/`. See [Running the evals](#running-the-evals). **lint** (trigger, guard, and core cases) |
-| G2  | Evaluations run on Haiku, Sonnet, and Opus. See [Running the evals](#running-the-evals).                                                                                                                                              |
+| G2  | Evaluations run on Haiku, Sonnet, Opus, and Fable. See [Running the evals](#running-the-evals).                                                                                                                                       |
 | G3  | Skills improve from observed use: watch which files the agent reads, misses, or rereads, then revise. Read kept traces as [Running the evals](#running-the-evals) describes.                                                          |
 | G4  | Team feedback, where a team uses the skill. Not applicable to this personal collection.                                                                                                                                               |
 
@@ -314,8 +314,10 @@ These warnings are expected and do not fail the check:
 
 #### Recorded runs
 
-Run one model at a time. The `readonly` caps are Haiku $25, Sonnet $85, and
-Opus $100. The `bash` caps are Haiku $5, Sonnet $10, and Opus $20. The Opus
+Run one model at a time. The `readonly` caps are Haiku $25, Sonnet $85,
+Opus $100, and Fable $200. The `bash` caps are Haiku $5, Sonnet $10, Opus $20,
+and Fable $40. The Fable caps are twice the Opus caps, the ratio of their
+per-token prices; no Fable run has been recorded yet. The Opus
 `bash` cap is below the $30 of a before-and-after command because the `bash`
 tag holds few cases and runs each once, while a before-and-after command runs
 each case three times. These commands show the Sonnet row:
@@ -466,8 +468,8 @@ its cost, such as a fresh-context reviewer against same-session self-review:
 
 #### Before and after a skill edit
 
-Run these steps on each model. Caps per command are Haiku $5, Sonnet $10, and
-Opus $30.
+Run these steps on each model. Caps per command are Haiku $5, Sonnet $10,
+Opus $30, and Fable $60.
 
 1. List the skills to run: the edited skill, its callers, and its siblings.
    - A caller is a skill whose `.md` files call the edited skill. Find the
@@ -565,8 +567,8 @@ Flags:
   `sonnet`.
 - `--runs <1-5>`: runs per arm. Default 3.
 - `--max-cost-usd <usd>`: the command cap. The default is a per-run amount
-  times the 6 claude runs of each run index: Haiku $1, Sonnet $2, and Opus $5
-  per claude run. These amounts are provisional, because no paid run has
+  times the 6 claude runs of each run index: Haiku $1, Sonnet $2, Opus $5, and
+  Fable $10 per claude run. These amounts are provisional, because no paid run has
   measured cost per run yet. Each claude run gets `--max-budget-usd` equal to
   the cap divided by 6 x `--runs`, rounded down to the cent. Another model
   needs an explicit cap.
