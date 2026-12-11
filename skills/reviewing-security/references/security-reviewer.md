@@ -34,7 +34,7 @@ Size the change by the [review depth rules](shared/review-depth.md) before
 you read past the diff.
 
 Read every added and removed line from the diff, at every tier. Read the
-rest from the working tree, as far as the tier says. At `Light`, read each
+rest from the working tree, at least as far as the tier says. At `Light`, read each
 enclosing function. At `Standard`, read the changed files in full and the
 code they call. At `Deep`, also read the code that protects, reaches, or
 accepts what the diff changes. A part read at its tier's depth is judged, so
