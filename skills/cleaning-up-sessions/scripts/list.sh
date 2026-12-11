@@ -22,7 +22,8 @@
 #   merged    yes when its tip is in the default branch or is the head of a
 #             merged pull request, else no
 #   action    delete, stop, or keep (<reason>)
-#   command   what removes it, or - for a keep row
+#   command   what removes it, or - for a keep row. A merged worktree kept
+#             only for being recent still prints its command
 #
 # A scratch tree with a commit from the last day also prints a row
 #
@@ -159,7 +160,11 @@ while IFS=$'\x1f' read -r path head branch locked prunable; do
   elif ((age <= worktree_days)); then
     action="keep (changed in the last $worktree_days days)"
   fi
-  if [[ $action == delete ]]; then deleted_trees+="$path"$'\n'; else cmd=-; fi
+  if [[ $action == delete ]]; then
+    deleted_trees+="$path"$'\n'
+  elif [[ $action != "keep (changed in the last"* ]]; then
+    cmd=-
+  fi
   row worktree "$path" "$age" "$merged" "$action" "$cmd"
 done < <(g worktree list --porcelain | awk '
   function flush() { if (path != "") print path "\037" head "\037" branch "\037" locked "\037" prunable }

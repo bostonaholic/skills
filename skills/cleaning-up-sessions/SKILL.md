@@ -24,11 +24,11 @@ row per item:
 | `action`   | `delete`, `stop`, or `keep (<reason>)`                           |
 | `command`  | what removes it, or `-`                                          |
 
-Take each row's action and command as printed; never upgrade a keep row to
-delete or add `--force`, even when the user asks. List the kept item with its
-reason and leave deleting it to the user. The script already keeps the current branch and worktree, the default
-branch, anything with uncommitted or unpushed commits, unmerged work, and any
-worktree changed in the last 7 days.
+Take each row's action and command as printed, and never add `--force`. A keep
+row with no command holds work saved nowhere else: never delete it, even when
+the user asks. List it with its reason and leave deleting it to the user. A keep row that prints a command is merged and kept only
+because it changed in the last 7 days: run that command when the user names
+the item and asks to remove it.
 
 An `untracked` row is a path in the main checkout that git neither tracks nor
 ignores. It is always a keep: it may be the only copy of work.

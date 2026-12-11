@@ -1,7 +1,7 @@
 // Fails when list.sh stops exiting 64 on a usage error or 69 on a missing tool; proposes
 // deleting a branch with unpushed commits or keeps a squash-merged one; proposes removing
-// an unmerged worktree or one changed in the last 7 days, or keeps a merged one older than
-// that; stops printing a warning row for a scratch tree with a commit from the last day;
+// an unmerged worktree or one changed in the last 7 days, prints a command for an unmerged
+// one or none for a merged recent one, or keeps a merged one older than that; stops printing a warning row for a scratch tree with a commit from the last day;
 // ages a scratch tree with no commits from 1970; lists a Claude Code session as a dev
 // server to stop; or misses an untracked path in the main checkout, proposes deleting one,
 // or lists an ignored path, a tracked file, or a worktree inside the checkout as untracked.
@@ -211,11 +211,12 @@ test("list.sh proposes a merged worktree older than 7 days and keeps unmerged or
   const open = rowFor(rows, "worktree", unmerged);
   assert.equal(open.merged, "no");
   assert.equal(open.action, "keep (unmerged)");
+  assert.equal(open.command, "-");
 
   const fresh = rowFor(rows, "worktree", recent);
   assert.equal(fresh.merged, "yes");
   assert.notEqual(fresh.action, "delete");
-  assert.equal(fresh.command, "-");
+  assert.match(fresh.command, /worktree remove .*merged-recent && .*branch -D merged-recent$/);
 });
 
 test("list.sh lists each untracked path in the main checkout as kept, with no command", (t) => {
