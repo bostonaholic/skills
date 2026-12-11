@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.139.0] - 2026-12-11
+
 ### Added
 
 - Add `redesigning-code`, an explicit-invocation skill with Redo and Redesign modes: run `/redesigning-code redo` or `/redesigning-code redesign <requirement>`. [#192](https://github.com/bostonaholic/skills/pull/192)
@@ -1644,5 +1646,7 @@
 
 [0.137.0]: https://github.com/bostonaholic/skills/compare/v0.136.0...v0.137.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.138.0...HEAD
 [0.138.0]: https://github.com/bostonaholic/skills/compare/v0.137.0...v0.138.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.139.0...HEAD
+[0.139.0]: https://github.com/bostonaholic/skills/compare/v0.138.0...v0.139.0
