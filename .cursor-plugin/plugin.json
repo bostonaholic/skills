@@ -1,6 +1,6 @@
 {
   "name": "bostonaholic",
-  "version": "0.138.0",
+  "version": "0.139.0",
   "description": "Matthew Boston's personal software engineering skills for coding agents.",
   "author": {
     "name": "Matthew Boston"
@@ -19,10 +19,8 @@
     "./skills/addressing-pr-comments",
     "./skills/attaching-pr-screenshots",
     "./skills/auditing-agent-token-usage",
-    "./skills/auditing-complexity",
     "./skills/auditing-rails-tech-debt",
     "./skills/auditing-repo-security",
-    "./skills/auditing-tests",
     "./skills/capturing-screenshots",
     "./skills/choosing-determinism",
     "./skills/cleaning-up-sessions",
@@ -47,8 +45,7 @@
     "./skills/opening-prs",
     "./skills/prototyping-ui",
     "./skills/proving-claims",
-    "./skills/redesigning-from-first-principles",
-    "./skills/redoing-implementations",
+    "./skills/redesigning-code",
     "./skills/removing-comments",
     "./skills/reviewing-code",
     "./skills/reviewing-design-docs",
@@ -59,7 +56,6 @@
     "./skills/summarizing-friction-logs",
     "./skills/testing-behavior-not-implementation",
     "./skills/testing-the-premise",
-    "./skills/untangling-codebases",
     "./skills/updating-bostonaholic-skills",
     "./skills/updating-changelogs",
     "./skills/verifying-production-changes",

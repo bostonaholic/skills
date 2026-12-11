@@ -476,7 +476,7 @@ const ROWS = [
     exit: 1,
     target: "skills/summarizing-friction-logs/SKILL.md",
   },
-  // modernizing-prs, redoing-implementations
+  // modernizing-prs, redesigning-code
   {
     label: "prepare-rebase.sh",
     script: "skills/modernizing-prs/scripts/prepare-rebase.sh",
@@ -495,11 +495,11 @@ const ROWS = [
   },
   {
     label: "save-and-reset-attempt.sh",
-    script: "skills/redoing-implementations/scripts/save-and-reset-attempt.sh",
+    script: "skills/redesigning-code/scripts/save-and-reset-attempt.sh",
     interpreter: "bash",
     args: none,
     exit: 3,
-    target: "skills/redoing-implementations/SKILL.md",
+    target: "skills/redesigning-code/SKILL.md",
   },
   // grooming-backlogs
   {
@@ -758,12 +758,12 @@ const ROWS = [
   },
   // code audits
   {
-    label: "inventory.mjs",
-    script: "skills/auditing-complexity/scripts/inventory.mjs",
+    label: "improving-codebases complexity-inventory.mjs",
+    script: "skills/improving-codebases/scripts/complexity-inventory.mjs",
     interpreter: "node",
     args: none,
     exit: 2,
-    target: "skills/auditing-complexity/SKILL.md",
+    target: "skills/improving-codebases/references/lanes/complexity.md",
   },
   {
     label: "root shared/scripts/contention.mjs",
@@ -806,23 +806,23 @@ const ROWS = [
     target: "skills/modernizing-prs/shared/changelog-rebase-check.md",
   },
   {
-    label: "auditing-complexity render-report.mjs",
-    script: "skills/auditing-complexity/scripts/render-report.mjs",
+    label: "improving-codebases complexity-report.mjs",
+    script: "skills/improving-codebases/scripts/complexity-report.mjs",
     interpreter: "node",
     args: (dir) => {
       write(dir, "audit/inventory.json", "{}\n");
       return [write(dir, "audit/report.json", "{}\n")];
     },
     exit: 1,
-    target: "skills/auditing-complexity/SKILL.md",
+    target: "skills/improving-codebases/references/lanes/complexity.md",
   },
   {
-    label: "auditing-tests render-report.mjs",
-    script: "skills/auditing-tests/scripts/render-report.mjs",
+    label: "improving-codebases test-audit-report.mjs",
+    script: "skills/improving-codebases/scripts/test-audit-report.mjs",
     interpreter: "node",
     args: (dir) => [write(dir, "audit/report.json", "{}\n")],
     exit: 1,
-    target: "skills/auditing-tests/SKILL.md",
+    target: "skills/improving-codebases/references/lanes/test-audit.md",
   },
   {
     label: "visualizing-codebases build-c4-site.mjs",

@@ -2,6 +2,7 @@
 lane: churn
 summary: Ranks files by recent commit count, finds the kind of change that keeps editing each top file, and refactors it so the next change of that kind edits one place
 makes: true
+report: findings
 evidence: churn, change
 checks:
 artifacts:
