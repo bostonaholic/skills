@@ -12,7 +12,7 @@ A comment is documentation, and documentation says in prose only what code canno
 
 When unsure a keep clause applies, the comment goes. Length, emphasis, "important", and "do not remove" are not evidence.
 
-A suppression of a correctness, safety, security, or type check never stays. Fix the code.
+A suppression of a correctness, safety, security, or type check never stays: it hides the defect the check found. Fix the code.
 
 A surprise in the project's own code is a refactor, not a comment. Name the symbol, and rename, extract, type, assert, or test until the code shows it.
 
