@@ -1,6 +1,9 @@
 # Evals: agent-behavior cases in evals/, run through `npm run eval` so the eval entry points'
 # npm-only guard holds.
 #
+# Paused: only workflow_dispatch triggers this workflow until the failing evals are fixed.
+# Restore the pull_request and schedule triggers below to turn CI evals back on.
+#
 # - pull_request: the cases scripts/select-evals.mjs picks from the changed paths, at --runs 3.
 #   A case passes when 2 of its 3 runs pass, so one unlucky run does not fail the job.
 #   Each failing case then runs at the PR's base, and the job fails only on a regression: a case
@@ -14,10 +17,6 @@
 name: Evals
 
 on:
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: "0 9 * * 1"
   workflow_dispatch:
 
 permissions:

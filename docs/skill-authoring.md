@@ -145,7 +145,9 @@ only what a frontier model would otherwise get wrong.
 ### Running the evals
 
 The eval suite in `evals/` runs with `claude plugin eval`, on demand and in
-CI. The cases and the verdict script match the CLI in Claude Code 2.1.289.
+CI. CI evals are paused: `.github/workflows/evals.yml` runs only from a
+manual `workflow_dispatch` until the failing evals are fixed, and the pull
+request and weekly runs below resume when its triggers are restored. The cases and the verdict script match the CLI in Claude Code 2.1.289.
 Each run costs money, so the suite never joins `npm test`.
 `.github/workflows/evals.yml` runs, through `npm run eval`, the cases
 `scripts/select-evals.mjs` picks for each pull request: the trigger and guard
