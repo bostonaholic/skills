@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.141.0] - 2026-12-11
+
 ### Fixed
 
 - Shared rules used by several skills write "never" only for hard limits, each with its reason, and state other rules as defaults. [#286](https://github.com/bostonaholic/skills/pull/286)
@@ -1668,5 +1670,7 @@
 
 [0.140.0]: https://github.com/bostonaholic/skills/compare/v0.139.0...v0.140.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.140.1...HEAD
 [0.140.1]: https://github.com/bostonaholic/skills/compare/v0.140.0...v0.140.1
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.141.0...HEAD
+[0.141.0]: https://github.com/bostonaholic/skills/compare/v0.140.1...v0.141.0
