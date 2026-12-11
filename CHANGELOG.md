@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `reviewing-code` and `reviewing-security` treat each review depth tier as the least to read, so a reviewer reads callers and other context a small change needs. [#283](https://github.com/bostonaholic/skills/pull/283)
+
 ## [0.137.0] - 2026-12-11
 
 ### Fixed
