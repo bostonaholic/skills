@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.136.0] - 2026-12-11
+
+### Fixed
+
+- `fixing-failing-ci`, `landing-prs`, `watching-authored-prs`, `watching-reviewed-prs`, and `explaining-architecture` run at your session's effort level instead of dropping it to medium. [#281](https://github.com/bostonaholic/skills/pull/281)
+
 ## [0.135.0] - 2026-12-10
 
 ### Added
@@ -1596,5 +1602,7 @@
 
 [0.134.0]: https://github.com/bostonaholic/skills/compare/v0.133.0...v0.134.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.135.0...HEAD
 [0.135.0]: https://github.com/bostonaholic/skills/compare/v0.134.0...v0.135.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.136.0...HEAD
+[0.136.0]: https://github.com/bostonaholic/skills/compare/v0.135.0...v0.136.0
