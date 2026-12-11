@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The `oracle` subagent runs on the calling session's model instead of always Opus. [#284](https://github.com/bostonaholic/skills/pull/284)
+
 ## [0.139.0] - 2026-12-11
 
 ### Added
