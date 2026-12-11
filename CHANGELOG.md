@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `cleaning-up-sessions` removes a merged worktree it kept only for being recent when you name it and ask, instead of refusing. [#289](https://github.com/bostonaholic/skills/pull/289)
+
 ## [0.141.0] - 2026-12-11
 
 ### Fixed
