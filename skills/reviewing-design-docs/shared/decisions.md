@@ -4,7 +4,7 @@
 
 ## Autonomous decisions
 
-During autonomous work, resolve a genuine choice with the recommended option and record it in the governing artifact as `Assumption: chosen without user review`, naming the rejected alternative and the accepted trade-off. Report the artifact's assumption count. Never delegate asking the user.
+During autonomous work, resolve a genuine choice with the recommended option and record it in the governing artifact as `Assumption: chosen without user review`, naming the rejected alternative and the accepted trade-off. Report the artifact's assumption count. Do not stop to ask the user: the recorded assumption lets them review the choice afterward. The exception is a one-way door owned by someone other than the caller, which goes back to its owner as the next section says.
 
 ## One-way and two-way doors
 

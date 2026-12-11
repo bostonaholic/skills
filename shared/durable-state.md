@@ -2,7 +2,7 @@
 
 # Durable state
 
-Consumers read the artifact file, not a producer's summary of it. Write each required artifact before reporting completion. Append verdict records; never replace earlier ones.
+Consumers read the artifact file, not a producer's summary of it. Write each required artifact before reporting completion. Append verdict records; never replace earlier ones, because a later reader needs every earlier verdict to see what changed.
 
 ## Repeatable mutations
 

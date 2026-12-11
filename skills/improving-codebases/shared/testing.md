@@ -41,7 +41,7 @@ A test that looks like a junk class stays when it guards something no other test
 - A likely regression whose failure mode you can name.
 - A source-text check when no cheaper independent guard exists. It goes red when a user-visible key, byte, or path changes and stays green when only internal names change.
 
-When a kept test goes red, suspect the product first: reproduce, repair the owning code, keep the test. Never delete a test for being slow or for reading code without running it.
+When a kept test goes red, suspect the product first: reproduce, repair the owning code, keep the test. Slowness alone is not a reason to delete a test, and neither is a check that reads source text instead of running the code. Remove a test only with the [removal evidence](#removal-evidence) below.
 
 ## Removal evidence
 

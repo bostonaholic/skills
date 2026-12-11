@@ -8,10 +8,10 @@ The bar for planning, implementing, and reviewing production code, where it is s
 
 - **Single Responsibility:** a function you cannot name without "and" has too many jobs.
 - **Open/Closed:** add implementations behind an interface instead of branches.
-- **Dependency Inversion:** business logic never imports database, HTTP, or filesystem APIs directly.
+- **Dependency Inversion:** business logic depends on interfaces it owns, not on database, HTTP, or filesystem APIs, so tests can run it without them.
 - **Construct with collaborators, call with work.** Constructors take long-lived dependencies (clock, DB, logger, HTTP client) and do no I/O; methods take per-request work. Prefer `ReportGenerator(reportingDb, clock).generate(startDate, endDate)`.
 - Catch only the exact throwing call and the specific exception, and chain the original cause.
-- Never combine refactoring and feature work in one commit.
+- Keep refactoring and feature work in separate commits, so a reviewer can confirm the refactor changes no behavior.
 
 ## Minimum scoped change
 
