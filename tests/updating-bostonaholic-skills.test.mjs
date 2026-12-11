@@ -721,3 +721,90 @@ test("an unreadable release source fails with git's error and a see line", (t) =
   assert.match(result.stderr, /^fatal: /m);
   assert.match(result.stderr, /cannot list the release tags/);
 });
+
+// ---------------------------------------------------------------------------
+// Release layouts and the release's own updater
+
+const RELEASE_UPDATER = "skills/updating-bostonaholic-skills/scripts/update.mjs";
+
+// A bare repository holding `files` at one tag, v1.2.0.
+function customRelease(t, files) {
+  const root = scratch(t);
+  const work = join(root, "work");
+  const bare = join(root, "release.git");
+  mkdirSync(work);
+  git(work, "init", "--quiet", "--initial-branch=main");
+  for (const [path, text] of Object.entries(files)) write(join(work, path), text);
+  git(work, "add", "-A");
+  git(work, "commit", "--quiet", "-m", "release 1.2.0");
+  git(work, "tag", "v1.2.0");
+  git(root, "init", "--quiet", "--bare", "--initial-branch=main", bare);
+  git(work, "push", "--quiet", bare, "main", "--tags");
+  return { bare, work, url: `file://${bare}` };
+}
+
+// A release updater that reports how it ran and exits 4.
+const FAKE_RELEASE_UPDATER = `process.stdout.write(\`release updater ran: \${process.argv.slice(2).join(" ")}\\n\`);
+process.exitCode = 4;
+`;
+
+function manifest(skills) {
+  return JSON.stringify({ name: "bostonaholic", version: "1.2.0", skills });
+}
+
+test("reads a release whose manifest nests skills under a category directory", (t) => {
+  const machine = makeMachine(
+    t,
+    customRelease(t, {
+      ".claude-plugin/plugin.json": manifest(["./skills/engineering/alpha"]),
+      "skills/engineering/alpha/SKILL.md": "alpha 1.2.0\n",
+    }),
+  );
+  write(join(copyDirectory(machine, "cursor"), "alpha/SKILL.md"), "alpha 1.1.0\n");
+  const result = plan(machine);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /\[cursor\] 1 of 1 collection copies/);
+  assert.match(result.stdout, /backup directory: alpha$/m);
+});
+
+test("hands the run to the release's own updater when it differs from this one", (t) => {
+  const machine = makeMachine(
+    t,
+    customRelease(t, {
+      ".claude-plugin/plugin.json": manifest(["./a/layout/this/script/cannot/read"]),
+      [RELEASE_UPDATER]: FAKE_RELEASE_UPDATER,
+    }),
+  );
+  const result = run(machine, ["apply", ZERO_ID], { TMPDIR: scratch(t) });
+  assert.equal(result.status, 4, result.stderr);
+  assert.match(result.stdout, new RegExp(`^release updater ran: apply ${ZERO_ID}$`, "m"));
+});
+
+test("an updater the release started does not hand the run off again", (t) => {
+  const machine = makeMachine(
+    t,
+    customRelease(t, {
+      ".claude-plugin/plugin.json": manifest(["./skills/alpha"]),
+      "skills/alpha/SKILL.md": "alpha\n",
+      [RELEASE_UPDATER]: FAKE_RELEASE_UPDATER,
+    }),
+  );
+  const result = run(machine, ["plan"], { UPDATING_BOSTONAHOLIC_SKILLS_RELEASE_UPDATER: "true" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /release updater ran/);
+  assert.match(result.stdout, /^Nothing to do\.$/m);
+});
+
+test("an updater identical to the release's runs the plan itself", (t) => {
+  const machine = makeMachine(
+    t,
+    customRelease(t, {
+      ".claude-plugin/plugin.json": manifest(["./skills/alpha"]),
+      "skills/alpha/SKILL.md": "alpha\n",
+      [RELEASE_UPDATER]: readFileSync(SCRIPT, "utf8"),
+    }),
+  );
+  const result = plan(machine);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^Nothing to do\.$/m);
+});
