@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `fixing-failing-ci`, `landing-prs`, `watching-authored-prs`, `watching-reviewed-prs`, and `explaining-architecture` run at your session's effort level instead of dropping it to medium. [#281](https://github.com/bostonaholic/skills/pull/281)
+
 ## [0.135.0] - 2026-12-10
 
 ### Added
