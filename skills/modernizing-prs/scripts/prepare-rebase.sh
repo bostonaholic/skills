@@ -24,6 +24,12 @@
 #   BASE         the base branch
 #   BASE_REMOTE  the remote whose URL is the base repository
 #   MERGES       merge commits on the branch since the fetched base
+#   UNCOMMITTED  `none` for a clean tracked tree, else the OID of a stash
+#                commit (from `git stash create`) holding the tracked changes,
+#                staged and unstaged. It is on no stash list or ref, so no other
+#                worktree can pop or drop it; the tree itself is left as it
+#                was. To undo a run, `git reset --hard <RECOVERY>`, then
+#                `git stash apply --index <UNCOMMITTED>`.
 #
 # The lease is read before the fetch: a fetch moves the remote-tracking ref,
 # so a lease taken after it would accept commits this branch never saw.
@@ -34,8 +40,7 @@
 #   1  a required tool is missing, no temporary file for gh's stderr can be
 #      created, or a git or gh command failed (its stderr is passed through)
 #   2  the argument is neither a PR number nor an https:// PR URL
-#   3  HEAD is detached, tracked files are modified (each is listed), or a
-#      rebase or merge is in progress
+#   3  HEAD is detached, or a rebase or merge is in progress
 #   4  the base is not a valid branch name, or is the current branch
 #   5  no remote's URL is the base repository
 #   6  the remote copy has commits this branch lacks; nothing was fetched
@@ -86,11 +91,6 @@ git rev-parse --git-dir >/dev/null || die 1 "not inside a git repository"
 
 # Preflight: refuse before touching anything.
 branch=$(git symbolic-ref --quiet --short HEAD) || die 3 "HEAD is detached; check out a branch"
-dirty=$(git status --porcelain --untracked-files=no)
-if [[ -n $dirty ]]; then
-  printf '%s\n' "$dirty" >&2
-  die 3 "tracked files are modified; commit or stash them, then re-run"
-fi
 for marker in rebase-merge rebase-apply MERGE_HEAD; do
   if [[ -e "$(git rev-parse --git-path "$marker")" ]]; then
     die 3 "a rebase or merge is in progress ($marker); finish or abort it first"
@@ -131,6 +131,11 @@ done
 
 # Recovery point and lease, before any fetch.
 recovery=$(git rev-parse HEAD)
+uncommitted=none
+if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
+  uncommitted=$(git stash create) || die 1 "git stash create failed"
+  [[ -n $uncommitted ]] || die 1 "git stash create saved nothing from a modified tree"
+fi
 push_remote=$(git for-each-ref --format='%(push:remotename)' "refs/heads/$branch")
 push_remote=${push_remote:-origin}
 if push_ref=$(git rev-parse --symbolic-full-name '@{push}' 2>/dev/null) && [[ -n $push_ref ]]; then
@@ -172,4 +177,5 @@ printf '%s=%s\n' \
   LEASE "$lease" \
   BASE "$base" \
   BASE_REMOTE "$base_remote" \
-  MERGES "$merges"
+  MERGES "$merges" \
+  UNCOMMITTED "$uncommitted"
