@@ -180,8 +180,9 @@ if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
   uncommitted=$(git stash create) || die 1 "git stash create failed"
   [[ -n $uncommitted ]] || die 1 "git stash create saved nothing from a modified tree"
   if [[ -n $saved ]]; then
-    [[ $(git rev-parse "$saved^1" "$saved^{tree}" "$saved^2^{tree}") == \
-      "$(git rev-parse HEAD "$uncommitted^{tree}" "$uncommitted^2^{tree}")" ]] || die 3 "$unrestored"
+    old=$(git rev-parse "$saved^1" "$saved^{tree}" "$saved^2^{tree}")
+    new=$(git rev-parse HEAD "$uncommitted^{tree}" "$uncommitted^2^{tree}")
+    [[ $old == "$new" ]] || die 3 "$unrestored"
     uncommitted=$saved
   fi
   git update-ref "$saved_ref" "$uncommitted" || die 1 "git update-ref $saved_ref failed"
