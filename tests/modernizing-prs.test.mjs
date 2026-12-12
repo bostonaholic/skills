@@ -1,11 +1,13 @@
-// Fails when prepare-rebase.sh stops refusing a bad argument, a detached HEAD, a
-// dirty tree, an operation in progress, an invalid or current-branch base, or a
+// Fails when prepare-rebase.sh stops refusing a bad argument, a detached HEAD,
+// an operation in progress, an invalid or current-branch base, or a
 // repository no remote points at; when it reads the lease after the fetch, fetches
 // after a failed ancestry check, or first-pushes a branch that has a PR; when it
 // picks a remote by name instead of URL or miscounts merges; or when publish.sh
 // pushes without the lease, retries or masks a rejected push, blames a moved
 // remote when the remote still holds the lease, or reports success when the
-// remote branch is not the local tip.
+// remote branch is not the local tip; or when prepare-rebase.sh changes a dirty
+// tree, puts its changes on the shared stash list, saves them where gc or the
+// recovery can lose them, or overwrites changes an earlier run did not restore.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -166,7 +168,7 @@ test("prepare-rebase.sh exits 2 on a bad argument before any gh call", (t) => {
   assert.deepEqual(w.ghCalls(), []);
 });
 
-test("prepare-rebase.sh exits 3 on a detached HEAD, a dirty tree, or an operation in progress", (t) => {
+test("prepare-rebase.sh exits 3 on a detached HEAD or an operation in progress", (t) => {
   const w = world(t);
   git(w.work, "switch", "-q", "--detach");
   let result = run(w, PREPARE);
@@ -175,12 +177,6 @@ test("prepare-rebase.sh exits 3 on a detached HEAD, a dirty tree, or an operatio
   git(w.work, "switch", "-q", "feature");
 
   writeFileSync(join(w.work, "feature.txt"), "edited\n");
-  result = run(w, PREPARE);
-  assert.equal(result.status, 3);
-  assert.match(result.stderr, /M feature\.txt/);
-  assert.match(result.stderr, /tracked files are modified/);
-  git(w.work, "checkout", "--", "feature.txt");
-
   for (const marker of ["rebase-merge", "rebase-apply", "MERGE_HEAD"]) {
     const path = join(w.work, ".git", marker);
     writeFileSync(path, "");
@@ -190,6 +186,64 @@ test("prepare-rebase.sh exits 3 on a detached HEAD, a dirty tree, or an operatio
     rmSync(path);
   }
   assert.deepEqual(w.ghCalls(), []);
+});
+
+const SAVED_REF = "refs/worktree/modernizing-prs/uncommitted";
+
+function dirty(w) {
+  writeFileSync(join(w.work, "base.txt"), "staged\n");
+  git(w.work, "add", "base.txt");
+  writeFileSync(join(w.work, "feature.txt"), "edited\n");
+  writeFileSync(join(w.work, "untracked.txt"), "new\n");
+  return git(w.work, "status", "--porcelain");
+}
+
+test("prepare-rebase.sh saves uncommitted tracked changes off the stash list, safe from gc, and leaves the tree as it was", (t) => {
+  const w = world(t);
+  const before = dirty(w);
+  const head = git(w.work, "rev-parse", "HEAD");
+
+  const result = run(w, PREPARE);
+
+  assert.equal(result.status, 0, result.stderr);
+  const out = keys(result.stdout);
+  assert.equal(out.RECOVERY, head);
+  assert.match(out.UNCOMMITTED, /^[0-9a-f]{40}$/);
+  assert.equal(git(w.work, "rev-parse", SAVED_REF), out.UNCOMMITTED);
+  assert.equal(git(w.work, "status", "--porcelain"), before, "tree unchanged");
+  assert.equal(git(w.work, "stash", "list"), "", "nothing on the shared stash list");
+
+  git(w.work, "reset", "-q", "--hard", out.RECOVERY);
+  git(w.work, "gc", "-q", "--prune=now");
+  git(w.work, "stash", "apply", "-q", "--index", out.UNCOMMITTED);
+  assert.equal(git(w.work, "status", "--porcelain"), before, "the recovery restores the tree");
+});
+
+test("prepare-rebase.sh reuses the saved commit on a re-run over the same changes", (t) => {
+  const w = world(t);
+  dirty(w);
+  const first = keys(run(w, PREPARE).stdout).UNCOMMITTED;
+
+  const result = run(w, PREPARE);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(keys(result.stdout).UNCOMMITTED, first);
+});
+
+test("prepare-rebase.sh exits 3 and keeps the saved commit when an earlier run's changes were not restored", (t) => {
+  const w = world(t);
+  dirty(w);
+  const saved = keys(run(w, PREPARE).stdout).UNCOMMITTED;
+
+  git(w.work, "reset", "-q", "--hard", "HEAD");
+  let result = run(w, PREPARE);
+  assert.equal(result.status, 3, "clean tree after a set-aside");
+  assert.equal(git(w.work, "rev-parse", SAVED_REF), saved);
+
+  writeFileSync(join(w.work, "feature.txt"), "other edit\n");
+  result = run(w, PREPARE);
+  assert.equal(result.status, 3, "different changes");
+  assert.equal(git(w.work, "rev-parse", SAVED_REF), saved);
 });
 
 test("prepare-rebase.sh exits 4 on an invalid base name or when the current branch is the base", (t) => {
@@ -308,13 +362,24 @@ test("prepare-rebase.sh records the lease before fetching only the base", (t) =>
     BASE: "main",
     BASE_REMOTE: "origin",
     MERGES: "0",
+    UNCOMMITTED: "none",
   });
   assert.deepEqual(
     result.stdout
       .split("\n")
       .filter(Boolean)
       .map((line) => line.split("=")[0]),
-    ["BRANCH", "RECOVERY", "PUSH_REMOTE", "PUSH_BRANCH", "LEASE", "BASE", "BASE_REMOTE", "MERGES"],
+    [
+      "BRANCH",
+      "RECOVERY",
+      "PUSH_REMOTE",
+      "PUSH_BRANCH",
+      "LEASE",
+      "BASE",
+      "BASE_REMOTE",
+      "MERGES",
+      "UNCOMMITTED",
+    ],
   );
   assert.equal(git(w.work, "rev-parse", "refs/remotes/origin/main"), newMain, "base fetched");
   assert.equal(

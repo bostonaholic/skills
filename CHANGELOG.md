@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.143.0] - 2026-12-12
+
+### Changed
+
+- `modernizing-prs` rebases a branch with uncommitted tracked changes instead of stopping, then puts the changes back uncommitted and staged as they were. It keeps them under a per-worktree ref, not on the stash list other worktrees share. [#290](https://github.com/bostonaholic/skills/pull/290)
+
 ## [0.142.0] - 2026-12-11
 
 ### Fixed
@@ -1680,5 +1686,7 @@
 
 [0.141.0]: https://github.com/bostonaholic/skills/compare/v0.140.1...v0.141.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.142.0...HEAD
 [0.142.0]: https://github.com/bostonaholic/skills/compare/v0.141.0...v0.142.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.143.0...HEAD
+[0.143.0]: https://github.com/bostonaholic/skills/compare/v0.142.0...v0.143.0
