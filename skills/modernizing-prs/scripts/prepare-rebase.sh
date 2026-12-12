@@ -26,10 +26,14 @@
 #   MERGES       merge commits on the branch since the fetched base
 #   UNCOMMITTED  `none` for a clean tracked tree, else the OID of a stash
 #                commit (from `git stash create`) holding the tracked changes,
-#                staged and unstaged. It is on no stash list or ref, so no other
-#                worktree can pop or drop it; the tree itself is left as it
-#                was. To undo a run, `git reset --hard <RECOVERY>`, then
-#                `git stash apply --index <UNCOMMITTED>`.
+#                staged and unstaged. The per-worktree ref
+#                refs/worktree/modernizing-prs/uncommitted holds it, so gc
+#                keeps it; it is on no stash list, so no other worktree can pop
+#                or drop it. The tree itself is left as it was. To undo a run,
+#                `git reset --hard <RECOVERY>`, then
+#                `git stash apply --index <UNCOMMITTED>`; after either restore,
+#                `git update-ref -d refs/worktree/modernizing-prs/uncommitted`.
+#                A re-run on an unchanged tree reports the same OID.
 #
 # The lease is read before the fetch: a fetch moves the remote-tracking ref,
 # so a lease taken after it would accept commits this branch never saw.
@@ -40,7 +44,8 @@
 #   1  a required tool is missing, no temporary file for gh's stderr can be
 #      created, or a git or gh command failed (its stderr is passed through)
 #   2  the argument is neither a PR number nor an https:// PR URL
-#   3  HEAD is detached, or a rebase or merge is in progress
+#   3  HEAD is detached, a rebase or merge is in progress, or the ref above
+#      holds changes an earlier run saved and did not restore
 #   4  the base is not a valid branch name, or is the current branch
 #   5  no remote's URL is the base repository
 #   6  the remote copy has commits this branch lacks; nothing was fetched
@@ -131,11 +136,6 @@ done
 
 # Recovery point and lease, before any fetch.
 recovery=$(git rev-parse HEAD)
-uncommitted=none
-if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
-  uncommitted=$(git stash create) || die 1 "git stash create failed"
-  [[ -n $uncommitted ]] || die 1 "git stash create saved nothing from a modified tree"
-fi
 push_remote=$(git for-each-ref --format='%(push:remotename)' "refs/heads/$branch")
 push_remote=${push_remote:-origin}
 if push_ref=$(git rev-parse --symbolic-full-name '@{push}' 2>/dev/null) && [[ -n $push_ref ]]; then
@@ -167,6 +167,28 @@ fi
 # Fetch only the base, into its remote-tracking ref.
 git fetch --quiet "$base_remote" "+refs/heads/$base:refs/remotes/$base_remote/$base" ||
   die 1 "git fetch $base_remote $base failed"
+
+# Uncommitted tracked changes, saved under a per-worktree ref. A saved commit
+# the ref already holds is reused only when it is these same changes on this
+# same HEAD, as on a re-run before anything was set aside. Otherwise it holds
+# work an earlier run did not restore, and overwriting the ref would lose it.
+saved_ref=refs/worktree/modernizing-prs/uncommitted
+saved=$(git rev-parse --quiet --verify "$saved_ref^{commit}") || saved=
+unrestored="$saved_ref holds changes an earlier run saved and did not restore; run git stash apply --index $saved, then git update-ref -d $saved_ref"
+uncommitted=none
+if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
+  uncommitted=$(git stash create) || die 1 "git stash create failed"
+  [[ -n $uncommitted ]] || die 1 "git stash create saved nothing from a modified tree"
+  if [[ -n $saved ]]; then
+    [[ $(git rev-parse "$saved^1" "$saved^{tree}" "$saved^2^{tree}") == \
+      "$(git rev-parse HEAD "$uncommitted^{tree}" "$uncommitted^2^{tree}")" ]] || die 3 "$unrestored"
+    uncommitted=$saved
+  fi
+  git update-ref "$saved_ref" "$uncommitted" || die 1 "git update-ref $saved_ref failed"
+elif [[ -n $saved ]]; then
+  die 3 "$unrestored"
+fi
+
 merges=$(git rev-list --merges --count "refs/remotes/$base_remote/$base..HEAD")
 
 printf '%s=%s\n' \

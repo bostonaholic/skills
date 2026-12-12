@@ -28,7 +28,8 @@ the skill's argument when there is one. The argument names the PR to assess
 and selects its base; the branch rebased is always the current checkout. Keep
 the latest `KEY=VALUE` output; Establish intent can re-run this step once.
 
-- **Exit 0:** continue below.
+- **Exit 0:** continue below. With `UNCOMMITTED` not `none`, follow
+  [uncommitted changes](references/assessment.md#uncommitted-changes) from here to the report.
 - **Exit 3:** report the reason and what to change; never abort anything.
 - **Any other exit:** stop and report the reason from stderr verbatim.
   Nothing has changed. On exit 4 with no argument, add that a PR whose head
@@ -63,8 +64,6 @@ A caller never overrides.
 
 ## Baseline checks
 
-- With `UNCOMMITTED` not `none`, set the changes aside before these checks and
-  restore them before the report, per [uncommitted changes](references/assessment.md#uncommitted-changes).
 - Before rebasing, run the project's checks (from its agent instructions,
   package scripts, Makefile, and CI workflow); record each command and exit
   code.
