@@ -16,10 +16,12 @@ When debugging, do not fix symptoms. Trace every problem to its root cause and f
 - Reproduce first
 - When docs and code disagree, decide which is the bug per the [docs and code rules](shared/docs-vs-code.md)
 - Ask "why" until you hit the root cause
-- Do not add guards (adding a nil check to silence a crash is a symptom fix)
+- If the root cause is complexity the code does not need, simplify before fixing
+- Ask whether the state that triggered the failure should be allowed to exist. If it should, handle it where the code broke. If it should not, a guard there hides the bug (a nil check that silences a crash is a symptom fix), so find the code that produced the state
 - If a workaround needs a paragraph-long comment to justify it, the code is wrong (fix the code, not the comment)
 - Check for the pattern, not just the instance (grep for the same pattern, fix all instances)
 - When stuck, instrument. Don't guess (add logging, read the actual error)
+- If finding the cause took a long dig, propose a cheap, always-on signal (a log line, metric, or assertion) that would have shown it right away
 
 ## Restart bugs: suspect state before code
 
