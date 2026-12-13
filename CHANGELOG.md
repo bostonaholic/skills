@@ -4,7 +4,7 @@
 
 ### Changed
 
-- `fixing-root-causes` simplifies code first when the root cause is complexity the code does not need. It adds a guard only for a state that should be allowed to exist, and after a long dig it proposes a signal that would have shown the cause sooner.
+- `fixing-root-causes` simplifies code first when the root cause is complexity the code does not need. It adds a guard only for a state that should be allowed to exist, and after a long dig it proposes a signal that would have shown the cause sooner. [#292](https://github.com/bostonaholic/skills/pull/292)
 
 ## [0.143.0] - 2026-12-12
 
