@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.144.0] - 2026-12-13
+
 ### Changed
 
 - `fixing-root-causes` simplifies code first when the root cause is complexity the code does not need. It adds a guard only for a state that should be allowed to exist, and after a long dig it proposes a signal that would have shown the cause sooner. [#292](https://github.com/bostonaholic/skills/pull/292)
@@ -1692,5 +1694,7 @@
 
 [0.142.0]: https://github.com/bostonaholic/skills/compare/v0.141.0...v0.142.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.143.0...HEAD
 [0.143.0]: https://github.com/bostonaholic/skills/compare/v0.142.0...v0.143.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.144.0...HEAD
+[0.144.0]: https://github.com/bostonaholic/skills/compare/v0.143.0...v0.144.0
