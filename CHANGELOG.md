@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.145.0] - 2026-12-14
+
+### Changed
+
+- `reviewing-code` starts `watching-reviewed-prs` after it posts a review with findings on someone else's pull request, so each author reply or push gets re-reviewed. The watch never approves. [#294](https://github.com/bostonaholic/skills/pull/294)
+
 ## [0.144.0] - 2026-12-13
 
 ### Changed
@@ -1696,5 +1702,7 @@
 
 [0.143.0]: https://github.com/bostonaholic/skills/compare/v0.142.0...v0.143.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.144.0...HEAD
 [0.144.0]: https://github.com/bostonaholic/skills/compare/v0.143.0...v0.144.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.145.0...HEAD
+[0.145.0]: https://github.com/bostonaholic/skills/compare/v0.144.0...v0.145.0

@@ -60,7 +60,14 @@ Print exactly this, and nothing of the report beyond it:
 - When nothing was posted, add the report's `### Findings` section after the summary, even when it lists no findings: it is the only record of what the review found.
 - When a [reused finding](#reused-findings) was verified, add its verification after the summary, apart from the verdict.
 - When the reviewer used a nonstandard heading, or its read-only restriction rested on its prompt rather than its tool grants, say so in one sentence of the summary.
-- When `### Checks` holds `Not judged:` lines, print them verbatim after the summary and before `### Findings`. Add nothing after the last section printed.
+- When `### Checks` holds `Not judged:` lines, print them verbatim after the summary and before `### Findings`. Add nothing after the last section printed except the [watch](#watch) call and its output.
+
+## Watch
+
+- After the output, call the Skill tool with `watching-reviewed-prs`, per [skill call rules](shared/skill-calls.md), when the review posted on a pull request the viewer did not author and it holds at least one finding. Pass only the pull request URL.
+- Skip the call when nothing was posted, the pull request is the viewer's own, the review has no finding to track, or a watch of this pull request already runs in this conversation.
+- The call never asks for approval, so the watch arms in its re-review mode. Never pass words that ask it to approve.
+- If `watching-reviewed-prs` is not installed, print one line saying the pull request is not being watched and naming the skill to install.
 
 ## Re-review
 
