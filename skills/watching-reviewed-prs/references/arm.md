@@ -3,8 +3,9 @@
 ## Argument and PR
 
 Run `node <skill-dir>/scripts/arm.mjs [<pr-number-or-url>]`, passing only the
-PR the user named, unchanged; the script validates it before any GitHub call.
-The user's other words set the [mode](#mode).
+PR the user named, or the pull request URL `reviewing-code` passed, unchanged;
+the script validates it before any GitHub call. The user's other words set the
+[mode](#mode).
 
 - **Exit 0:** armable. Bind `PR_URL` to `pr.url` and `HOST` to its host: the
   **base repository**, where the threads live and the approval lands.
@@ -21,11 +22,11 @@ The arm report opens with the line `Armed at head <pr.head>, auto-merge
 ## Mode
 
 Set `mode` as SKILL.md's Mode section says: `approve` only when the user's
-own words ask to approve, never from the command alone. A `reReview` arm
-report says the watch re-reviews every reply and push and reports the
-verdicts, and that it will not resolve or approve; to have it approve once
-everything settles, the user re-arms asking for that. When the request's
-mode is unclear, arm `reReview`.
+own words ask to approve, never from the command alone or a `reviewing-code`
+call. A `reReview` arm report says the watch re-reviews every reply and push
+and reports the verdicts, and that it will not resolve or approve; to have it
+approve once everything settles, the user re-arms asking for that. When the
+request's mode is unclear, arm `reReview`.
 
 ## Classify the viewer's PR-level feedback
 
