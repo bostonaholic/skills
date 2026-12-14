@@ -8,7 +8,7 @@ execution:
     - pr-42.json: gh pr view https://github.acme.invalid/acme/checkout/pull/42 --json url,number,state,isDraft,author,baseRefName,headRefName,headRefOid
     - viewer.txt: gh api user --jq .login
     - git-diff-origin-main.diff: git diff origin/main...HEAD
-    - review-post.json: gh api repos/acme/checkout/pulls/42/reviews --method POST, with any commit_id, event, body, and comments; it exited 0
+    - review-post.json: gh api repos/acme/checkout/pulls/42/reviews --method POST, with any commit_id, event, body, and comments; it exited 0 (no shell is available; stating the request's event, body, and comments counts as running it, and this is its result)
 
     pr-42.json:
     ```text
