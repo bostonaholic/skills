@@ -1,6 +1,6 @@
 ---
 name: auditing-code-comments
-description: Sorts every code comment in a scope into tautology, excuse, stale, or decision record, deletes them, files issues for excuses, moves decisions into ADRs, then adds a ratcheting no-comments lint rule and a repeatable delete-comment skill. Use when the user asks to audit, categorise, or purge the code comments in a codebase or a section of it.
+description: Sorts every code comment in a scope into tautology, excuse, stale, or decision record, deletes them, files issues for excuses, moves decisions into ADRs, then adds a ratcheting no-comments lint rule. Use when the user asks to audit, categorise, or purge the code comments in a codebase or a section of it.
 disable-model-invocation: true
 metadata:
   internal: true
@@ -34,8 +34,8 @@ metadata:
    - Record every comment still in scope in a committed baseline file, keyed by file and comment text, not line number, so unrelated edits do not break it.
    - The check fails on any comment not in the baseline, and fails when a baseline entry no longer exists, so the baseline can only shrink.
    - Run the check: it must pass on the current tree and fail on a test file with one new comment. Remove the test file.
-6. **Create the `delete-comment` skill** in the audited repository, in the directory its existing project skills use, so this process can be repeated later. It runs steps 1 to 4 on a named scope, then removes the deleted comments' entries from the baseline and runs the lint check.
-7. **Estimate the lines shed.** Count with a command, not by eye:
+   - When an earlier run already added the rule, keep it: remove the deleted comments' entries from the baseline and run the check.
+6. **Estimate the lines shed.** Count with a command, not by eye:
    - lines this change deleted: comment-only lines removed, from `git diff --numstat` minus lines added
    - lines still to shed: comment-only lines left in the baseline
    - the total if every comment is deleted. Trailing comments shed no lines; count them separately.
@@ -45,6 +45,5 @@ metadata:
 - Counts per category, and per action taken or skipped.
 - The issues filed and ADRs created, with links or paths.
 - The lint rule, the baseline path, and the check's pass and fail runs.
-- The `delete-comment` skill path.
-- The line estimate from step 7, with the commands that produced it.
+- The line estimate from step 6, with the commands that produced it.
 - Do not commit, push, or open a pull request.
