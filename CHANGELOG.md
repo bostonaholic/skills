@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.146.0] - 2026-12-16
+
+### Added
+
+- `.goose-plugin/plugin.json` packages the published skills as a Goose Open Plugin (`skills.exclusive: true`), keeping incubating skills out of Goose plugin installs, and `INSTALL.md` documents installing and updating in Goose. [#296](https://github.com/bostonaholic/skills/pull/296)
+- `updating-bostonaholic-skills` refreshes Goose plugin installs under `~/.agents/plugins/bostonaholic` and Goose skill copies under `${XDG_CONFIG_HOME:-~/.config}/goose/skills` with backups. [#296](https://github.com/bostonaholic/skills/pull/296)
+
 ## [0.145.0] - 2026-12-14
 
 ### Changed
@@ -1704,5 +1711,7 @@
 
 [0.144.0]: https://github.com/bostonaholic/skills/compare/v0.143.0...v0.144.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.145.0...HEAD
 [0.145.0]: https://github.com/bostonaholic/skills/compare/v0.144.0...v0.145.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.146.0...HEAD
+[0.146.0]: https://github.com/bostonaholic/skills/compare/v0.145.0...v0.146.0

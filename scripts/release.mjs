@@ -18,15 +18,17 @@ const URL = `https://github.com/${REPO}`;
 const PLUGIN = ".claude-plugin/plugin.json";
 const CURSOR_PLUGIN = ".cursor-plugin/plugin.json";
 const CURSOR_MARKETPLACE = ".cursor-plugin/marketplace.json";
+const GOOSE_PLUGIN = ".goose-plugin/plugin.json";
 const GEMINI_EXTENSION = "gemini-extension.json";
 const MANIFESTS = [
   PLUGIN,
   ".claude-plugin/marketplace.json",
   CURSOR_PLUGIN,
   CURSOR_MARKETPLACE,
+  GOOSE_PLUGIN,
   GEMINI_EXTENSION,
 ];
-const VERSION_FILES = ["package.json", PLUGIN, CURSOR_PLUGIN, GEMINI_EXTENSION];
+const VERSION_FILES = ["package.json", PLUGIN, CURSOR_PLUGIN, GOOSE_PLUGIN, GEMINI_EXTENSION];
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const run = (command, args) =>
   execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();

@@ -97,6 +97,7 @@ function fixture(t, { bootstrap = false } = {}) {
     }),
     ".claude-plugin/plugin.json": JSON.stringify({ name: "fixture", version: "0.1.0" }),
     ".cursor-plugin/plugin.json": JSON.stringify({ name: "fixture", version: "0.1.0" }),
+    ".goose-plugin/plugin.json": JSON.stringify({ name: "fixture", version: "0.1.0" }),
     "gemini-extension.json": JSON.stringify({ name: "fixture", version: "0.1.0" }),
     "CHANGELOG.md": bootstrap
       ? "# Changelog\n\n## [Unreleased]\n\n- Initial fixture release.\n"
@@ -214,6 +215,15 @@ test("runtime classification excludes archives and tooling and ignores manifest 
     ),
     true,
   );
+  assert.equal(runtimeChanged([".goose-plugin/plugin.json"], before, after), false);
+  assert.equal(
+    runtimeChanged(
+      [".goose-plugin/plugin.json"],
+      before,
+      () => '{"name":"renamed","version":"0.2.0"}',
+    ),
+    true,
+  );
   assert.equal(runtimeChanged(["skills/widget/file"], before, after), true);
   assert.equal(runtimeChanged(["skills/opening-prs/SKILL.md"], before, after), true);
   assert.equal(runtimeChanged(["skills/writing-no-tests/SKILL.md"], before, after), false);
@@ -226,6 +236,7 @@ test("manifest descriptions can be added, edited, or removed without a release",
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/plugin.json",
     ".cursor-plugin/marketplace.json",
+    ".goose-plugin/plugin.json",
     "gemini-extension.json",
   ]) {
     const manifest = { name: "fixture" };
@@ -340,6 +351,7 @@ test("preparation repairs copies, versions all manifests, and can be re-entered 
     "package.json",
     ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
+    ".goose-plugin/plugin.json",
     "gemini-extension.json",
   ])
     assert.equal(readJson(f.root, path).version, "0.2.0");
@@ -382,6 +394,7 @@ test("development-only PRs need no bump and reject a version-only bump", (t) => 
     "package.json",
     ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
+    ".goose-plugin/plugin.json",
     "gemini-extension.json",
   ]) {
     const manifest = readJson(f.root, path);

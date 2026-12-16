@@ -64,6 +64,32 @@ npx skills@latest add bostonaholic/skills --skill '*' --agent codex --global --y
 
 Each skill's `agents/openai.yaml` is the Codex display name and invocation policy.
 
+## Goose
+
+Goose supports this repository as an Open Plugin through `.goose-plugin/plugin.json`, which lists the published skills with `exclusive: true` so incubating skills stay out. See [Plugins](https://goose-docs.ai/docs/guides/context-engineering/plugins) and [Using Skills](https://goose-docs.ai/docs/guides/context-engineering/using-skills).
+
+Install the plugin from GitHub:
+
+```sh
+goose plugin install https://github.com/bostonaholic/skills.git
+```
+
+Pass `--auto-update` to let Goose check for plugin updates automatically, or update on demand with:
+
+```sh
+goose plugin update bostonaholic
+```
+
+That installs to `~/.agents/plugins/bostonaholic/` and namespaces plugin skills as `bostonaholic:<name>`. Without the `goose` CLI, you can clone the repository directly into `~/.agents/plugins/bostonaholic` and update with `git pull --ff-only`.
+
+Or install only the skills with the skills CLI:
+
+```sh
+npx skills@latest add bostonaholic/skills --skill '*' --agent goose --global --yes
+```
+
+Goose discovers user skills from `~/.agents/skills/` and `~/.config/goose/skills/`, and project skills from `.agents/skills/`.
+
 ## Gemini CLI
 
 A Gemini extension is this repository: `gemini-extension.json` at the root, and each skill at `skills/<name>/SKILL.md`. See the [extension reference](https://geminicli.com/docs/extensions/reference/). Gemini CLI loads extensions from `~/.gemini/extensions`.
@@ -208,7 +234,7 @@ Use it so the recurring skills, such as backlog grooming and test audits, run wi
 
 An agent installing on a user's behalf:
 
-1. In Claude Code, run the `claude plugin` install commands in the `sh` block above. In Cursor, run the Cursor clone command above. In Grok Bot, run the Grok Bot install commands above on the bot's computer, adding `--set strategy` when the bot does not write code; add the plugin instead only when the account's team marketplace offers it.
+1. In Claude Code, run the `claude plugin` install commands in the `sh` block above. In Cursor, run the Cursor clone command above. In Goose, run `goose plugin install https://github.com/bostonaholic/skills.git` when the `goose` CLI is on PATH, or clone into `~/.agents/plugins/bostonaholic`. In Grok Bot, run the Grok Bot install commands above on the bot's computer, adding `--set strategy` when the bot does not write code; add the plugin instead only when the account's team marketplace offers it.
 2. Elsewhere, install without prompts. When the user names skills instead of the whole set, do step 3 first: it builds the `--skill` list and the agents for this command. Otherwise run `npx skills@latest add bostonaholic/skills --skill '*' --agent <agent> --yes`. Pass `--agent '*'` to install on every agent. Add `--global` for a user-level install; ask the user which scope they want if they did not say.
 3. When the user names skills instead of the whole set, also install the skills they call. Build the list before you install anything:
    1. Start a list with the named skills. When a named skill has no `skills/<name>/SKILL.md`, or that file sets `metadata.status` to `incubating`, tell the user it is not an active skill in this repository, and run nothing.
@@ -219,5 +245,5 @@ An agent installing on a user's behalf:
    6. For each agent, drop each called skill that `npx skills@latest list --global --agent <agent>` shows. For a project-level install, also drop each one `npx skills@latest list --agent <agent>` shows. Keep every named skill, even one that `list` shows: the command installs it again, as step 2 does.
    7. Run step 2's command once per agent, with that agent in `--agent` and one `--skill <name>` per skill left for it. When `list` or `add` exits non-zero, stop and report the command and its output; do not guess what is installed, and do not fall back to `--skill '*'`. Tell the user which called skills you added on each agent, or that you added none.
 4. Install one way per agent, never two. The subagents in `agents/` come only with the Claude Code or Cursor plugin.
-5. Confirm the install: `claude plugin list` shows `bostonaholic@skills`, `~/.cursor/plugins/local/bostonaholic/.cursor-plugin/plugin.json` exists, `ls ~/agent-data/workflows` lists the skills on a Grok Bot computer, or `npx skills@latest list` shows the skills.
+5. Confirm the install: `claude plugin list` shows `bostonaholic@skills`, `~/.cursor/plugins/local/bostonaholic/.cursor-plugin/plugin.json` exists, `~/.agents/plugins/bostonaholic/.goose-plugin/plugin.json` exists for a Goose plugin install, `ls ~/agent-data/workflows` lists the skills on a Grok Bot computer, or `npx skills@latest list` shows the skills.
 6. Tell the user to restart the agent so it loads the new skills.

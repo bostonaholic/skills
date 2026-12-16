@@ -41,6 +41,7 @@ test("selectEvalCases maps changed paths to cases", async (t) => {
       ],
     ],
     ["a manifest is shared", [".claude-plugin/plugin.json"], 6],
+    ["a Goose manifest is shared", [".goose-plugin/plugin.json"], 6],
     ["the eval runner is shared", ["scripts/eval-verdict.mjs"], 6],
     ["the evals workflow is shared", [".github/workflows/evals.yml"], 6],
     ["an unrelated file selects nothing", ["README.md", "tests/catalog.test.mjs"], []],

@@ -9,7 +9,7 @@ separate version PRs, or npm package publications.
 ## What releases
 
 Changes under `skills/<name>/` for a published skill, and under `agents/`, plus functional
-changes in the Claude Code and Cursor plugin manifests, both marketplace
+changes in the Claude Code, Cursor, and Goose plugin manifests, both marketplace
 manifests, and `gemini-extension.json`, require a release. A skill whose
 `SKILL.md` sets `metadata.status` to `incubating` does not. Archives under
 `skills/deprecated/` do not.
@@ -68,7 +68,8 @@ the plugin manifest also excludes it. It remains available to repository maintai
 2. Run `npm run release:prepare -- minor origin/main` (choose the actual level
    and base). This regenerates shared copies, computes the version from the
    fetched base, updates `.claude-plugin/plugin.json`,
-   `.cursor-plugin/plugin.json`, `gemini-extension.json`, and `package.json`, and cuts the dated
+   `.cursor-plugin/plugin.json`, `.goose-plugin/plugin.json`,
+   `gemini-extension.json`, and `package.json`, and cuts the dated
    changelog section.
 3. Review the generated diff, run `npm test`, and make a signed
    `chore(version): X.Y.Z` commit. Verify its signature.
