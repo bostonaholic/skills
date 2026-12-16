@@ -14,7 +14,7 @@ import { discoverCases } from "./eval.mjs";
 
 // Paths whose change can move any skill's routing or grading.
 const SHARED =
-  /^(?:shared\/|agents\/|\.claude-plugin\/|\.cursor-plugin\/|scripts\/eval[^/]*\.mjs$|scripts\/select-evals\.mjs$|\.github\/workflows\/evals\.yml$)/;
+  /^(?:shared\/|agents\/|\.claude-plugin\/|\.cursor-plugin\/|\.goose-plugin\/|scripts\/eval[^/]*\.mjs$|scripts\/select-evals\.mjs$|\.github\/workflows\/evals\.yml$)/;
 const SKILL_PATH = /^skills\/([^/]+)\//;
 const EVAL_SKILL_PATH = /^evals\/(?:engineering|productivity)\/([^/]+)\//;
 const CASE_PATH = /^evals\/(?:engineering|productivity)\/[^/]+\/([^/]+)\//;

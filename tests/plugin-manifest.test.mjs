@@ -15,6 +15,7 @@ const PLUGIN = ".claude-plugin/plugin.json";
 const MARKETPLACE = ".claude-plugin/marketplace.json";
 const CURSOR_PLUGIN = ".cursor-plugin/plugin.json";
 const CURSOR_MARKETPLACE = ".cursor-plugin/marketplace.json";
+const GOOSE_PLUGIN = ".goose-plugin/plugin.json";
 const GEMINI_EXTENSION = "gemini-extension.json";
 const SKILL_ENTRY = /^skills\/[^/]+\/SKILL\.md$/;
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
@@ -159,4 +160,15 @@ test("the Gemini extension name and version match the Claude Code plugin", () =>
   assert.equal(extension.version, plugin.version);
   assert.equal(typeof extension.description, "string");
   assert.ok(extension.description.length > 0);
+});
+
+test("the Goose plugin ships the same name, version, and exclusive published skills as the Claude Code plugin", () => {
+  const goose = readJson(GOOSE_PLUGIN);
+  const plugin = readJson(PLUGIN);
+  assert.equal(goose.name, plugin.name);
+  assert.equal(goose.version, plugin.version);
+  assert.equal(typeof goose.description, "string");
+  assert.ok(goose.description.length > 0);
+  assert.equal(goose.skills?.exclusive, true);
+  assert.deepEqual([...(goose.skills?.paths ?? [])].sort(), [...plugin.skills].sort());
 });

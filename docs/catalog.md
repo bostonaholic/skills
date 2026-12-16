@@ -19,7 +19,8 @@ the collection's extraction history.
   controls their appearance, and `docs/copy-code.js` adds the code-block copy
   buttons.
 - `package.json`, `.claude-plugin/plugin.json`,
-  `.claude-plugin/marketplace.json`, and `.cursor-plugin/plugin.json` carry the
+  `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`,
+  `.goose-plugin/plugin.json`, and `gemini-extension.json` carry the
   package and plugin descriptions.
   Keep them consistent with the personal software engineering focus.
 
