@@ -189,6 +189,7 @@ function mutations(machine) {
 
 function copyDirectory(machine, harness) {
   return {
+    goose: join(machine.home, ".config/goose/skills"),
     opencode: join(machine.home, ".config/opencode/skills"),
     cursor: join(machine.home, ".cursor/skills"),
     "grok-bot": join(machine.home, "agent-data/workflows"),
@@ -699,6 +700,115 @@ test("ssh and https GitHub origins, with or without .git or a slash, name the sa
   for (const form of forms)
     assert.equal(normalizeRemote(form), "https://github.com/bostonaholic/skills", form);
   assert.notEqual(normalizeRemote("git@github.com:someone/skills.git"), normalizeRemote(forms[0]));
+});
+
+function gooseInstall(machine, version, metadata = {}) {
+  const directory = join(machine.home, ".agents/plugins/bostonaholic");
+  write(
+    join(directory, ".goose-plugin/plugin.json"),
+    JSON.stringify({ name: "bostonaholic", version }),
+  );
+  write(
+    join(directory, ".goose-plugin-install.json"),
+    JSON.stringify({
+      source: machine.release.url,
+      source_type: "git",
+      auto_update: false,
+      ...metadata,
+    }),
+  );
+  return directory;
+}
+
+function gooseClone(machine, behind) {
+  const clone = join(machine.home, ".agents/plugins/bostonaholic");
+  mkdirSync(dirname(clone), { recursive: true });
+  git(machine.home, "clone", "--quiet", machine.release.url, clone);
+  if (behind) git(clone, "reset", "--quiet", "--hard", "v1.1.0");
+  return clone;
+}
+
+test("plans and runs goose plugin update for a behind Goose plugin install", (t) => {
+  const machine = makeMachine(t, makeRelease());
+  gooseInstall(machine, "1.1.0");
+  fakeCli(machine, "goose", []);
+  const result = plan(machine);
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(result.stdout, /Installs found: goose-plugin/);
+  assert.match(result.stdout, /\[goose-plugin\] bostonaholic 1\.1\.0 is behind v1\.2\.0/);
+  assert.match(result.stdout, /\$ goose plugin update bostonaholic$/m);
+  const applied = run(machine, ["apply", result.id]);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.deepEqual(mutations(machine), ["goose plugin update bostonaholic"]);
+});
+
+test("a current Goose plugin install needs nothing even without the goose CLI", (t) => {
+  const machine = makeMachine(t, makeRelease());
+  gooseInstall(machine, "1.2.0");
+  const result = plan(machine);
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(result.stdout, /^Nothing to do\.$/m);
+  assert.match(result.stdout, /Installs found: goose-plugin/);
+});
+
+test("a behind Goose plugin install without the goose CLI blocks the plan", (t) => {
+  const machine = makeMachine(t, makeRelease());
+  gooseInstall(machine, "1.1.0");
+  blockedBy(machine, /goose-plugin: .*is behind v1\.2\.0 but the goose CLI is not on PATH/);
+});
+
+test("a Goose plugin install from another source or a non-git source blocks the plan", (t) => {
+  const foreign = makeMachine(t, makeRelease());
+  gooseInstall(foreign, "1.1.0", { source: "https://github.com/someone/else.git" });
+  blockedBy(foreign, /goose-plugin: .*has source https:\/\/github\.com\/someone\/else\.git/);
+
+  const local = makeMachine(t, makeRelease());
+  gooseInstall(local, "1.1.0", { source_type: "local" });
+  blockedBy(local, /goose-plugin: .*was installed from local, not a git repository/);
+});
+
+test("fast-forwards a clean manual Goose plugin clone and blocks a dirty one", (t) => {
+  const machine = makeMachine(t, makeRelease());
+  const clone = gooseClone(machine, true);
+  const result = plan(machine);
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(result.stdout, /\[goose-plugin\] .* is behind v1\.2\.0/);
+  assert.match(result.stdout, /\$ git -C \S+ pull --ff-only/);
+  const applied = run(machine, ["apply", result.id]);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(
+    git(clone, "rev-parse", "HEAD"),
+    git(machine.release.work, "rev-parse", "v1.2.0^{commit}"),
+  );
+  assert.match(plan(machine).stdout, /^Nothing to do\.$/m);
+
+  const dirty = makeMachine(t, makeRelease());
+  const dirtyClone = gooseClone(dirty, true);
+  write(join(dirtyClone, "scratch.txt"), "local work\n");
+  blockedBy(dirty, /goose-plugin: .*has uncommitted changes/);
+});
+
+test("replaces differing Goose skill copies, respects XDG_CONFIG_HOME, and leaves symlinks alone", (t) => {
+  const machine = makeMachine(t, makeRelease());
+  const configHome = join(machine.home, "xdg-config");
+  const directory = join(configHome, "goose/skills");
+  write(join(directory, "alpha/SKILL.md"), "alpha stale\n");
+  write(join(machine.home, "linked/SKILL.md"), "linked\n");
+  symlinkSync(join(machine.home, "linked"), join(directory, "beta"));
+  const planned = run(machine, ["plan"], { XDG_CONFIG_HOME: configHome });
+  const id = /^Plan id: ([0-9a-f]{40})$/m.exec(planned.stdout)?.[1];
+  assert.equal(planned.status, 0, planned.stdout);
+  assert.match(planned.stdout, /Installs found: goose/);
+  assert.match(planned.stdout, /\[goose\] 1 of 2 collection copies .* differ from v1\.2\.0/);
+  assert.match(planned.stdout, /^left: .*goose\/skills\/beta: a symlink or file stands where/m);
+  const applied = run(machine, ["apply", id], { XDG_CONFIG_HOME: configHome });
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(readFileSync(join(directory, "alpha/SKILL.md"), "utf8"), "alpha 1.2.0\n");
+  assert.ok(lstatSync(join(directory, "beta")).isSymbolicLink());
+  assert.equal(
+    readFileSync(join(backupRoot(machine), "goose/alpha/SKILL.md"), "utf8"),
+    "alpha stale\n",
+  );
 });
 
 // ---------------------------------------------------------------------------

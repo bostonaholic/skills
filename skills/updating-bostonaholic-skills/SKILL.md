@@ -13,7 +13,8 @@ It never installs into a harness that lacks the collection, and never adds a
 skill to a copy directory that did not hold it.
 
 `<skill-dir>` is this skill's directory. The script needs `node` and `git`
-(check with `command -v node git`); it uses `claude` and `codex` where installed.
+(check with `command -v node git`); it uses `claude`, `codex`, and `goose`
+where installed.
 
 ## Rules
 
@@ -21,9 +22,10 @@ skill to a copy directory that did not hold it.
 - **Stop at blockers.** Exit 4 means a harness needs the user's action first.
 - **Never delete a skill without a backup.** A retired copy moves to the
   backup directory; an unrecognized copy is only reported.
-- **Refreshed:** the Claude Code and Codex plugins, the Cursor plugin clone
-  (`git pull --ff-only` on its own branch, not the release tag), and any
-  collection-named real copy in `~/.gemini/antigravity-cli/skills`,
+- **Refreshed:** the Claude Code, Codex, and Goose plugins, the Cursor and
+  manual Goose plugin clones (`git pull --ff-only` on the clone's own branch,
+  not the release tag), and any collection-named real copy in
+  `~/.gemini/antigravity-cli/skills`, `${XDG_CONFIG_HOME:-~/.config}/goose/skills`,
   `${XDG_CONFIG_HOME:-~/.config}/opencode/skills`, `~/.cursor/skills`, and
   `~/agent-data/workflows`, whatever installed it. Each old copy is backed up.
 - **Retired:** a skill archived in the release, or recorded in the `skills` CLI
@@ -52,5 +54,6 @@ skill to a copy directory that did not hold it.
 - Tell the user which harnesses to restart:
   - Claude Code: a new session, or `/reload-plugins`.
   - Codex: a new thread.
+  - Goose: a new session.
   - Antigravity, OpenCode, Cursor (plugin and skills): restart the app.
   - Grok Bot: no restart is documented; confirm under Settings > Plugins > Yours.

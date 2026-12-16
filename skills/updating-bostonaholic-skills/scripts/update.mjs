@@ -40,6 +40,11 @@
  *                  the tag gets no step and no blocker. A foreign or diverged
  *                  clone blocks the plan, and so does a behind clone that is
  *                  dirty, detached, or without an upstream branch
+ *   goose-plugin   ~/.agents/plugins/bostonaholic, either a `goose plugin
+ *                  install` behind the release (`goose plugin update
+ *                  bostonaholic`) or a git clone behind the release tag (`git
+ *                  pull --ff-only`, with the same clone checks as
+ *                  cursor-plugin)
  *
  * A `plugin list --json` that fails blocks the plan only when the harness's
  * own files show the collection installed (installed_plugins.json for Claude
@@ -49,12 +54,13 @@
  * Copy directories, plain copies with no version stamp:
  *
  *   antigravity    ~/.gemini/antigravity-cli/skills
+ *   goose          ${XDG_CONFIG_HOME:-~/.config}/goose/skills
  *   opencode       ${XDG_CONFIG_HOME:-~/.config}/opencode/skills
  *   cursor         ~/.cursor/skills
  *   grok-bot       ~/agent-data/workflows, whose copies hold only SKILL.md,
  *                  references/, scripts/, and shared/
  *
- * In these four directories, whatever installed the copies (a copy script,
+ * In these copy directories, whatever installed the copies (a copy script,
  * the `skills` CLI in copy mode, or by hand), each collection skill already there
  * as a real directory with a SKILL.md is compared with the release's copy and
  * replaced when it differs. The old copy moves to
@@ -130,6 +136,7 @@ const USAGE = `${SCRIPT}: usage: ${SCRIPT} plan | ${SCRIPT} apply <plan-id>\n`;
 const DEFAULT_SOURCE = "https://github.com/bostonaholic/skills.git";
 const RELEASE_UPDATER = "skills/updating-bostonaholic-skills/scripts/update.mjs";
 const RELEASE_UPDATER_MARK = "UPDATING_BOSTONAHOLIC_SKILLS_RELEASE_UPDATER";
+const PLUGIN_NAME = "bostonaholic";
 const PLUGIN_ID = "bostonaholic@skills";
 const MARKETPLACE = "skills";
 // The `skills` CLI records this as the source of each skill it installed from the collection.
@@ -164,6 +171,11 @@ function environment() {
         entries: null,
       },
       {
+        name: "goose",
+        directory: join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "goose/skills"),
+        entries: null,
+      },
+      {
         name: "opencode",
         directory: join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "opencode/skills"),
         entries: null,
@@ -176,6 +188,7 @@ function environment() {
       },
     ],
     cursorPluginDirectory: join(home, ".cursor/plugins/local/bostonaholic"),
+    goosePluginDirectory: join(home, ".agents/plugins/bostonaholic"),
     skillsLock: process.env.XDG_STATE_HOME
       ? join(process.env.XDG_STATE_HOME, "skills/.skill-lock.json")
       : join(home, ".agents/.skill-lock.json"),
@@ -503,11 +516,10 @@ export function normalizeRemote(url) {
     .replace(/\.git$/, "");
 }
 
-function inspectCursorPlugin(context, plan) {
-  const directory = context.cursorPluginDirectory;
+function inspectGitClonePlugin(harness, directory, context, plan) {
   if (!lstatIfPresent(directory)) return;
-  plan.found.push("cursor-plugin");
-  const block = (reason) => plan.blockers.push(`cursor-plugin: ${directory} ${reason}`);
+  plan.found.push(harness);
+  const block = (reason) => plan.blockers.push(`${harness}: ${directory} ${reason}`);
   const git = (...args) => capture("git", ["-C", directory, ...args]);
   if (
     git("rev-parse", "--is-inside-work-tree").stdout.trim() !== "true" ||
@@ -567,9 +579,55 @@ function inspectCursorPlugin(context, plan) {
     return block("has no upstream branch for git pull. Set one, then run the plan again.");
   }
   plan.steps.push({
-    harness: "cursor-plugin",
+    harness,
     gap: `${directory} is behind ${plan.release.tag}`,
     commands: [["git", "-C", directory, "pull", "--ff-only"]],
+  });
+}
+
+function inspectCursorPlugin(context, plan) {
+  inspectGitClonePlugin("cursor-plugin", context.cursorPluginDirectory, context, plan);
+}
+
+function inspectGoosePlugin(context, plan) {
+  const directory = context.goosePluginDirectory;
+  if (!lstatIfPresent(directory)) return;
+  const metadataPath = join(directory, ".goose-plugin-install.json");
+  if (!existsSync(metadataPath)) {
+    return inspectGitClonePlugin("goose-plugin", directory, context, plan);
+  }
+  plan.found.push("goose-plugin");
+  const block = (reason) => plan.blockers.push(`goose-plugin: ${directory} ${reason}`);
+  const metadata = readJsonIfPresent(metadataPath);
+  if (!metadata) {
+    return block("has an unreadable .goose-plugin-install.json. Update it by hand.");
+  }
+  if (metadata.source_type && metadata.source_type !== "git") {
+    return block(
+      `was installed from ${metadata.source_type}, not a git repository. Update it by hand.`,
+    );
+  }
+  if (
+    !metadata.source ||
+    normalizeRemote(String(metadata.source)) !== normalizeRemote(context.source)
+  ) {
+    return block(
+      `has source ${oneLine(String(metadata.source ?? "")) || "(none)"}, not ${context.source}. Update it by hand.`,
+    );
+  }
+  const manifest =
+    readJsonIfPresent(join(directory, ".goose-plugin/plugin.json")) ??
+    readJsonIfPresent(join(directory, ".claude-plugin/plugin.json")) ??
+    readJsonIfPresent(join(directory, "gemini-extension.json"));
+  const version = manifest?.version;
+  if (atLeast(version, plan.release.tag)) return;
+  if (!onPath("goose")) {
+    return block(`is behind ${plan.release.tag} but the goose CLI is not on PATH`);
+  }
+  plan.steps.push({
+    harness: "goose-plugin",
+    gap: `${PLUGIN_NAME} ${version || "has no version"} is behind ${plan.release.tag}`,
+    commands: [["goose", "plugin", "update", PLUGIN_NAME]],
   });
 }
 
@@ -656,6 +714,7 @@ function buildPlan(context, release) {
   inspectClaude(context, plan);
   inspectCodex(context, plan);
   inspectCursorPlugin(context, plan);
+  inspectGoosePlugin(context, plan);
   for (const harness of context.copyHarnesses) inspectCopyHarness(harness, plan);
   inspectSkillsCli(context, plan);
   const identity = JSON.stringify(
