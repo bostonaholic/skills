@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `landing-prs` treats a check run with both a `completedAt` timestamp and a `conclusion` as finished even when GitHub leaves its status non-completed, so `ci-gate.mjs` classifies it by its conclusion instead of timing out. [#297](https://github.com/bostonaholic/skills/pull/297)
+
 ## [0.146.0] - 2026-12-16
 
 ### Added
