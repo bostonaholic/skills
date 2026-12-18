@@ -8,18 +8,20 @@
  *
  * `<pr-url>` is `https://<host>/<owner>/<repo>/pull/<n>`. `--cap-seconds`
  * bounds the whole run (default 1800). Requires `gh` on PATH, signed in to
- * `<host>`. `CI_GATE_POLL_SECONDS` overrides the settle poll interval
- * (default 5) so tests can run without waiting.
+ * `<host>`. `CI_GATE_POLL_SECONDS` overrides the settle and watch poll
+ * intervals (defaults 5 and 30) so tests can run without waiting.
  *
  * Steps:
  *
  *   1. Settle: poll `gh pr view` until the merge state is not UNKNOWN and at
  *      least one check has attached, or SETTLE_POLLS polls pass. Zero checks
  *      after that means no CI, and the watch is skipped.
- *   2. Watch: `gh pr checks --watch --fail-fast`, killed at the cap. Its
- *      exit 0 is not the verdict: it exits once nothing is pending right now,
- *      which can be before a gated job spawns. When it fails while the head
- *      has no checks, as a head pushed moments ago does, settle and watch
+ *   2. Watch: poll `gh pr view --json statusCheckRollup`, killed at the cap,
+ *      until every check finishes or a check fails. A CheckRun with both a
+ *      completedAt timestamp and a conclusion counts as finished even when
+ *      GitHub leaves its status non-completed. Finishing green is not the
+ *      verdict: checks can finish before a gated job spawns. When checks
+ *      vanish mid-watch, as a head pushed moments ago does, settle and watch
  *      once more; still no checks is fail.
  *   3. Gate on `mergeStateStatus`:
  *      CLEAN, HAS_HOOKS  read the compare API's behind_by, since GitHub
@@ -76,8 +78,14 @@ const DEFAULT_CAP_SECONDS = 1800;
 // Checks attach within a minute of a push: 12 polls 5 seconds apart.
 const SETTLE_POLLS = 12;
 const DEFAULT_POLL_SECONDS = 5;
-// gh's own refresh while watching. Thirty seconds keeps API use low on a long run.
+// Polling every thirty seconds keeps GitHub API use low on a long run.
 const WATCH_INTERVAL_SECONDS = 30;
+// One dropped connection or 5xx from GitHub's API should not end a wait of many minutes.
+const READ_ATTEMPTS = 3;
+// Go's zero time.Time, which gh emits for an unset timestamp.
+const ZERO_TIMESTAMP = "0001-01-01T00:00:00Z";
+const PASSING_CONCLUSIONS = new Set(["SUCCESS", "SKIPPED", "NEUTRAL"]);
+const PENDING_STATUS_STATES = new Set(["PENDING", "EXPECTED"]);
 
 const EXIT = {
   merge: 0,
@@ -99,15 +107,15 @@ class GateError extends Error {
   }
 }
 
-function runGh(args, { deadline = Infinity, captureStdout = true } = {}) {
+function runGh(args, { deadline = Infinity } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn("gh", args, {
-      stdio: ["ignore", captureStdout ? "pipe" : "ignore", "pipe"],
+      stdio: ["ignore", "pipe", "pipe"],
     });
     let stdout = "";
     let stderr = "";
     let timedOut = false;
-    child.stdout?.on("data", (chunk) => (stdout += chunk));
+    child.stdout.on("data", (chunk) => (stdout += chunk));
     child.stderr.on("data", (chunk) => (stderr += chunk));
     const remaining = deadline - Date.now();
     const timer = Number.isFinite(deadline)
@@ -159,6 +167,39 @@ function readPr(url, fields) {
 }
 
 const SETTLE_FIELDS = "mergeStateStatus,statusCheckRollup";
+const WATCH_FIELDS = "statusCheckRollup";
+
+function hasTimestamp(value) {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  return trimmed.length > 0 && trimmed !== ZERO_TIMESTAMP;
+}
+
+function normalized(value) {
+  return typeof value === "string" ? value.trim().toUpperCase() : "";
+}
+
+function classifyCheck(check) {
+  if (!check || typeof check !== "object") return { name: "", bucket: "fail" };
+  if (
+    check.__typename === "StatusContext" ||
+    (typeof check.context === "string" && check.status === undefined)
+  ) {
+    const name = check.context ?? check.name ?? "";
+    const state = normalized(check.state);
+    if (state === "SUCCESS") return { name, bucket: "pass" };
+    if (PENDING_STATUS_STATES.has(state)) return { name, bucket: "pending" };
+    return { name, bucket: "fail" };
+  }
+  const name = check.name ?? check.context ?? "";
+  const status = normalized(check.status);
+  const conclusion = normalized(check.conclusion);
+  const completedAt = check.completedAt ?? check.completed_at;
+  // GitHub occasionally leaves a finished CheckRun in IN_PROGRESS or QUEUED after setting
+  // completedAt and conclusion, so treat both together as completed.
+  const finished = status === "COMPLETED" || (hasTimestamp(completedAt) && conclusion.length > 0);
+  if (!finished) return { name, bucket: "pending" };
+  return { name, bucket: PASSING_CONCLUSIONS.has(conclusion) ? "pass" : "fail" };
+}
 
 async function settle(url, pollSeconds) {
   let view;
@@ -171,39 +212,71 @@ async function settle(url, pollSeconds) {
   return (view.statusCheckRollup ?? []).length;
 }
 
-// Resolves when CI finished green; throws a GateError for a failure or the cap.
-async function watch(url, { deadline, pollSeconds }, { retryWithoutChecks = true } = {}) {
-  const result = await runGh(
-    ["pr", "checks", url, "--watch", "--fail-fast", "--interval", String(WATCH_INTERVAL_SECONDS)],
-    { deadline, captureStdout: false },
-  );
-  if (result.timedOut) throw new GateError("timeout", "CI wait timed out");
-  if (result.code === 0) return;
-  // A push between the settle and the watch leaves a new head that GitHub has not
-  // attached checks to yet, and gh pr checks fails on a head with none.
-  if (((await readPr(url, SETTLE_FIELDS)).statusCheckRollup ?? []).length === 0) {
-    if (retryWithoutChecks && (await settle(url, pollSeconds)) > 0) {
-      return watch(url, { deadline, pollSeconds }, { retryWithoutChecks: false });
-    }
-    writeToolError(result.stderr);
-    throw new GateError("fail", "no checks reported on the PR head after waiting for them");
-  }
-  process.stderr.write(result.stderr);
-  // `gh pr checks --json` exits nonzero while a check fails or is pending, so read
-  // stdout whatever the exit code.
-  const listed = await runGh(["pr", "checks", url, "--json", "name,bucket"]);
-  let failed = [];
+function parseRollup(stdout) {
   try {
-    failed = JSON.parse(listed.stdout)
-      .filter((check) => check.bucket === "fail" || check.bucket === "cancel")
-      .map((check) => check.name);
+    const parsed = JSON.parse(stdout);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      Object.hasOwn(parsed, "statusCheckRollup") &&
+      (parsed.statusCheckRollup === null || Array.isArray(parsed.statusCheckRollup))
+    ) {
+      return parsed.statusCheckRollup ?? [];
+    }
+    return null;
   } catch {
-    writeToolError(listed.stderr);
-    process.stderr.write(`${SCRIPT}: could not list the failing checks\n`);
+    return null;
   }
-  const error = new GateError("fail", `gh pr checks --watch exited ${result.code}`);
-  error.failed = failed;
-  throw error;
+}
+
+async function readRollup(url, { deadline, pollSeconds }) {
+  const args = ["pr", "view", url, "--json", WATCH_FIELDS];
+  let failure;
+  for (let attempt = 1; attempt <= READ_ATTEMPTS; attempt++) {
+    const result = await runGh(args, { deadline });
+    if (result.timedOut) throw new GateError("timeout", "CI wait timed out");
+    const checks = result.code === 0 ? parseRollup(result.stdout) : null;
+    if (checks) return checks;
+    failure =
+      result.code === 0
+        ? {
+            stderr: result.stderr,
+            message: "gh pr view printed output that is not a check rollup",
+          }
+        : { stderr: result.stderr, message: `gh pr view exited ${result.code}` };
+    if (attempt < READ_ATTEMPTS) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new GateError("timeout", "CI wait timed out");
+      await sleep(Math.min(pollSeconds * 1000, remaining));
+    }
+  }
+  writeToolError(failure.stderr);
+  throw new GateError("error", `${failure.message}, ${READ_ATTEMPTS} times in a row`);
+}
+
+async function watch(url, timing, { retryWithoutChecks = true } = {}) {
+  const { deadline, pollSeconds, watchIntervalSeconds } = timing;
+  for (;;) {
+    const checks = await readRollup(url, { deadline, pollSeconds });
+    if (checks.length === 0) {
+      if (retryWithoutChecks && (await settle(url, pollSeconds)) > 0) {
+        return watch(url, timing, { retryWithoutChecks: false });
+      }
+      throw new GateError("fail", "no checks reported on the PR head after waiting for them");
+    }
+    const classified = checks.map(classifyCheck);
+    const failed = classified.filter((check) => check.bucket === "fail").map((check) => check.name);
+    if (failed.length > 0) {
+      const error = new GateError("fail", `checks failed: ${failed.join(", ")}`);
+      error.failed = failed;
+      throw error;
+    }
+    if (classified.every((check) => check.bucket === "pass")) return;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new GateError("timeout", "CI wait timed out");
+    await sleep(Math.min(watchIntervalSeconds * 1000, remaining));
+    if (Date.now() >= deadline) throw new GateError("timeout", "CI wait timed out");
+  }
 }
 
 async function behindBy({ host, owner, repo }, base, head) {
@@ -248,9 +321,8 @@ async function mergeQueueEnabled({ host, owner, repo, number }) {
   return enabled === "true";
 }
 
-async function gate(pullRequest, { deadline, pollSeconds }, report) {
-  const timing = { deadline, pollSeconds };
-  const checks = await settle(pullRequest.url, pollSeconds);
+async function gate(pullRequest, timing, report) {
+  const checks = await settle(pullRequest.url, timing.pollSeconds);
   if (checks > 0) await watch(pullRequest.url, timing);
 
   let unknownSeen = false;
@@ -302,18 +374,20 @@ function sleep(ms) {
 
 async function main(argv) {
   const args = parseArgs(argv);
-  const pollSeconds = Number(process.env.CI_GATE_POLL_SECONDS ?? DEFAULT_POLL_SECONDS);
+  const pollOverride = process.env.CI_GATE_POLL_SECONDS;
+  const pollSeconds = Number(pollOverride ?? DEFAULT_POLL_SECONDS);
   if (!args || !Number.isFinite(pollSeconds) || pollSeconds < 0) {
     process.stderr.write(USAGE);
     process.stderr.write(`see ${DOC_PATH}\n`);
     return EXIT.usage;
   }
+  const watchIntervalSeconds = pollOverride !== undefined ? pollSeconds : WATCH_INTERVAL_SECONDS;
   const deadline = Date.now() + args.capSeconds * 1000;
   const report = {};
   let verdict;
   let failed = [];
   try {
-    verdict = await gate(args.pullRequest, { deadline, pollSeconds }, report);
+    verdict = await gate(args.pullRequest, { deadline, pollSeconds, watchIntervalSeconds }, report);
   } catch (error) {
     if (!(error instanceof GateError)) throw error;
     process.stderr.write(`${SCRIPT}: ${error.message}\n`);

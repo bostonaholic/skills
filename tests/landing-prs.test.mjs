@@ -315,9 +315,23 @@ test("preflight.sh exits 8 only when the branch is behind and tracked files are 
 const view = (status, extra = {}) => ({
   out: JSON.stringify({ mergeStateStatus: status, headRefOid: OID, baseRefName: "main", ...extra }),
 });
+const checkRun = (name, status = "COMPLETED", conclusion = "SUCCESS", extra = {}) => ({
+  __typename: "CheckRun",
+  name,
+  status,
+  conclusion,
+  ...extra,
+});
+const statusContext = (context, state = "SUCCESS") => ({
+  __typename: "StatusContext",
+  context,
+  state,
+});
+const rollup = (...checks) => ({ out: JSON.stringify({ statusCheckRollup: checks }) });
+const passedRollup = rollup(checkRun("c0"), checkRun("c1"));
 const settled = (status, checks = 2) =>
   view(status, {
-    statusCheckRollup: Array.from({ length: checks }, (_, i) => ({ name: `c${i}` })),
+    statusCheckRollup: Array.from({ length: checks }, (_, i) => checkRun(`c${i}`)),
   });
 
 function ciGate(t, rules, { args = [URL], env = {} } = {}) {
@@ -334,7 +348,7 @@ function ciGate(t, rules, { args = [URL], env = {} } = {}) {
 
 const SETTLE = "mergeStateStatus,statusCheckRollup";
 const GATE = "mergeStateStatus,headRefOid,baseRefName";
-const WATCH = "--watch";
+const WATCH = "--json statusCheckRollup";
 const COMPARE = "compare/";
 const QUEUE = "isMergeQueueEnabled";
 
@@ -366,16 +380,17 @@ test("ci-gate.mjs exits 127 naming a missing gh", (t) => {
 test("ci-gate.mjs settles, watches, and merges on CLEAN with the base not ahead", (t) => {
   const { result, calls, count, out } = ciGate(t, [
     [SETTLE, [view("UNKNOWN", { statusCheckRollup: [] }), settled("CLEAN")]],
-    [WATCH, [{}]],
+    [WATCH, [rollup(checkRun("c0", "IN_PROGRESS", null)), passedRollup]],
     [GATE, [view("CLEAN")]],
     [COMPARE, [{ out: "0\n" }]],
   ]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, `VERDICT=merge\nSTATUS=CLEAN\nHEAD=${OID}\nBEHIND_BY=0\n`);
   assert.equal(count(SETTLE), 2);
+  assert.equal(count(WATCH), 2);
   assert.deepEqual(
-    calls.find((call) => call.includes("--watch")),
-    ["pr", "checks", URL, "--watch", "--fail-fast", "--interval", "30"],
+    calls.find((call) => call.join(" ").includes(WATCH)),
+    ["pr", "view", URL, "--json", "statusCheckRollup"],
   );
   assert.deepEqual(
     calls.find((call) => call[0] === "api"),
@@ -405,7 +420,7 @@ test("ci-gate.mjs skips the watch when no check attaches within the settle polls
 test("ci-gate.mjs returns rebase on BEHIND, or on CLEAN with the base ahead", (t) => {
   const behind = ciGate(t, [
     [SETTLE, [settled("BEHIND")]],
-    [WATCH, [{}]],
+    [WATCH, [passedRollup]],
     [GATE, [view("BEHIND")]],
   ]);
   assert.equal(behind.result.status, 10);
@@ -414,7 +429,7 @@ test("ci-gate.mjs returns rebase on BEHIND, or on CLEAN with the base ahead", (t
 
   const stale = ciGate(t, [
     [SETTLE, [settled("CLEAN")]],
-    [WATCH, [{}]],
+    [WATCH, [passedRollup]],
     [GATE, [view("CLEAN")]],
     [COMPARE, [{ out: "3\n" }]],
     [QUEUE, [{ out: "false\n" }]],
@@ -427,7 +442,7 @@ test("ci-gate.mjs returns enqueue, not rebase, for a green PR behind a base with
   for (const status of ["CLEAN", "HAS_HOOKS"]) {
     const { result, calls, out } = ciGate(t, [
       [SETTLE, [settled(status)]],
-      [WATCH, [{}]],
+      [WATCH, [passedRollup]],
       [GATE, [view(status)]],
       [COMPARE, [{ out: "3\n" }]],
       [QUEUE, [{ out: "true\n" }]],
@@ -444,7 +459,7 @@ test("ci-gate.mjs never enqueues a conflicting or base-blocked PR on a merge-que
   for (const status of ["DIRTY", "BEHIND"]) {
     const { result, out, count } = ciGate(t, [
       [SETTLE, [settled(status)]],
-      [WATCH, [{}]],
+      [WATCH, [passedRollup]],
       [GATE, [view(status)]],
       [QUEUE, [{ out: "true\n" }]],
     ]);
@@ -457,7 +472,7 @@ test("ci-gate.mjs never enqueues a conflicting or base-blocked PR on a merge-que
 test("ci-gate.mjs exits 4 when the merge queue read fails", (t) => {
   const { result, out } = ciGate(t, [
     [SETTLE, [settled("CLEAN")]],
-    [WATCH, [{}]],
+    [WATCH, [passedRollup]],
     [GATE, [view("CLEAN")]],
     [COMPARE, [{ out: "3\n" }]],
     [QUEUE, [{ err: "HTTP 502\n", code: 1 }]],
@@ -471,7 +486,7 @@ test("ci-gate.mjs waits for checks that vanish when a push lands mid-watch, then
   const noChecks = view("CLEAN", { statusCheckRollup: [] });
   const { result, count } = ciGate(t, [
     [SETTLE, [settled("CLEAN"), noChecks, noChecks, settled("CLEAN")]],
-    [WATCH, [{ code: 1, err: "no checks reported on the 'feature' branch\n" }, {}]],
+    [WATCH, [rollup(), passedRollup]],
     [GATE, [view("CLEAN")]],
     [COMPARE, [{ out: "0\n" }]],
   ]);
@@ -483,29 +498,26 @@ test("ci-gate.mjs waits for checks that vanish when a push lands mid-watch, then
 test("ci-gate.mjs fails naming no checks when none attach after the wait", (t) => {
   const { result, count } = ciGate(t, [
     [SETTLE, [settled("CLEAN"), view("CLEAN", { statusCheckRollup: [] })]],
-    [WATCH, [{ code: 1, err: "no checks reported on the 'feature' branch\n" }]],
+    [WATCH, [rollup()]],
   ]);
   assert.equal(result.status, 1);
   assert.equal(result.stdout, "VERDICT=fail\n");
   assert.match(result.stderr, /no checks reported/);
   assert.equal(count(WATCH), 1);
-  assert.equal(count(SETTLE), 1 + 1 + 12);
+  assert.equal(count(SETTLE), 1 + 12);
 });
 
 test("ci-gate.mjs exits 1 naming each failing check when the watch fails", (t) => {
   const { result } = ciGate(t, [
     [SETTLE, [settled("UNSTABLE")]],
-    [WATCH, [{ code: 1 }]],
     [
-      "--json name,bucket",
+      WATCH,
       [
-        {
-          out: JSON.stringify([
-            { name: "lint", bucket: "pass" },
-            { name: "unit tests", bucket: "fail" },
-          ]),
-          code: 1,
-        },
+        rollup(
+          checkRun("lint", "COMPLETED", "SUCCESS"),
+          checkRun("unit tests", "COMPLETED", "FAILURE"),
+          checkRun("slow job", "IN_PROGRESS", null),
+        ),
       ],
     ],
   ]);
@@ -513,27 +525,147 @@ test("ci-gate.mjs exits 1 naming each failing check when the watch fails", (t) =
   assert.equal(result.stdout, "VERDICT=fail\nFAILED=unit tests\n");
 });
 
-test("ci-gate.mjs forwards nothing when gh pr checks exits 1 with valid JSON", (t) => {
-  const { result } = ciGate(t, [
-    [SETTLE, [settled("UNSTABLE")]],
-    [WATCH, [{ code: 1 }]],
+test("ci-gate.mjs treats a stuck in_progress check run with completedAt and a passing conclusion as finished", (t) => {
+  for (const stuck of [
+    checkRun("lint", "IN_PROGRESS", "SUCCESS", { completedAt: "2026-12-11T18:27:23Z" }),
+    checkRun("lint", "in_progress", "success", { completed_at: "2026-12-11T18:27:23Z" }),
+    checkRun("lint", "QUEUED", "NEUTRAL", { completedAt: "2026-12-11T18:27:23Z" }),
+    checkRun("lint", "IN_PROGRESS", "SKIPPED", { completedAt: "2026-12-11T18:27:23Z" }),
+  ]) {
+    const { result, count } = ciGate(t, [
+      [SETTLE, [settled("CLEAN")]],
+      [WATCH, [rollup(checkRun("test", "COMPLETED", "SUCCESS"), stuck)]],
+      [GATE, [view("CLEAN")]],
+      [COMPARE, [{ out: "0\n" }]],
+    ]);
+    assert.equal(result.status, 0, `${JSON.stringify(stuck)}: ${result.stderr}`);
+    assert.equal(result.stdout, `VERDICT=merge\nSTATUS=CLEAN\nHEAD=${OID}\nBEHIND_BY=0\n`);
+    assert.equal(count(WATCH), 1);
+  }
+});
+
+test("ci-gate.mjs treats a stuck in_progress check run with completedAt and a failing conclusion as failed", (t) => {
+  for (const conclusion of ["FAILURE", "failure", "CANCELLED", "TIMED_OUT"]) {
+    const stuck = checkRun("lint", "in_progress", conclusion, {
+      completedAt: "2026-12-11T18:27:23Z",
+    });
+    const { result, count } = ciGate(t, [
+      [SETTLE, [settled("UNSTABLE")]],
+      [WATCH, [rollup(checkRun("test", "COMPLETED", "SUCCESS"), stuck)]],
+    ]);
+    assert.equal(result.status, 1, conclusion);
+    assert.equal(result.stdout, "VERDICT=fail\nFAILED=lint\n");
+    assert.equal(count(WATCH), 1);
+  }
+});
+
+test("ci-gate.mjs keeps an in_progress check run pending without a completedAt timestamp", (t) => {
+  for (const pending of [
+    checkRun("lint", "IN_PROGRESS", null, { completedAt: null }),
+    checkRun("lint", "in_progress", null),
+    checkRun("lint", "IN_PROGRESS", "SUCCESS", { completedAt: "" }),
+    checkRun("lint", "IN_PROGRESS", "SUCCESS", { completedAt: "0001-01-01T00:00:00Z" }),
+  ]) {
+    const { result, count } = ciGate(t, [
+      [SETTLE, [settled("CLEAN")]],
+      [WATCH, [rollup(pending), passedRollup]],
+      [GATE, [view("CLEAN")]],
+      [COMPARE, [{ out: "0\n" }]],
+    ]);
+    assert.equal(result.status, 0, `${JSON.stringify(pending)}: ${result.stderr}`);
+    assert.equal(count(WATCH), 2, JSON.stringify(pending));
+  }
+
+  const timedOut = ciGate(
+    t,
     [
-      "--json name,bucket",
+      [SETTLE, [settled("CLEAN")]],
+      [WATCH, [rollup(checkRun("lint", "IN_PROGRESS", null, { completedAt: null }))]],
+    ],
+    { args: [URL, "--cap-seconds", "1"], env: { CI_GATE_POLL_SECONDS: "0.1" } },
+  );
+  assert.equal(timedOut.result.status, 124);
+  assert.equal(timedOut.result.stdout, "VERDICT=timeout\n");
+});
+
+test("ci-gate.mjs keeps an in_progress check run pending when completedAt is set without a conclusion", (t) => {
+  for (const pending of [
+    checkRun("lint", "IN_PROGRESS", null, { completedAt: "2026-12-11T18:27:23Z" }),
+    checkRun("lint", "IN_PROGRESS", "", { completedAt: "2026-12-11T18:27:23Z" }),
+    {
+      __typename: "CheckRun",
+      name: "lint",
+      status: "IN_PROGRESS",
+      completedAt: "2026-12-11T18:27:23Z",
+    },
+  ]) {
+    const { result, count } = ciGate(t, [
+      [SETTLE, [settled("CLEAN")]],
+      [WATCH, [rollup(pending), passedRollup]],
+      [GATE, [view("CLEAN")]],
+      [COMPARE, [{ out: "0\n" }]],
+    ]);
+    assert.equal(result.status, 0, `${JSON.stringify(pending)}: ${result.stderr}`);
+    assert.equal(count(WATCH), 2, JSON.stringify(pending));
+  }
+
+  const timedOut = ciGate(
+    t,
+    [
+      [SETTLE, [settled("CLEAN")]],
       [
-        {
-          out: JSON.stringify([
-            { name: "lint", bucket: "pass" },
-            { name: "unit tests", bucket: "fail" },
-          ]),
-          err: "gh-checks-sentinel: one or more checks failed\n",
-          code: 1,
-        },
+        WATCH,
+        [rollup(checkRun("lint", "IN_PROGRESS", null, { completedAt: "2026-12-11T18:27:23Z" }))],
       ],
     ],
+    { args: [URL, "--cap-seconds", "1"], env: { CI_GATE_POLL_SECONDS: "0.1" } },
+  );
+  assert.equal(timedOut.result.status, 124);
+  assert.equal(timedOut.result.stdout, "VERDICT=timeout\n");
+});
+
+test("ci-gate.mjs classifies StatusContext checks alongside CheckRuns", (t) => {
+  const passed = ciGate(t, [
+    [SETTLE, [settled("CLEAN")]],
+    [
+      WATCH,
+      [
+        rollup(checkRun("test"), statusContext("task-list-completed", "PENDING")),
+        rollup(checkRun("test"), statusContext("task-list-completed", "SUCCESS")),
+      ],
+    ],
+    [GATE, [view("CLEAN")]],
+    [COMPARE, [{ out: "0\n" }]],
   ]);
-  assert.equal(result.status, 1);
-  assert.doesNotMatch(result.stderr, /gh-checks-sentinel/);
-  assert.equal(result.stdout, "VERDICT=fail\nFAILED=unit tests\n");
+  assert.equal(passed.result.status, 0, passed.result.stderr);
+  assert.equal(passed.count(WATCH), 2);
+
+  const failed = ciGate(t, [
+    [SETTLE, [settled("UNSTABLE")]],
+    [WATCH, [rollup(checkRun("test"), statusContext("deploy-gate", "ERROR"))]],
+  ]);
+  assert.equal(failed.result.status, 1);
+  assert.equal(failed.result.stdout, "VERDICT=fail\nFAILED=deploy-gate\n");
+});
+
+test("ci-gate.mjs retries transient watch read failures and errors after repeated failures", (t) => {
+  const broken = { err: "HTTP 502\n", code: 1 };
+  const recovered = ciGate(t, [
+    [SETTLE, [settled("CLEAN")]],
+    [WATCH, [broken, broken, passedRollup]],
+    [GATE, [view("CLEAN")]],
+    [COMPARE, [{ out: "0\n" }]],
+  ]);
+  assert.equal(recovered.result.status, 0, recovered.result.stderr);
+  assert.equal(recovered.count(WATCH), 3);
+
+  const down = ciGate(t, [
+    [SETTLE, [settled("CLEAN")]],
+    [WATCH, [broken]],
+  ]);
+  assert.equal(down.result.status, 4);
+  assert.equal(down.result.stdout, "VERDICT=error\n");
+  assert.equal(down.count(WATCH), 3);
 });
 
 // A `git` first on PATH that runs the real git, except for one subcommand prefix, which
@@ -590,22 +722,24 @@ test("landing scripts pass git's and gh's own error text through before their ow
     assert.equal(result.stdout, "");
   });
 
-  await t.test("ci-gate.mjs shows gh's error before could not list the failing checks", (st) => {
-    const { result } = ciGate(st, [
-      [SETTLE, [settled("UNSTABLE")]],
-      [WATCH, [{ code: 1 }]],
-      [
-        "--json name,bucket",
-        [{ out: "not json", err: "gh-checks-sentinel: could not fetch checks\n", code: 1 }],
-      ],
-    ]);
-    assert.equal(result.status, 1);
-    const tool = lineIndex(result.stderr, "gh-checks-sentinel: could not fetch checks");
-    const own = lineIndex(result.stderr, "ci-gate.mjs: could not list the failing checks");
-    assert.notEqual(tool, -1, `gh's line is missing from stderr:\n${result.stderr}`);
-    assert.ok(tool < own, `gh's line is not before the script's line:\n${result.stderr}`);
-    assert.equal(result.stdout, "VERDICT=fail\n");
-  });
+  await t.test(
+    "ci-gate.mjs shows gh's error before its own error line on watch read failure",
+    (st) => {
+      const { result } = ciGate(st, [
+        [SETTLE, [settled("UNSTABLE")]],
+        [
+          WATCH,
+          [{ out: "not json", err: "gh-checks-sentinel: could not fetch checks\n", code: 1 }],
+        ],
+      ]);
+      assert.equal(result.status, 4);
+      const tool = lineIndex(result.stderr, "gh-checks-sentinel: could not fetch checks");
+      const own = lineStartIndex(result.stderr, "ci-gate.mjs: ");
+      assert.notEqual(tool, -1, `gh's line is missing from stderr:\n${result.stderr}`);
+      assert.ok(tool < own, `gh's line is not before the script's line:\n${result.stderr}`);
+      assert.equal(result.stdout, "VERDICT=error\n");
+    },
+  );
 });
 
 test("ci-gate.mjs exits 124 when the watch outlasts the cap", (t) => {
@@ -627,7 +761,7 @@ test("ci-gate.mjs exits 124 when the watch outlasts the cap", (t) => {
 test("ci-gate.mjs watches once more on UNSTABLE and exits 11 on a second", (t) => {
   const twice = ciGate(t, [
     [SETTLE, [settled("UNSTABLE")]],
-    [WATCH, [{}]],
+    [WATCH, [passedRollup]],
     [GATE, [view("UNSTABLE")]],
   ]);
   assert.equal(twice.result.status, 11);
@@ -636,7 +770,7 @@ test("ci-gate.mjs watches once more on UNSTABLE and exits 11 on a second", (t) =
 
   const recovered = ciGate(t, [
     [SETTLE, [settled("UNSTABLE")]],
-    [WATCH, [{}]],
+    [WATCH, [passedRollup]],
     [GATE, [view("UNSTABLE"), view("CLEAN")]],
     [COMPARE, [{ out: "0\n" }]],
   ]);
@@ -646,7 +780,7 @@ test("ci-gate.mjs watches once more on UNSTABLE and exits 11 on a second", (t) =
 test("ci-gate.mjs re-reads UNKNOWN once and stops on any unnamed state", (t) => {
   const unknown = ciGate(t, [
     [SETTLE, [settled("CLEAN")]],
-    [WATCH, [{}]],
+    [WATCH, [passedRollup]],
     [GATE, [view("UNKNOWN")]],
   ]);
   assert.equal(unknown.result.status, 3);
@@ -656,7 +790,7 @@ test("ci-gate.mjs re-reads UNKNOWN once and stops on any unnamed state", (t) => 
   for (const status of ["BLOCKED", "DIRTY", "DRAFT"]) {
     const stop = ciGate(t, [
       [SETTLE, [settled(status)]],
-      [WATCH, [{}]],
+      [WATCH, [passedRollup]],
       [GATE, [view(status)]],
     ]);
     assert.equal(stop.result.status, 3, status);
