@@ -22,6 +22,7 @@
     "./skills/auditing-agent-token-usage",
     "./skills/auditing-rails-tech-debt",
     "./skills/auditing-repo-security",
+    "./skills/banning-phrases",
     "./skills/capturing-screenshots",
     "./skills/choosing-determinism",
     "./skills/cleaning-up-sessions",

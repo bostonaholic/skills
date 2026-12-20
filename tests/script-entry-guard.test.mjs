@@ -13,6 +13,7 @@ const IMPORTER =
 const E = "skills";
 // [scripts directory, script, arguments that reach a usage error, that error's exit status]
 const SCRIPTS = [
+  ["skills/banning-phrases/scripts", "banned-phrases.mjs", [], 2],
   ["shared/scripts", "resolve-transcript.mjs", [], 1],
   ["shared/scripts", "fetch-pr-feedback.mjs", ["--bogus"], 2],
   ["shared/scripts", "contention.mjs", ["--bogus"], 2],

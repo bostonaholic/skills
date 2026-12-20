@@ -972,6 +972,14 @@ const ROWS = [
   },
   // writing-playbooks
   {
+    label: "banned-phrases.mjs usage",
+    script: "skills/banning-phrases/scripts/banned-phrases.mjs",
+    interpreter: "node",
+    args: none,
+    exit: 2,
+    target: "skills/banning-phrases/SKILL.md",
+  },
+  {
     label: "check-playbook.mjs usage",
     script: "skills/writing-playbooks/scripts/check-playbook.mjs",
     interpreter: "node",
