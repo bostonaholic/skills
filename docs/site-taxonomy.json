@@ -1,0 +1,80 @@
+{
+  "Plan and understand": [
+    "defining-problems",
+    "explaining-architecture",
+    "explaining-code",
+    "investigating-design-rationale",
+    "naming-concepts",
+    "writing-acceptance-criteria",
+    "writing-technical-design-docs"
+  ],
+  "Design and research": [
+    "conducting-deep-research",
+    "drawing-mermaid-diagrams",
+    "prototyping-ui",
+    "reviewing-design-docs",
+    "visualizing-codebases"
+  ],
+  "Build and improve": [
+    "adding-game-feel",
+    "choosing-determinism",
+    "diagnosing-react-code",
+    "fixing-root-causes",
+    "hillclimbing",
+    "improving-codebases",
+    "making-code-agent-friendly",
+    "redesigning-code",
+    "scripting-the-work",
+    "simplifying-ruby-code",
+    "testing-the-premise"
+  ],
+  "Review and verify": [
+    "auditing-rails-tech-debt",
+    "auditing-repo-security",
+    "capturing-screenshots",
+    "cr",
+    "proving-claims",
+    "reviewing-code",
+    "reviewing-security",
+    "testing-behavior-not-implementation",
+    "verifying-production-changes"
+  ],
+  "Git and pull requests": [
+    "addressing-pr-comments",
+    "attaching-pr-screenshots",
+    "fixing-failing-ci",
+    "landing-prs",
+    "merging-dependabot-prs",
+    "modernizing-prs",
+    "opening-prs",
+    "stacking-prs",
+    "updating-changelogs",
+    "watching-authored-prs",
+    "watching-reviewed-prs",
+    "writing-commit-messages"
+  ],
+  "Write and learn": [
+    "being-extremely-fucking-brief",
+    "composing-agent-prompts",
+    "cutting-skills",
+    "improving-prompts",
+    "learning-from-mistakes",
+    "reflecting",
+    "removing-comments",
+    "summarizing-shipped-work",
+    "writing-documentation",
+    "writing-no-comments",
+    "writing-playbooks",
+    "writing-prose",
+    "writing-system-prompts"
+  ],
+  "Workspace and operations": [
+    "auditing-agent-token-usage",
+    "cleaning-up-sessions",
+    "configuring-zsh",
+    "freeing-disk-space",
+    "grooming-backlogs",
+    "summarizing-friction-logs",
+    "updating-bostonaholic-skills"
+  ]
+}

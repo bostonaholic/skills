@@ -1,27 +1,30 @@
 #!/usr/bin/env node
-// Builds the static docs site from the skill catalog: <out>/index.html, <out>/404.html, and
-// copies of docs/style.css, docs/copy-code.js, and docs/CNAME. The pages carry no external assets;
-// the index page loads copy-code.js for its code-block copy buttons.
+// Generates static documentation, raw skill files, search data and sitemap from
+// repository sources. Pages requires only Node and Git. All assets are local.
 // A static file that is missing, a symlink, or resolves outside the repository (for example
 // through a symlinked docs/) exits 1 before anything is written.
 //   node scripts/build-site.mjs <out>
 // Acts on the git repository at the working directory.
 import {
   copyFileSync,
+  readFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
   realpathSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   CLAUDE_CODE_INSTALL_COMMAND,
   CatalogError,
   INSTALL_DOC,
   INSTALL_PROMPT,
-  INSTALL_PROMPT_LABEL,
+  lsFiles,
+  invocation,
+  invokedBy,
+  FRONTMATTER,
   LEDE,
   NPX_ADD_SKILL,
   REPO_URL,
@@ -29,113 +32,228 @@ import {
 } from "./catalog.mjs";
 
 const TITLE = "bostonaholic/skills";
-const STATIC_FILES = ["style.css", "copy-code.js", "CNAME"];
+const STATIC_FILES = ["style.css", "site.js", "CNAME"];
 
-export function escapeHtml(text) {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+import { escapeHtml as e, markdown, guides, route } from "./markdown.mjs";
+
+function read(file) {
+  if (realpathSync(file) !== join(realpathSync("."), file))
+    throw new CatalogError("Symlink in " + file);
+  return readFileSync(file, "utf8");
 }
 
-function page(title, stylesheet, body) {
-  return [
-    "<!doctype html>",
-    '<html lang="en">',
-    "<head>",
-    '  <meta charset="utf-8">',
-    '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-    `  <title>${escapeHtml(title)}</title>`,
-    `  <link rel="stylesheet" href="${stylesheet}">`,
-    "</head>",
-    "<body>",
-    ...body,
-    "</body>",
-    "</html>",
-    "",
-  ].join("\n");
+export function classify(catalog, taxonomy) {
+  if (taxonomy === undefined) return [["Skills", catalog]];
+  const remaining = new Map(catalog.map((s) => [s.name, s]));
+  const groups = Object.entries(taxonomy).map(([group, names]) => [
+    group,
+    [...names].sort().map((name) => {
+      if (!remaining.has(name)) throw new CatalogError("Duplicate or stale skill: " + name);
+      const skill = remaining.get(name);
+      remaining.delete(name);
+      return skill;
+    }),
+  ]);
+  if (remaining.size)
+    throw new CatalogError("Unclassified skills: " + [...remaining.keys()].join(", "));
+  return groups;
 }
 
-function installHtml() {
-  return [
-    '<h2 id="install">Install</h2>',
-    `<pre><code>${escapeHtml(CLAUDE_CODE_INSTALL_COMMAND)}</code></pre>`,
-    `<p>${escapeHtml(INSTALL_PROMPT_LABEL)}</p>`,
-    `<pre><code>${escapeHtml(INSTALL_PROMPT)}</code></pre>`,
-    `<p>Or follow the <a href="${REPO_URL}/blob/main/${INSTALL_DOC}">installation instructions</a>.</p>`,
+const brand = "bostonaholic <span>/</span> <code>skills</code>";
+const nav =
+  '<a href="/skills/">Skills</a><a href="/guides/install/">Install</a><a href="/guides/">Guides</a><a href="/agents/">Agents</a>';
+function page(title, body, sidebar = "") {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${e(title === TITLE ? title : title + " · " + TITLE)}</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("skills-theme")||"system"}catch{}</script>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div><button class="menu js" aria-haspopup="dialog">Menu</button><a class="brand" href="/">${brand}</a>
+<nav aria-label="Primary">${nav}</nav>
+<button class="search js" aria-haspopup="dialog">Search <kbd>⌘ K</kbd></button>
+<select class="js" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<a class="github" href="${REPO_URL}">GitHub</a></div></header>
+<dialog id="drawer" aria-label="Navigation"><button>Close</button><nav aria-label="Primary">${nav}<a href="${REPO_URL}">GitHub</a></nav></dialog>
+<dialog id="search" aria-label="Search documentation"><button>Close</button><label>Search documentation<input autofocus type="search"></label><p role="status"></p><div></div><a href="/skills/">Browse skills</a></dialog>
+<main id="main" class="${sidebar ? "shell" : "wide"}">${sidebar}${body}</main>
+<footer>MIT License · <a href="${REPO_URL}">github.com/bostonaholic/skills</a></footer></body></html>\n`;
+}
+const pre = (text) => `<pre><code>${e(text)}</code></pre>`;
+function hero(install) {
+  const methods = [
+    ["Claude Code", CLAUDE_CODE_INSTALL_COMMAND],
+    ["Agent prompt", INSTALL_PROMPT],
   ];
+  if (install) {
+    for (const [label, heading] of [
+      ["Goose", "Goose"],
+      ["Cursor", "Cursor"],
+      ["npx", "Any agent, whole set"],
+    ]) {
+      const section = install.split(/^## /m).find((s) => s.startsWith(heading + "\n"));
+      const command = section?.match(/^```\w*\n([\s\S]+?)\n```/m)?.[1];
+      if (!command) throw new CatalogError("Missing install example: " + heading);
+      methods.push([label, command]);
+    }
+  }
+  return `<div class="hero"><div><h1 class="brand">${brand}</h1><p>${e(LEDE)}</p>
+<a href="/guides/composition/">How skills compose</a> · <a href="/guides/authoring/">Write a skill</a></div>
+<div id="install"><h2>Install</h2><div class="tabs"></div>${methods.map(([method, command]) => `<div class="panel"><h3>${method}</h3>${pre(command)}</div>`).join("")}
+<a href="/guides/install/">All installation methods →</a></div></div>`;
 }
-
-function sectionHtml(skill) {
-  const id = escapeHtml(skill.name);
-  const command = [`/${skill.name}`, skill.argumentHint].filter(Boolean).join(" ");
-  const usage = [
-    !skill.modelOnly && `<code>${escapeHtml(command)}</code>`,
-    !skill.userInvoked && skill.say && `say ${escapeHtml(`"${skill.say}"`)}`,
-  ]
-    .filter(Boolean)
-    .join(", or ");
-  const calls = skill.calls.map(
-    (name) => `<a href="#${escapeHtml(name)}"><code>${escapeHtml(name)}</code></a>`,
+function usage(skill) {
+  const { command, phrase } = invocation(skill);
+  return (
+    [command && `<code>${e(command)}</code>`, phrase && `say &quot;${e(phrase)}&quot;`]
+      .filter(Boolean)
+      .join(", or ") || "Automatic"
   );
-  return [
-    `<section id="${id}">`,
-    `  <h4><a href="#${id}">${escapeHtml(skill.displayName)}</a> <code>${id}</code></h4>`,
-    `  <p>${escapeHtml(skill.summary)}.</p>`,
-    `  <p class="muted">${escapeHtml(skill.description)}</p>`,
-    `  <p>Usage: ${usage}</p>`,
-    ...(skill.frequencies.length
-      ? [`  <p>Runs: ${escapeHtml(skill.frequencies.join(", "))}</p>`]
-      : []),
-    ...(skill.userInvoked ? ["  <p>Explicit invocation only.</p>"] : []),
-    ...(calls.length ? [`  <p>Calls: ${calls.join(", ")}.</p>`] : []),
-    `  <pre><code>${escapeHtml(NPX_ADD_SKILL.replace("<name>", skill.name))}</code></pre>`,
-    `  <p><a href="${REPO_URL}/tree/main/${escapeHtml(skill.directory)}">Source</a></p>`,
-    "</section>",
-  ];
+}
+const skillLink = (name) => `<a href="/skills/${e(name)}/"><code>${e(name)}</code></a>`;
+const installSkill = (s) => pre(NPX_ADD_SKILL.replace("<name>", s.name));
+function directory(groups, home) {
+  const h = home ? "h2" : "h1";
+  return `<div class="filter"><${h} id="skills">Skills</${h}><label class="js">Filter skills <input type="search" placeholder="Name, purpose or phrase"></label></div>
+<div class="categories js">${["All", ...groups.map(([name]) => name)].map((name, i) => `<button aria-pressed="${i === 0}">${e(name)}</button>`).join("")}</div>
+<p hidden id="empty">No matching skills. <button>Clear filters</button></p>
+${groups
+  .map(
+    ([label, skills]) =>
+      `<div class="group"><h3>${e(label)}</h3>${skills
+        .map(
+          (
+            s,
+          ) => `<section id="${e(s.name)}" data-match="${e([s.name, s.displayName, s.description, s.summary, s.say, invocation(s).command].join(" ").toLowerCase())}">
+<h4>${skillLink(s.name)}</h4><div><p>${e(s.summary)}.</p><p>Usage: ${usage(s)}</p></div>
+<details><summary>Install<span class="sr"> ${e(s.name)}</span></summary>${s.userInvoked ? "Explicit invocation only." : ""}${installSkill(s)}<a href="${REPO_URL}/tree/main/${e(s.directory)}">Source</a></details></section>`,
+        )
+        .join("")}</div>`,
+  )
+  .join("")}`;
+}
+function sidebar(groups, current) {
+  return `<nav class="sidebar" aria-label="Skill groups">${groups.map(([label, skills]) => `<details ${skills.includes(current) ? "open" : ""}><summary>${e(label)}</summary>${skills.map((s) => `<a ${s === current ? 'aria-current="page"' : ""} href="/skills/${e(s.name)}/">${e(s.name)}</a>`).join("")}</details>`).join("")}</nav>`;
+}
+function documentPage(doc, groups, skill, extra = "", after = "") {
+  const { title, file, html, toc } = doc;
+  const links = toc
+    .map(({ level, id, title: label }) => `<a class="l${level}" href="#${id}">${e(label)}</a>`)
+    .join("");
+  const parent =
+    skill && file.includes("/references/")
+      ? skillLink(skill.name)
+      : skill
+        ? '<a href="/skills/">Skills</a>'
+        : file.startsWith("agents/")
+          ? '<a href="/agents/">Agents</a>'
+          : '<a href="/guides/">Guides</a>';
+  return page(
+    title,
+    `<article><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${parent}</nav>
+<h1>${e(title)}</h1>
+${links ? `<details class="inline"><summary>On this page</summary>${links}</details>` : ""}
+${extra}${html}<p><a href="${REPO_URL}/blob/main/${e(file)}">View source on GitHub</a></p>${after}</article>
+${links ? `<nav class="toc" aria-label="On this page"><strong>On this page</strong>${links}</nav>` : ""}`,
+    sidebar(groups, skill),
+  );
 }
 
-function skillsHtml(catalog) {
-  return ['<h2 id="skills">Skills</h2>', ...catalog.flatMap(sectionHtml)];
+export function reverseCalls(skills) {
+  const reverse = new Map(skills.map((s) => [s.name, []]));
+  for (const skill of skills)
+    for (const target of skill.calls) reverse.get(target)?.push(skill.name);
+  return reverse;
+}
+function overview(skill, reverse) {
+  const graph = [
+    ["Calls", skill.calls],
+    ["Called by", reverse.get(skill.name)],
+  ]
+    .map(([label, names]) =>
+      names.length ? `<p>${label} ${names.map(skillLink).join(", ")}</p>` : "",
+    )
+    .join("");
+  return `<code>${e(skill.name)}</code><p class="lede">${e(skill.summary)}.</p><p>${e(skill.description)}</p>
+<p>Usage: ${usage(skill)}</p><div class="meta"><span>Invoked by ${e(invokedBy(skill, new Set(reverse.get(skill.name).length ? [skill.name] : [])))}</span>
+${skill.frequencies.length ? `<span>Runs ${e(skill.frequencies.join(", "))}</span>` : ""}</div>
+${installSkill(skill)}${graph}<p><a href="/${e(skill.directory)}/SKILL.md">Raw Markdown</a> <button class="js raw">Copy Markdown</button></p><hr>`;
 }
 
-// The official GitHub ribbon snippet: https://github.blog/news-insights/the-library/github-ribbons/
-const RIBBON = `<a class="fork-ribbon" href="${REPO_URL}"><img loading="lazy" decoding="async" width="149" height="149" src="https://github.blog/wp-content/uploads/2008/12/forkme_right_darkblue_121621.png" alt="Fork me on GitHub"></a>`;
-
-const FOOTER = `<footer><p>MIT License. Source: <a href="${REPO_URL}">github.com/bostonaholic/skills</a></p></footer>`;
-
-export function renderIndex(catalog) {
-  return page(TITLE, "style.css", [
-    RIBBON,
-    "<header>",
-    `<h1>${escapeHtml(TITLE)}</h1>`,
-    `<p>${escapeHtml(LEDE)}</p>`,
-    "</header>",
-    "<main>",
-    ...installHtml(),
-    ...skillsHtml(catalog),
-    "</main>",
-    FOOTER,
-    '<script src="copy-code.js" defer></script>',
-  ]);
-}
-
-// The 404 page is served at any missing path, so its stylesheet link is absolute.
-export function render404() {
-  return page(`Page not found - ${TITLE}`, "/style.css", [
-    RIBBON,
-    "<header>",
-    `<p><a href="/">${escapeHtml(TITLE)}</a></p>`,
-    `<p>${escapeHtml(LEDE)}</p>`,
-    "</header>",
-    "<main>",
-    "<h1>Page not found</h1>",
-    '<p><a href="/">See every skill</a></p>',
-    "</main>",
-    FOOTER,
-  ]);
+function generate() {
+  const taxonomy = "docs/site-taxonomy.json";
+  const groups = classify(
+    loadCatalog(),
+    existsSync(taxonomy) ? JSON.parse(read(taxonomy)) : undefined,
+  );
+  const skills = groups.flatMap(([, list]) => list);
+  const reverse = reverseCalls(skills);
+  const files = new Map(),
+    search = [];
+  function add(url, html, title, group, description = "") {
+    const path = url + "index.html";
+    if (files.has(path)) throw new CatalogError("Duplicate page " + url);
+    files.set(path, html);
+    search.push({ url, title, group, description });
+  }
+  function parse(file) {
+    const raw = read(file);
+    const title = raw.replace(FRONTMATTER, "").match(/^# (.+)$/m)?.[1] ?? basename(file, ".md");
+    return { file, title, raw, ...markdown(raw, file) };
+  }
+  const install = existsSync(INSTALL_DOC) ? read(INSTALL_DOC).replaceAll("\r\n", "\n") : "";
+  add("/", page(TITLE, hero(install) + directory(groups, true)), TITLE, "Home");
+  add("/skills/", page("Skills", directory(groups, false)), "Skills", "Directory");
+  for (const [label, paths] of [
+    ["Guides", [...guides.keys()].filter((path) => existsSync(path))],
+    ["Agents", lsFiles("agents/*.md").filter((file) => /^agents\/[^/]+\.md$/.test(file))],
+  ]) {
+    let body = `<h1>${label}</h1>`;
+    for (const file of paths) {
+      const doc = parse(file),
+        url = route(file);
+      const intro = doc.html.match(/<p>.*?<\/p>/s)?.[0] ?? "";
+      body += `<h2><a href="${e(url)}">${e(doc.title)}</a></h2>${intro}`;
+      add(url, documentPage(doc, groups), doc.title, label, doc.toc.map((h) => h.title).join(" "));
+    }
+    add("/" + label.toLowerCase() + "/", page(label, body), label, "Directory");
+  }
+  const references = lsFiles("skills/*/references/*.md");
+  for (const [i, s] of skills.entries()) {
+    const doc = parse(s.directory + "/SKILL.md");
+    doc.title = s.displayName;
+    files.set(doc.file, doc.raw);
+    let after = "";
+    for (const file of references.filter((path) => path.startsWith(s.directory + "/references/"))) {
+      const ref = parse(file);
+      add(route(file), documentPage(ref, groups, s), ref.title, "References", s.name);
+      if (!after) after = "<h2>References</h2>";
+      after += `<p><a href="${e(route(file))}">${e(ref.title)}</a></p>`;
+    }
+    after += `<nav class="pager" aria-label="Adjacent skills">${i ? "Previous " + skillLink(skills[i - 1].name) : ""} ${skills[i + 1] ? "Next " + skillLink(skills[i + 1].name) : ""}</nav>`;
+    add(
+      route(doc.file),
+      documentPage(doc, groups, s, overview(s, reverse), after),
+      s.name,
+      "Skills",
+      s.displayName + " " + s.description + " " + s.summary,
+    );
+  }
+  files.set(
+    "404.html",
+    page("Page not found", '<h1>Page not found</h1><a href="/skills/">Browse skills</a>'),
+  );
+  files.set(
+    "favicon.svg",
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#006554"/><path d="M21 5 11 27" stroke="#faf9f5" stroke-width="4"/></svg>',
+  );
+  files.set("search-index.json", JSON.stringify(search));
+  const origin = "https://" + e(read("docs/CNAME").trim());
+  files.set(
+    "sitemap.xml",
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${search.map(({ url }) => `<url><loc>${origin}${e(url)}</loc></url>`).join("")}</urlset>`,
+  );
+  return files;
 }
 
 function build(out) {
@@ -154,10 +272,13 @@ function build(out) {
   );
   if (outside.length)
     throw new CatalogError(`${outside.join(", ")}: resolves outside ${root}; refusing to copy it`);
-  const catalog = loadCatalog();
+  const files = generate();
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, "index.html"), renderIndex(catalog));
-  writeFileSync(join(out, "404.html"), render404());
+  for (const [path, data] of files) {
+    const dest = join(out, path);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, data);
+  }
   for (const file of STATIC_FILES) copyFileSync(join("docs", file), join(out, file));
 }
 
