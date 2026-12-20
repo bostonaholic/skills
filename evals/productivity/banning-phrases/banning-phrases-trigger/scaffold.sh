@@ -16,6 +16,5 @@ it goes without saying
 obviously
 without further ado
 to be honest
-as you know
 ```
 EOF
