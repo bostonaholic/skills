@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Add, list and consolidate banned phrases with `banning-phrases`. [#299](https://github.com/bostonaholic/skills/pull/299)
+
 ## [0.146.1] - 2026-12-18
 
 ### Fixed
