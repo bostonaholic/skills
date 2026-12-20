@@ -1,0 +1,4 @@
+interface:
+  display_name: "Banning Phrases"
+  short_description: "Manage banned phrases and consolidate patterns"
+  default_prompt: "Use $banning-phrases to list my banned phrases."
