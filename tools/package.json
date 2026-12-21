@@ -2,8 +2,8 @@
   "name": "bostonaholic-skills-tools",
   "private": true,
   "devDependencies": {
-    "markdownlint-cli2": "0.24.2",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0"
+    "markdownlint-cli2": "0.25.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0"
   }
 }
