@@ -5,8 +5,8 @@
 /** The hosts whose session stores this script reads, keyed by host name. */
 export const HOSTS: Record<string, { kind: "file" | "sqlite"; depth?: number; suffixed?: boolean }>;
 
-/** A supported host's name, or null when this process is on neither. */
-export type HostName = "claude-code" | "codex" | "opencode";
+/** A supported host's name, or null when this process is on none. */
+export type HostName = "claude-code" | "codex" | "opencode" | "goose";
 
 /** One normalized record: an allowlisted span a skill may read. */
 export interface NormalizedRecord {
@@ -65,7 +65,7 @@ export interface ResolveOptions {
 export interface ResolveResult {
   ok: boolean;
   path?: string;
-  /** The resolved OpenCode session id. OpenCode results carry no `path`. */
+  /** The resolved SQLite session id. OpenCode and Goose results carry no `path`. */
   sessionId?: string | null;
   host?: HostName | null;
   /** "session-id" when the host named the session, "marker" otherwise. */
@@ -84,6 +84,17 @@ export interface ResolveResult {
 export interface ResolveOpencodeOptions {
   /** The OpenCode SQLite store path to read. */
   dbPath: string;
+  /** The unguessable run-cache path this run printed. Matched fixed-string. */
+  marker?: string;
+  /** Retry delay before the second scan, injectable so tests never sleep. */
+  retryDelayMs?: number;
+}
+
+export interface ResolveGooseOptions {
+  /** The Goose SQLite store path to read. */
+  dbPath: string;
+  /** The exported Goose session id, when present. Authoritative over `marker`. */
+  sessionId?: string | null;
   /** The unguessable run-cache path this run printed. Matched fixed-string. */
   marker?: string;
   /** Retry delay before the second scan, injectable so tests never sleep. */
@@ -126,6 +137,15 @@ export function openOpencodeDb(dbPath: string): unknown;
 export function resolveOpencodeSession(options: ResolveOpencodeOptions): ResolveResult;
 
 export function normalizeOpencode(options: {
+  dbPath: string;
+  sessionId: string;
+}): NormalizedTranscript;
+
+export function openGooseDb(dbPath: string): unknown;
+
+export function resolveGooseSession(options: ResolveGooseOptions): ResolveResult;
+
+export function normalizeGoose(options: {
   dbPath: string;
   sessionId: string;
 }): NormalizedTranscript;

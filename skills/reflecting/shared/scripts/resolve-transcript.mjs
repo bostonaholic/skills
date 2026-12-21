@@ -19,10 +19,11 @@
  * named failure, whose name is the first stderr line, followed by `tried:` and
  * `note:` lines.
  *
- * THREE HOSTS, ONE CONTRACT. Claude Code and Codex CLI each keep their own
- * session store in their own record format; OpenCode keeps its sessions in a
- * SQLite database. Every skill that reads a session reads the single
- * normalized shape this file emits, so a host is added here and nowhere else.
+ * EVERY HOST, ONE CONTRACT. Claude Code and Codex CLI each keep their own
+ * session store in their own record format; OpenCode and Goose keep their
+ * sessions in SQLite databases. Every skill that reads a session reads the
+ * single normalized shape this file emits, so a host is added here and nowhere
+ * else.
  *
  * CONDUCTOR IS NOT A HOST HERE. Conductor runs Claude Code, Codex, Cursor
  * Agent, or OpenCode inside a git worktree; the backend agent writes the
@@ -33,9 +34,9 @@
  * HOW THE SESSION IS IDENTIFIED, IN ORDER.
  *
  *  1. The id the host itself exported into this process (`CLAUDE_CODE_SESSION_ID`,
- *     `CODEX_THREAD_ID`). It names the transcript file directly, so resolution is
- *     a lookup rather than a search, and the file's own header is re-read to
- *     confirm the match.
+ *     `CODEX_THREAD_ID`, or `AGENT_SESSION_ID` under Goose). It names the
+ *     session directly, so resolution is a lookup rather than a search, and
+ *     file hosts re-read the file's own header to confirm the match.
  *  2. Failing that, the run cache's absolute path as a marker: the run printed
  *     it, so the host recorded it inline in this session's records and in no
  *     other file on disk. Only file NAMES come back from that search, so an
@@ -85,6 +86,7 @@ export const HOSTS = {
   "claude-code": { kind: "file", depth: 1, suffixed: false },
   codex: { kind: "file", depth: 3, suffixed: true },
   opencode: { kind: "sqlite" },
+  goose: { kind: "sqlite" },
 };
 
 /** Host injections that arrive as a Claude `type: "user"` record but are not prompts. */
@@ -186,6 +188,10 @@ export function detectHost(env) {
   // OpenCode exports no session id into the shell, so the candidate carries
   // none and resolution falls back to the run marker.
   if (environment.OPENCODE === "1") candidates.push({ host: "opencode", sessionId: null });
+  // Goose sets AGENT=goose and/or GOOSE_TERMINAL=1; AGENT_SESSION_ID names the
+  // session when exported, and resolution falls back to the marker otherwise.
+  const goose = environment.AGENT === "goose" || environment.GOOSE_TERMINAL === "1";
+  if (goose) candidates.push({ host: "goose", sessionId: environment.AGENT_SESSION_ID || null });
   return candidates;
 }
 
@@ -207,6 +213,13 @@ export function storeRootFor(host, env) {
   if (host === "opencode") {
     const dataHome = environment.XDG_DATA_HOME || join(home, ".local", "share");
     return environment.OPENCODE_DB || join(dataHome, "opencode", "opencode.db");
+  }
+  if (host === "goose") {
+    if (environment.GOOSE_PATH_ROOT) {
+      return join(environment.GOOSE_PATH_ROOT, "data", "sessions", "sessions.db");
+    }
+    const dataHome = environment.XDG_DATA_HOME || join(home, ".local", "share");
+    return join(dataHome, "goose", "sessions", "sessions.db");
   }
   return "";
 }
@@ -363,8 +376,11 @@ export function resolveTranscript(options) {
   }
   // An sqlite store delegates to its own resolver, which repeats the store-path
   // and empty-marker guards, so `resolveSession` and the CLI share one path.
-  if (HOSTS[host].kind === "sqlite") {
+  if (host === "opencode") {
     return resolveOpencodeSession({ dbPath: storeRoot, marker, retryDelayMs });
+  }
+  if (host === "goose") {
+    return resolveGooseSession({ dbPath: storeRoot, sessionId, marker, retryDelayMs });
   }
   if (!storeRoot || !existsSync(storeRoot)) {
     return { ok: false, failure: "no-session-store", tried: [String(storeRoot)] };
@@ -401,14 +417,18 @@ export function resolveTranscript(options) {
 }
 
 /**
- * True when `result` authoritatively carries this run's marker. A file result
- * is confirmed by searching its file, because a session id alone names the
- * session without proving the run reached it. An OpenCode result is confirmed
- * by construction: its resolution matched the marker across every childless
- * session before it accepted.
+ * True when `result` authoritatively carries this run's marker. A result
+ * resolved via `marker` is confirmed by construction: its resolution matched
+ * the marker before accepting. A session-id result (file or Goose SQLite) is
+ * confirmed by checking its own messages, because a session id alone names the
+ * session without proving this run reached it.
  */
-function carriesMarker(result, marker) {
-  if (result.host === "opencode") return true;
+function carriesMarker(result, marker, storeRootOf) {
+  if (!marker) return false;
+  if (result.via === "marker") return true;
+  if (result.host === "goose") {
+    return gooseSessionCarriesMarker(storeRootOf("goose"), result.sessionId, marker);
+  }
   if (!result.path) return false;
   return filesContaining([result.path], marker).length > 0;
 }
@@ -462,7 +482,7 @@ export function resolveSession(options) {
     };
   }
 
-  const confirmed = () => found.filter(({ result }) => carriesMarker(result, marker));
+  const confirmed = () => found.filter(({ result }) => carriesMarker(result, marker, storeRootOf));
   let carrying = confirmed();
   if (carrying.length === 0) {
     // The marker reaches a transcript only once the host has flushed the record
@@ -475,7 +495,7 @@ export function resolveSession(options) {
     const pick = carrying[0];
     return {
       ...pick.result,
-      via: pick.result.host === "opencode" ? "marker" : "session-id+marker",
+      via: pick.result.via === "marker" ? "marker" : "session-id+marker",
     };
   }
   return {
@@ -794,10 +814,15 @@ function requireNodeSqlite() {
   }
 }
 
-/** Open the OpenCode store read-only. The caller closes it. */
-export function openOpencodeDb(dbPath) {
+/** Open a SQLite session store read-only. The caller closes it. */
+function openSqliteDb(dbPath) {
   const { DatabaseSync } = requireNodeSqlite();
   return new DatabaseSync(dbPath, { readOnly: true });
+}
+
+/** Open the OpenCode store read-only. The caller closes it. */
+export function openOpencodeDb(dbPath) {
+  return openSqliteDb(dbPath);
 }
 
 /**
@@ -805,15 +830,15 @@ export function openOpencodeDb(dbPath) {
  * SQLite schema is undocumented, so a missing column must fail by name rather
  * than let a query read wrong rows or an empty result.
  */
-function assertOpencodeSchema(db) {
+function assertSqliteSchema(db, hostName, requiredColumns) {
   const tables = new Set(
     db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
       .all()
       .map((row) => row.name),
   );
-  for (const [table, columns] of Object.entries(OPENCODE_REQUIRED_COLUMNS)) {
-    if (!tables.has(table)) throw new Error(`opencode store has no ${table} table`);
+  for (const [table, columns] of Object.entries(requiredColumns)) {
+    if (!tables.has(table)) throw new Error(`${hostName} store has no ${table} table`);
     const present = new Set(
       db
         .prepare(`PRAGMA table_info(${table})`)
@@ -821,9 +846,14 @@ function assertOpencodeSchema(db) {
         .map((row) => row.name),
     );
     for (const column of columns) {
-      if (!present.has(column)) throw new Error(`opencode ${table} table has no ${column} column`);
+      if (!present.has(column))
+        throw new Error(`${hostName} ${table} table has no ${column} column`);
     }
   }
+}
+
+function assertOpencodeSchema(db) {
+  assertSqliteSchema(db, "opencode", OPENCODE_REQUIRED_COLUMNS);
 }
 
 /** Childless sessions whose parts carry `marker`, fixed-string, sorted for determinism. */
@@ -908,7 +938,7 @@ export function resolveOpencodeSession(options) {
 }
 
 /** `text` as parsed JSON, or undefined when it is not JSON. */
-function parseOpencodeJson(text) {
+function parseSqliteJson(text) {
   try {
     return JSON.parse(text);
   } catch {
@@ -932,7 +962,7 @@ export function normalizeOpencode({ dbPath, sessionId }) {
       .all(sessionId);
 
     for (const message of messages) {
-      const messageData = parseOpencodeJson(message.data);
+      const messageData = parseSqliteJson(message.data);
       if (messageData === undefined) {
         malformedLines++;
         continue;
@@ -948,7 +978,7 @@ export function normalizeOpencode({ dbPath, sessionId }) {
         .all(message.id);
       const kept = [];
       for (const part of parts) {
-        const partData = parseOpencodeJson(part.data);
+        const partData = parseSqliteJson(part.data);
         if (partData === undefined) {
           malformedLines++;
           continue;
@@ -985,6 +1015,288 @@ export function normalizeOpencode({ dbPath, sessionId }) {
     malformedLines,
     unrecognizedRecords: 0,
     priorHistory: null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Goose (SQLite) host. Like OpenCode, the store is a live WAL database; this
+// file opens it read-only and never writes to it.
+// ---------------------------------------------------------------------------
+
+/** Every table and column Goose resolution or normalization reads. */
+const GOOSE_REQUIRED_COLUMNS = {
+  sessions: ["id", "parent_session_id"],
+  messages: ["id", "session_id", "role", "content_json", "created_timestamp", "metadata_json"],
+};
+
+/** Open the Goose store read-only. The caller closes it. */
+export function openGooseDb(dbPath) {
+  return openSqliteDb(dbPath);
+}
+
+/** Top-level Goose sessions whose messages carry `marker`, fixed-string, sorted. */
+function matchingGooseSessions(db, marker) {
+  const rows = db
+    .prepare(
+      "SELECT DISTINCT m.session_id AS sessionId FROM messages m JOIN sessions s ON s.id = m.session_id " +
+        "WHERE s.parent_session_id IS NULL AND instr(m.content_json, ?) > 0",
+    )
+    .all(marker);
+  return rows.map((row) => String(row.sessionId)).sort();
+}
+
+/** True when `sessionId`'s messages in `dbPath` carry `marker`. */
+function gooseSessionCarriesMarker(dbPath, sessionId, marker) {
+  if (!dbPath || !sessionId || !marker || !existsSync(dbPath)) return false;
+  let db;
+  try {
+    db = openGooseDb(dbPath);
+    const row = db
+      .prepare(
+        "SELECT 1 AS hit FROM messages WHERE session_id = ? AND instr(content_json, ?) > 0 LIMIT 1",
+      )
+      .get(sessionId, marker);
+    return row !== undefined;
+  } catch {
+    return false;
+  } finally {
+    try {
+      db?.close();
+    } catch {
+      // A close failure changes nothing after the read is done.
+    }
+  }
+}
+
+/**
+ * One Goose session by exported `AGENT_SESSION_ID` or by run marker, or a
+ * named failure. When `sessionId` is present it is authoritative: a missing
+ * row fails with `no-match` rather than guessing by marker.
+ */
+export function resolveGooseSession(options) {
+  const { dbPath, sessionId, marker, retryDelayMs } = options ?? {};
+
+  if (sessionId && !SESSION_ID_PATTERN.test(String(sessionId))) {
+    return { ok: false, host: "goose", failure: "invalid-session-id", tried: [String(sessionId)] };
+  }
+  if (!dbPath || !existsSync(dbPath)) {
+    return {
+      ok: false,
+      host: "goose",
+      failure: "no-session-store",
+      tried: [String(dbPath ?? "")],
+    };
+  }
+  if (!sessionId && !marker) {
+    return {
+      ok: false,
+      host: "goose",
+      failure: "no-match",
+      tried: ["no session id and no marker"],
+    };
+  }
+
+  let db;
+  try {
+    db = openGooseDb(dbPath);
+  } catch (error) {
+    const failure =
+      error instanceof SqliteUnavailableError ? "sqlite-unavailable" : "unreadable-session-store";
+    return { ok: false, host: "goose", failure, tried: [String(dbPath)] };
+  }
+
+  try {
+    assertSqliteSchema(db, "goose", GOOSE_REQUIRED_COLUMNS);
+
+    if (sessionId) {
+      const findSession = () => db.prepare("SELECT id FROM sessions WHERE id = ?").get(sessionId);
+      let row = findSession();
+      if (!row) {
+        sleepSync(retryDelayMs ?? DEFAULT_RETRY_DELAY_MS);
+        row = findSession();
+      }
+      if (!row) {
+        return {
+          ok: false,
+          host: "goose",
+          failure: "no-match",
+          tried: [`${dbPath}#${sessionId}`],
+          via: "session-id",
+        };
+      }
+      return { ok: true, host: "goose", sessionId: String(row.id), via: "session-id" };
+    }
+
+    let matches = matchingGooseSessions(db, marker);
+    if (matches.length === 0) {
+      sleepSync(retryDelayMs ?? DEFAULT_RETRY_DELAY_MS);
+      matches = matchingGooseSessions(db, marker);
+    }
+    if (matches.length === 0) {
+      return {
+        ok: false,
+        host: "goose",
+        failure: "no-match",
+        tried: [String(dbPath)],
+        via: "marker",
+      };
+    }
+    if (matches.length > 1) {
+      return {
+        ok: false,
+        host: "goose",
+        failure: "ambiguous-session",
+        tried: matches,
+        via: "marker",
+      };
+    }
+    const [matchedId] = matches;
+    if (!SESSION_ID_PATTERN.test(matchedId)) {
+      return {
+        ok: false,
+        host: "goose",
+        failure: "unreadable-session-store",
+        tried: [matchedId],
+      };
+    }
+    return { ok: true, host: "goose", sessionId: matchedId, via: "marker" };
+  } catch {
+    return {
+      ok: false,
+      host: "goose",
+      failure: "unreadable-session-store",
+      tried: [String(dbPath)],
+    };
+  } finally {
+    try {
+      db.close();
+    } catch {
+      // A close failure changes nothing after the read is done.
+    }
+  }
+}
+
+/** Text payload of a Goose `toolResponse` content item. */
+function gooseToolResponseText(item) {
+  const toolResult = item?.toolResult;
+  if (!toolResult || typeof toolResult !== "object") return "";
+  if (toolResult.status === "error") {
+    return typeof toolResult.error === "string" ? toolResult.error : jsonOrEmpty(toolResult.error);
+  }
+  const value = toolResult.value;
+  if (typeof value === "string") return value;
+  if (Array.isArray(value?.content)) {
+    return value.content
+      .map(blockText)
+      .filter((text) => text !== "")
+      .join("\n");
+  }
+  return jsonOrEmpty(value);
+}
+
+/**
+ * One Goose session mapped into the shared `{ type, isUserTurn, text }` record
+ * shape. Messages are ordered by `created_timestamp, id`. Non-user-visible
+ * records (compaction summaries, turn-context injections) stay readable with
+ * `isUserTurn: false`; pre-compaction turns (`userVisible: true, agentVisible:
+ * false`) keep `isUserTurn: true`.
+ */
+export function normalizeGoose({ dbPath, sessionId }) {
+  const db = openGooseDb(dbPath);
+  const droppedByType = {};
+  let malformedLines = 0;
+  let priorHistory = null;
+  const records = [];
+
+  try {
+    const sessionRow = db
+      .prepare("SELECT parent_session_id AS parentSessionId FROM sessions WHERE id = ?")
+      .get(sessionId);
+    if (typeof sessionRow?.parentSessionId === "string" && sessionRow.parentSessionId) {
+      priorHistory = sessionRow.parentSessionId;
+    }
+
+    const messages = db
+      .prepare(
+        "SELECT id, role, content_json AS contentJson, metadata_json AS metadataJson " +
+          "FROM messages WHERE session_id = ? ORDER BY created_timestamp, id",
+      )
+      .all(sessionId);
+
+    for (const message of messages) {
+      const role = typeof message.role === "string" ? message.role : "unknown";
+      if (role !== "user" && role !== "assistant") {
+        droppedByType[`message:${role}`] = (droppedByType[`message:${role}`] ?? 0) + 1;
+        continue;
+      }
+
+      const content = parseSqliteJson(message.contentJson);
+      if (!Array.isArray(content)) {
+        malformedLines++;
+        continue;
+      }
+      if (content.length === 0) {
+        droppedByType["message:empty"] = (droppedByType["message:empty"] ?? 0) + 1;
+        continue;
+      }
+
+      const metadata =
+        typeof message.metadataJson === "string" && message.metadataJson.trim() !== ""
+          ? parseSqliteJson(message.metadataJson)
+          : null;
+
+      const kept = [];
+      let hasToolResponse = false;
+      for (const item of content) {
+        const type = typeof item?.type === "string" ? item.type : "unknown";
+        if (type === "text") {
+          if (typeof item.text === "string") kept.push(item.text);
+          continue;
+        }
+        if (type === "toolRequest") {
+          const toolCall = item.toolCall;
+          const name = toolCall?.value?.name ?? item.name;
+          const invocation =
+            toolCall?.status === "error"
+              ? toolCall.error
+              : (toolCall?.value?.arguments ?? item.arguments);
+          kept.push(toolUseText(name, invocation));
+          continue;
+        }
+        if (type === "toolResponse") {
+          hasToolResponse = true;
+          kept.push(gooseToolResponseText(item));
+          continue;
+        }
+        droppedByType[`content:${type}`] = (droppedByType[`content:${type}`] ?? 0) + 1;
+      }
+
+      if (kept.length === 0) continue;
+
+      const text = kept.join("\n");
+      const userTurn =
+        role === "user" &&
+        !hasToolResponse &&
+        metadata?.userVisible !== false &&
+        text.trim() !== "" &&
+        !CLAUDE_INJECTION_TAGS.some((tag) => text.includes(tag));
+      records.push({ type: role, isUserTurn: userTurn, text });
+    }
+  } finally {
+    try {
+      db.close();
+    } catch {
+      // A close failure changes nothing after the read is done.
+    }
+  }
+
+  return {
+    records,
+    format: "goose",
+    droppedByType,
+    malformedLines,
+    unrecognizedRecords: 0,
+    priorHistory,
   };
 }
 
@@ -1030,15 +1342,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
 
   const FAILURE_NOTES = {
     "unsupported-host":
-      "this script reads Claude Code, Codex, and OpenCode session stores; Conductor is supported through whichever of those it runs, and its Cursor Agent backend is not",
+      "this script reads Claude Code, Codex, OpenCode, and Goose session stores; Conductor is supported through whichever of those it runs, and its Cursor Agent backend is not",
     "ambiguous-host":
       "two agents' session variables are set in one process and the marker settled neither transcript",
     "ambiguous-session":
-      "more than one childless OpenCode session carries this run's marker, so the run cannot tell which session is its own",
+      "more than one top-level session carries this run's marker, so the run cannot tell which session is its own",
     "sqlite-unavailable":
-      "this runtime cannot load the built-in node:sqlite module that reads the OpenCode store",
+      "this runtime cannot load the built-in node:sqlite module that reads SQLite session stores",
     "unreadable-session-store":
-      "the OpenCode store lacks a required table or column, or a read of it failed",
+      "the SQLite session store lacks a required table or column, or a read of it failed",
     "unsupported-format": "the resolved file holds no records a supported host writes",
     "unreadable-transcript": "the transcript file is missing, a directory, or not readable",
     "unwritable-run-cache": "the normalized output could not be written into the run cache",
@@ -1067,17 +1379,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
         });
   if (!resolved.ok) fail(resolved.failure, resolved.tried, FAILURE_NOTES[resolved.failure]);
 
-  // `bytes` is always UTF-8 bytes. A file host counts the raw transcript; OpenCode
-  // counts the normalized text it kept, because its database holds every session
-  // and its file size says nothing about this one. The two are per-host signals,
-  // never compared across hosts.
+  // `bytes` is always UTF-8 bytes. A file host counts the raw transcript; an
+  // SQLite host counts the normalized text it kept, because its database holds
+  // every session and its file size says nothing about this one. The two are
+  // per-host signals, never compared across hosts.
   let normalized;
   let transcriptLabel;
   let bytes;
-  if (resolved.host === "opencode") {
-    const dbPath = storeOverride || storeRootFor("opencode", process.env);
+  if (resolved.host === "opencode" || resolved.host === "goose") {
+    const dbPath = storeOverride || storeRootFor(resolved.host, process.env);
+    const normalizeDb = resolved.host === "opencode" ? normalizeOpencode : normalizeGoose;
     try {
-      normalized = normalizeOpencode({ dbPath, sessionId: resolved.sessionId });
+      normalized = normalizeDb({ dbPath, sessionId: resolved.sessionId });
     } catch {
       fail("unreadable-session-store", [dbPath], FAILURE_NOTES["unreadable-session-store"]);
     }

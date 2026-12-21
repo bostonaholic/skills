@@ -4,7 +4,7 @@
 // refuse a repo.txt that is not owner/name, pass every value to gh by file or
 // argument, and count a failed or URL-less create as unfiled; list-sessions.mjs
 // must list only this repository's sessions, newest first, without the current
-// one, and fail by name on an unknown host or an OpenCode store.
+// one, and fail by name on an unknown host or an SQLite store.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -353,12 +353,13 @@ test("list-sessions.mjs prints found: 0 for a repo with no sessions", (t) => {
   assert.doesNotMatch(result.stdout, /^session: /m);
 });
 
-test("list-sessions.mjs fails by name on an unknown, ambiguous, or OpenCode host", (t) => {
+test("list-sessions.mjs fails by name on an unknown, ambiguous, or SQLite host", (t) => {
   const dir = scratch(t);
   const cases = [
     [{}, "unsupported-host"],
     [{ CLAUDE_CODE_SESSION_ID: CURRENT, CODEX_THREAD_ID: OLD }, "ambiguous-host"],
     [{ OPENCODE: "1", XDG_DATA_HOME: dir }, "unsupported-store"],
+    [{ AGENT: "goose", GOOSE_PATH_ROOT: dir }, "unsupported-store"],
     [{ CLAUDECODE: "1", CLAUDE_CONFIG_DIR: dir }, "no-session-id"],
     [{ CLAUDE_CODE_SESSION_ID: CURRENT, CLAUDE_CONFIG_DIR: join(dir, "x") }, "no-session-store"],
   ];

@@ -26,7 +26,7 @@ node "<skill-dir>/shared/scripts/resolve-transcript.mjs" "<the printed run cache
 
 Substitute `<skill-dir>` with this skill's own directory. Never interpolate a host variable into it: `${CLAUDE_PLUGIN_ROOT}` exists on Claude Code alone, so a command carrying it breaks on every other host.
 
-The script writes `transcript.jsonl` into the run cache and prints `key: value` count lines. It reads the store of the host running this session: Claude Code, Codex, or OpenCode. A Conductor session resolves as whichever of those it runs. It identifies the session by the id the host exported, or, where the host exports none, by a fixed-string search for the marker. It never takes the newest file, guesses from the working directory, or picks among candidates.
+The script writes `transcript.jsonl` into the run cache and prints `key: value` count lines. It reads the store of the host running this session: Claude Code, Codex, OpenCode, or Goose. A Conductor session resolves as whichever of those it runs. It identifies the session by the id the host exported, or, where the host exports none, by a fixed-string search for the marker. It never takes the newest file, guesses from the working directory, or picks among candidates.
 
 A named failure (exit 1, the name on the first stderr line, then `tried:` and `note:` lines) stops the run; report each line. Report the printed counts with the sources, and any prior history the file does not carry: a Codex thread forked from another one leaves its earlier turns in the parent's file, which this run does not read.
 
