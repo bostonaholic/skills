@@ -22,7 +22,8 @@
  * `resolve-transcript.mjs <run-cache> --file <path>`.
  *
  * Named failures: unsupported-host, ambiguous-host, unsupported-store
- * (OpenCode), no-session-id, no-session-store, no-repo-root.
+ * (SQLite stores such as OpenCode and Goose), no-session-id, no-session-store,
+ * no-repo-root.
  *
  * Exit codes: 0 when the store was listed, even with no sessions found; 1 on a
  * usage error or a named failure, whose name is the first stderr line, followed
@@ -142,7 +143,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     fail(
       "unsupported-store",
       [storeRootFor(host, process.env)],
-      "OpenCode keeps past sessions in SQLite, which this script does not list",
+      "this host keeps past sessions in SQLite, which this script does not list",
     );
   }
 

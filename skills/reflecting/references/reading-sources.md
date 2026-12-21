@@ -31,8 +31,8 @@ and never widen a source past what the prompt asked.
   `node "<skill-dir>/scripts/list-sessions.mjs" "$(git rev-parse --show-toplevel)" <count>`
   with the count the prompt asked for. Report its `found:` count with the
   sources. A named failure (exit 1, the name on the first stderr line) leaves
-  past sessions unread; report the name and its `note:` line, and say OpenCode's
-  SQLite store is not read when the name is `unsupported-store`. Normalize each
+  past sessions unread; report the name and its `note:` line, and say the
+  host's SQLite store is not read when the name is `unsupported-store`. Normalize each
   `session:` path with the `--file` form in
   [session transcripts](shared/session-transcripts.md), which writes
   `sources/<name>.jsonl` and prints the same counts as above. A named failure
