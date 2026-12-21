@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `reflecting` and `writing-playbooks` resolve and normalize Goose SQLite session transcripts (`sessions.db`) via `AGENT_SESSION_ID` or marker fallback, keeping non-user-visible records readable with `isUserTurn: false`. [#301](https://github.com/bostonaholic/skills/pull/301)
+
 ## [0.146.1] - 2026-12-18
 
 ### Fixed
