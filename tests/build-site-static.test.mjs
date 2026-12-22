@@ -59,7 +59,7 @@ function buildFixture(t, { files, outsideFiles, links }) {
 
 test("build-site exits 1 naming a symlinked static file and publishes nothing", (t) => {
   const { run, out } = buildFixture(t, {
-    files: { "docs/CNAME": "example.invalid\n", "docs/copy-code.js": "" },
+    files: { "docs/CNAME": "example.invalid\n", "docs/site.js": "" },
     outsideFiles: { "outside.css": "body { color: red; }\n" },
     links: { "docs/style.css": "outside.css" },
   });
@@ -73,7 +73,7 @@ test("build-site exits 1 naming a static file under a symlinked docs/ and publis
     files: {},
     outsideFiles: {
       "docs/CNAME": "example.invalid\n",
-      "docs/copy-code.js": "",
+      "docs/site.js": "",
       "docs/style.css": "body { color: red; }\n",
     },
     links: { docs: "docs" },

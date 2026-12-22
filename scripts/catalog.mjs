@@ -39,7 +39,7 @@ const SAY_PHRASE = /\bUse when the user says "([^"]+)"/;
 // A problem with the repository's input files. The CLIs report its message and exit 1.
 export class CatalogError extends Error {}
 
-function lsFiles(pathspec) {
+export function lsFiles(pathspec) {
   return execFileSync("git", ["ls-files", "-z", "--", pathspec], { encoding: "utf8" })
     .split("\0")
     .filter(Boolean);
@@ -107,10 +107,10 @@ export function isIncubating(frontmatter) {
   return metadataValue(frontmatter, "status") === "incubating";
 }
 
-function calls(dir, skillNames) {
+function calls(dir, skillNames, markdownFiles) {
   const called = new Set();
-  for (const path of lsFiles(dir)) {
-    if (!path.endsWith(".md")) continue;
+  for (const path of markdownFiles) {
+    if (!path.startsWith(dir + "/")) continue;
     for (const [, name] of readFileSync(path, "utf8").matchAll(SKILL_CALL)) {
       if (name !== basename(dir) && skillNames.has(name)) called.add(name);
     }
@@ -118,7 +118,7 @@ function calls(dir, skillNames) {
   return [...called].sort();
 }
 
-function loadSkill(path, skillNames, errors) {
+function loadSkill(path, skillNames, errors, markdownFiles) {
   const dir = dirname(path);
   const directoryName = basename(dir);
   const frontmatter = readFileSync(path, "utf8").match(FRONTMATTER)?.[1];
@@ -151,13 +151,14 @@ function loadSkill(path, skillNames, errors) {
     userInvoked,
     modelOnly: scalar(frontmatter, "user-invocable") === "false",
     say,
-    calls: calls(dir, skillNames),
+    calls: calls(dir, skillNames, markdownFiles),
   };
 }
 
 // Returns the tracked skills sorted by name. Throws CatalogError naming every bad SKILL.md.
 export function loadCatalog() {
-  const paths = lsFiles("skills/*/SKILL.md").filter((path) => {
+  const markdownFiles = lsFiles("skills/*.md");
+  const paths = markdownFiles.filter((path) => {
     if (!SKILL_ENTRY.test(path)) return false;
     const frontmatter = readFileSync(path, "utf8").match(FRONTMATTER)?.[1] ?? "";
     return !isIncubating(frontmatter);
@@ -169,12 +170,21 @@ export function loadCatalog() {
     if (skillNames.has(name)) errors.push(`${path}: duplicate skill name "${name}"`);
     skillNames.add(name);
   }
-  const skills = paths.map((path) => loadSkill(path, skillNames, errors));
+  const skills = paths.map((path) => loadSkill(path, skillNames, errors, markdownFiles));
   if (errors.length) throw new CatalogError(errors.join("\n"));
   return skills.sort((a, b) => (a.name < b.name ? -1 : 1));
 }
 
-function invokedBy(skill, called) {
+export function invocation(skill) {
+  return {
+    command: skill.modelOnly
+      ? ""
+      : ["/" + skill.name, skill.argumentHint].filter(Boolean).join(" "),
+    phrase: skill.userInvoked ? "" : skill.say,
+  };
+}
+
+export function invokedBy(skill, called) {
   return [
     !skill.modelOnly && "user",
     !skill.userInvoked && "model",
