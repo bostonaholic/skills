@@ -30,9 +30,12 @@ against the diff.
 - **addressed:** the change itself removes the concern.
 - **answered:** a reply engages the concern's substance, and the argument
   holds when checked against the code. A reason to decline that the code
-  bears out is answered with no change. "Fixed" with no matching change is
-  not answered; a reply that restates the comment or says "resolved" carries
-  no argument.
+  bears out is answered with no change. A reply that cites seed, config,
+  flag, or companion-repo constraints you can confirm in the repository
+  counts as code evidence; when it cites live operational state you cannot
+  inspect from the repository, leave it pending rather than rejecting
+  without contradiction. "Fixed" with no matching change is not answered; a
+  reply that restates the comment or says "resolved" carries no argument.
 - **pending:** nothing yet meets the concern, and nothing contradicts it. A
   promise or deferral with no reason the code supports stays pending.
   Pending is the verdict after the reply is weighed, never a substitute for

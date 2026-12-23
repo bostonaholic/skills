@@ -89,6 +89,41 @@ guessed range. Take done criteria from the plan file, issue references, or
 commit messages the branch carries; with none, review on correctness and
 quality.
 
+- **Verify reachability and empirical evidence before blocking.** Before
+  raising `issue (blocking)`, check reachability against real callers,
+  seeds, config, feature flags, framework or runtime behavior, and existing
+  decision records (ADRs, design docs, or formal specs). Unverified runtime
+  or framework speculation, or a failure reproduced only in a standalone
+  synthetic harness that diverges from the application, is never
+  `issue (blocking)`: verify it empirically against the real code path, or
+  drop it or record an open question. Open an inline finding only when it
+  asks for a change in this diff; context notes that ask for no change
+  belong in `### Summary`, if anywhere.
+- **Fast paths, caches, batching, and optimizations preserve baseline
+  semantics.** When the diff replaces or short-circuits a path with a cache,
+  batch, freshness skip, incremental projection, or rewritten query, verify
+  equivalence against the baseline: invalidation across multi-save
+  transactions, resets, and deletes or tombstones; implicit side effects or
+  lazy backfills the skip suppresses; cache capacity against the working
+  set; edge values (`nil`, empty sets, lone surrogates); and that the new
+  path avoids the work it claims to eliminate (no double hydration or
+  full-table scan).
+- **External writes, async boundaries, and fail-open error paths.** Walk
+  every external write, retry, `await`, and async handoff for ambiguous
+  outcomes (timeout, lost acknowledgement, or crash between side effect and
+  receipt or cursor update without write-ahead intent or reconciliation),
+  stale preconditions across `await` or queue waits, use-after-dispose
+  callbacks, and out-of-order parallel completion. Check missing, unready,
+  malformed, and error states: an authorization, revocation, or safety check
+  that fails open (coerces missing data to valid or zero, skips enforcement
+  while unready, or wraps a separate verification call inside an over-broad
+  rescue) is `issue (blocking)`.
+- **Check docs, runbooks, and comments against the code.** Apply the
+  [docs and code rules](shared/docs-vs-code.md) to every doc, runbook,
+  schema or OpenAPI spec, and comment the diff adds or edits: verify flag
+  polarities, defaults, exceptions, cursor keys, timeouts, and invariants
+  directly against the implementation. When the diff removes or renames a
+  symbol, search docs and skill files for stale references.
 - **Every rule reaches every surface.** When the changed code or prose has
   more than one way in (two entry modes, a path documented as usable alone,
   a split across turns or processes), check that each new rule holds on
@@ -168,10 +203,20 @@ Walk every changed test file against the [testing rules](shared/testing.md).
   bar does not keep is `issue (blocking): Test Value — <class>` on first
   occurrence. A diff with no test changes gets no value finding. When a
   style flag and a value flag hit one test, the value flag sets severity.
+- **Coverage of new behavior:** check that each new production guard,
+  branch, fast path, or bug fix has a test at the real boundary that fails
+  when that logic is removed or inverted (`Prove a coverage gap by mutation`
+  in [testing rules](shared/testing.md)). Watch for assertions placed
+  outside measured blocks, stubs that force a single branch, tests
+  exercising dead or test-only helpers instead of the production seam, and
+  simulated DOM or OS environments hiding real browser or platform defects.
+  A missing or unfalsifiable test for new blocking logic is
+  `issue (blocking)`.
 - **Locked tests:** a test is locked when a plan file the branch's commits
   cite lists it as an acceptance test. A value flag on a locked test is
   `suggestion (non-blocking): Test Value — locked acceptance test`, because
-  the change under review cannot edit it.
+  the change under review cannot edit it. Do not raise comment or style
+  nitpicks on a locked test file.
 - **Removed tests:** removing a base-branch test whose covered behavior
   remains is `issue (blocking)` when the commit body lacks the
   [removal evidence](shared/testing.md#removal-evidence) fields. The fix
