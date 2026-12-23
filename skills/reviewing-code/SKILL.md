@@ -41,8 +41,9 @@ metadata:
 ## Post
 
 - Post when the target is a pull request, or a branch whose head has an open pull request. Post without asking the user.
+- Before posting, check the pull request's live state and head (`gh pr view <n> --json state,headRefOid`). If the pull request is `MERGED` or `CLOSED`, post nothing and say why in the summary. If `headRefOid` moved past the reviewed SHA, do not post stale findings against the old commit: re-check against the new head, or stop and report that the head moved.
 - Post one review on the reviewed head SHA from `### Checks`, with the verdict as its event: `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`. With `gh`: `gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `commit_id`, `event`, `body`, and `comments`.
-- Each finding whose `file:line` falls in the diff becomes an inline comment on that line, its body the finding verbatim. The review body is the report's `### Summary`, every `Not judged:` line from `### Checks`, and every finding that cannot anchor to a diff line.
+- Each finding whose `file:line` falls in the diff becomes an inline comment on that line, its body the finding verbatim. Skip opening a duplicate inline comment when an open review thread on the pull request already raises the same defect. The review body is the report's `### Summary`, every `Not judged:` line from `### Checks`, and every finding that cannot anchor to a diff line.
 - On a re-review, post inline only findings that are new this round; the body lists each earlier finding still open.
 - GitHub rejects `APPROVE` and `REQUEST_CHANGES` on the viewer's own pull request. There, post `COMMENT` and keep the verdict word in the body.
 - When the post fails, fix the cause it names once (move a rejected comment into the body) and retry. When the retry fails, print the full report and the error.

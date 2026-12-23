@@ -59,10 +59,15 @@ middleware.
 Categories guide attention, not eligibility. Give each finding the closest:
 
 - input validation: SQL, NoSQL, command, template, and XXE injection, path
-  traversal, server-side request forgery (SSRF), and untrusted data in CI
-  workflow commands.
+  traversal, server-side request forgery (SSRF), untrusted data in CI
+  workflow commands, cross-boundary parser or normalization mismatches where
+  a validator and executor disagree on the same input, and spoofable markers
+  parsed from untrusted text or rendered output.
 - authentication and authorization: bypass, privilege escalation, session
-  and JWT flaws, authorization logic, and an accepted default credential.
+  and JWT flaws, authorization logic, fail-open authorization or revocation
+  checks when state is missing, unready, or errors, trust-tier cache
+  contamination (storing unverified or header-attested items in a verified
+  cache), and an accepted default credential.
 - crypto and secrets: committed credentials, weak algorithms, weak
   randomness for security values, certificate validation bypass, and key
   storage.

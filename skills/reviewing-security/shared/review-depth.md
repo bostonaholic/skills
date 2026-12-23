@@ -17,6 +17,7 @@ Size each change before you read past its diff, and let the result set the least
   - A contract is a symbol's signature, the meaning or shape of what it returns or stores, the errors it raises, or its side effects. A config key, schema, route, flag, or file format is a contract for its readers. So is a value that other code compares, parses, or looks up.
   - A change to literal text that dependents only display, log, or return as text, such as a corrected spelling in a message or label, changes no contract. Code that imports the changed symbol for that text is not in the blast radius.
   - Search for each changed name, and read each hit far enough to see what it relies on. "none outside the diff" is a complete answer.
+  - When a changed or silenced contract has known consumers in another repository you cannot search, record blast radius as `unknown (external consumer: <repo or interface>)`, which raises the tier and needs a `Not judged:` line for the unread consumer.
 - Impact is the worst place a defect can reach. `developers` covers docs, comments, tests, and dev tooling. `program` covers the program's own behavior. `external` covers persisted data, access control, secrets, and other systems or published consumers.
 - A risk signal holds when the change does one of these:
   - touches access control: authentication, authorization, sessions, permissions, or roles.
@@ -27,7 +28,8 @@ Size each change before you read past its diff, and let the result set the least
   - changes a published interface.
   - changes CI, build, release, or deploy files, or a dependency.
   - removes or weakens a guard, check, limit, retry, timeout, or error handler, or deletes or loosens a test assertion.
-  - changes concurrency: locks, transactions, async ordering, or caches.
+  - changes concurrency: locks, transactions, retries, timeouts, or async ordering.
+  - adds or changes a cache, fast path, batching optimization, freshness skip, or rewritten query.
   - has `external` impact.
 
 ## Tiers
