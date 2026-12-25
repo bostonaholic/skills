@@ -1,7 +1,7 @@
 # CI rerun
 
 Read this under the `CI rerun` or `CI fix` grant, after the cycle's CI report
-and before any CI fix.
+and before any CI fix. Resolve the links below from this skill's directory.
 
 A rerun pushes nothing but spends CI time, so only a known runner or network
 fault qualifies. A red test is never re-run, flaky or not: a rerun that turns

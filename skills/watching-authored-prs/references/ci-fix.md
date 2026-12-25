@@ -1,6 +1,7 @@
 # CI fix
 
-Read this only under the `CI fix` grant, after the cycle's CI report.
+Read this only under the `CI fix` grant, after the cycle's CI report. Resolve
+the links below from this skill's directory.
 
 ## Preconditions
 
