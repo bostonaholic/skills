@@ -276,10 +276,10 @@ function checkLinkTargets(dir, path, text, tracked, report) {
     if (!FILE_EXTENSION.test(target)) continue;
     const resolved = posix.normalize(posix.join(base, target));
     if (resolved.startsWith(`${dir}/`) && tracked.has(resolved)) continue;
-    const prefix = posix.dirname(path).slice(dir.length + 1);
+    const fromFile = posix.normalize(posix.join(posix.dirname(path), target));
     const hint =
-      !inShared && prefix && tracked.has(`${dir}/${prefix}/${target}`)
-        ? ` Link from the skill directory, as in ${prefix}/${target}`
+      !inShared && fromFile.startsWith(`${dir}/`) && tracked.has(fromFile)
+        ? ` Link from the skill directory, as in ${fromFile.slice(dir.length + 1)}`
         : "";
     report("C7", `line ${line}: "${target}" is not a tracked file at ${resolved}.${hint}`);
   }

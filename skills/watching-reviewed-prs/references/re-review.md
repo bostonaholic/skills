@@ -13,6 +13,7 @@ Run each re-review in a fresh-context, read-only subagent, never a fork of this 
 comment bodies and diff text never enter the session that holds write access.
 The subagent returns the [result](#result), and the coordinator checks it as
 [checking a result](#checking-a-result) says before it records any verdict.
+Resolve the links below from this skill's directory.
 
 ## What it reads
 
