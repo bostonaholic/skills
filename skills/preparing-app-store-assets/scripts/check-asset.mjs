@@ -12,7 +12,7 @@
  * Prints one JSON object on stdout.
  * Exit 0: every check passed.
  * Exit 1: one or more checks failed, listed in `failures`.
- * Exit 2: bad usage, unreadable/unsupported file, or missing `ffprobe` for `--video`.
+ * Exit 2: bad usage, unreadable/unsupported file, or missing/failed `ffprobe` for `--video`.
  */
 
 import { spawnSync } from "node:child_process";
@@ -26,12 +26,30 @@ const DOC_PATH = fileURLToPath(new URL("../SKILL.md", import.meta.url));
 const APPLE_MAX_BYTES = 500 * 1024 * 1024;
 // Aspect ratio tolerance accounts for integer pixel rounding on 3:2, 16:9, and 9:16 assets.
 const ASPECT_TOLERANCE = 0.005;
-// Floating-point tolerance on frame rate and duration checks from ffprobe metadata.
-const FPS_EPSILON = 0.05;
+// Frame-rate tolerance covers NTSC 29.97 / 59.94 fps (60000/1001 delta 0.0599) against 30/60 targets.
+const FPS_EPSILON = 0.08;
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+// PNG IHDR chunk data is always 13 bytes per the PNG specification.
+const PNG_IHDR_LENGTH = 13;
 // PNG IHDR color types carrying an alpha channel: 4 (grayscale + alpha), 6 (RGBA).
 const PNG_ALPHA_TYPES = new Set([4, 6]);
+// JPEG SOF component count for RGB/YCbCr 3-channel color (1 = grayscale, 4 = CMYK).
+const JPEG_RGB_COMPONENTS = 3;
+
+// Apple App Preview accepted video and audio codecs (H.264 + AAC, or ProRes 422 HQ + AAC/PCM).
+const PREVIEW_VIDEO_CODECS = new Set(["h264", "prores"]);
+const PREVIEW_AUDIO_CODECS = new Set([
+  "aac",
+  "pcm_s16le",
+  "pcm_s16be",
+  "pcm_s24le",
+  "pcm_s24be",
+  "pcm_s32le",
+  "pcm_s32be",
+  "pcm_f32le",
+  "pcm_f32be",
+]);
 
 // Official Apple specifications from developer.apple.com/help/app-store-connect/reference/app-information/
 export const IMAGE_SLOTS = Object.freeze({
@@ -115,6 +133,8 @@ export const VIDEO_SLOTS = Object.freeze({
     maxSeconds: 30,
     maxFps: 30,
     requireStereoAudio: true,
+    allowedVideoCodecs: PREVIEW_VIDEO_CODECS,
+    allowedAudioCodecs: PREVIEW_AUDIO_CODECS,
     exact: [
       [886, 1920],
       [1920, 886],
@@ -157,7 +177,7 @@ const POLICY_RULES = [
     rule: "pricing or discount claim",
   },
   {
-    pattern: /https?:\/\/|\b[a-z0-9-]+\.(?:com|app|io|org|net|dev|game|ai)\b/gi,
+    pattern: /https?:\/\/[^\s"'<>]+|\b[a-z0-9-]+\.(?:com|app|io|org|net|dev|game|ai)\b/gi,
     rule: "website URL in asset",
   },
   {
@@ -165,7 +185,8 @@ const POLICY_RULES = [
     rule: "copyright or trademark symbol",
   },
   {
-    pattern: /\b(?:android|google play|play store|windows|microsoft store)\b/gi,
+    pattern:
+      /\b(?:android|google play|play store|microsoft windows|windows pc|windows store|microsoft store)\b/gi,
     rule: "reference to another platform or marketplace",
   },
   {
@@ -179,6 +200,10 @@ export class AssetError extends Error {}
 function parsePngHeader(buffer) {
   if (buffer.length < 33) throw new AssetError("truncated PNG header");
   if (buffer.toString("latin1", 12, 16) !== "IHDR") throw new AssetError("missing PNG IHDR chunk");
+  const ihdrLength = buffer.readUInt32BE(8);
+  if (ihdrLength !== PNG_IHDR_LENGTH) {
+    throw new AssetError(`invalid PNG IHDR length ${ihdrLength} (expected ${PNG_IHDR_LENGTH})`);
+  }
   const width = buffer.readUInt32BE(16);
   const height = buffer.readUInt32BE(20);
   const bitDepth = buffer[24];
@@ -186,15 +211,20 @@ function parsePngHeader(buffer) {
   const interlace = buffer[28];
 
   let hasTrns = false;
+  let sawIend = false;
   let offset = PNG_SIGNATURE.length;
   while (offset + 8 <= buffer.length) {
     const length = buffer.readUInt32BE(offset);
     const type = buffer.toString("latin1", offset + 4, offset + 8);
     if (offset + 12 + length > buffer.length) throw new AssetError(`truncated ${type} chunk`);
     if (type === "tRNS") hasTrns = true;
-    if (type === "IEND") break;
+    if (type === "IEND") {
+      sawIend = true;
+      break;
+    }
     offset += 12 + length;
   }
+  if (!sawIend) throw new AssetError("missing PNG IEND chunk");
 
   return {
     format: "PNG",
@@ -202,6 +232,7 @@ function parsePngHeader(buffer) {
     height,
     bitDepth,
     colorType,
+    components: colorType === 2 ? 3 : null,
     interlace,
     hasAlpha: PNG_ALPHA_TYPES.has(colorType) || hasTrns,
   };
@@ -223,7 +254,7 @@ function parseJpegHeader(buffer) {
     const length = buffer.readUInt16BE(offset);
     if (length < 2 || offset + length > buffer.length)
       throw new AssetError("truncated JPEG segment");
-    // SOF0..SOF3, SOF5..SOF7, SOF9..SOF11, SOF13..SOF15 store precision, height, width.
+    // SOF0..SOF3, SOF5..SOF7, SOF9..SOF11, SOF13..SOF15 store precision, height, width, components.
     const isSof =
       (marker >= 0xc0 && marker <= 0xc3) ||
       (marker >= 0xc5 && marker <= 0xc7) ||
@@ -234,7 +265,16 @@ function parseJpegHeader(buffer) {
       const bitDepth = buffer[offset + 2];
       const height = buffer.readUInt16BE(offset + 3);
       const width = buffer.readUInt16BE(offset + 5);
-      return { format: "JPEG", width, height, bitDepth, colorType: null, hasAlpha: false };
+      const components = buffer[offset + 7];
+      return {
+        format: "JPEG",
+        width,
+        height,
+        bitDepth,
+        colorType: null,
+        components,
+        hasAlpha: false,
+      };
     }
     offset += length;
   }
@@ -252,6 +292,10 @@ export function parseImage(buffer) {
 }
 
 function checkDimensions(width, height, spec, failures) {
+  if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) {
+    failures.push(`invalid dimensions ${width}x${height}`);
+    return;
+  }
   if (spec.exact) {
     const matched = spec.exact.some(([w, h]) => w === width && h === height);
     if (!matched) {
@@ -297,6 +341,11 @@ export function inspectImage(buffer, slot) {
   if (info.format === "PNG" && info.colorType !== 2) {
     failures.push(`PNG color type ${info.colorType} is not opaque RGB (expected color type 2)`);
   }
+  if (info.format === "JPEG" && info.components !== JPEG_RGB_COMPONENTS) {
+    failures.push(
+      `JPEG has ${info.components} color component(s); Apple requires ${JPEG_RGB_COMPONENTS}-component RGB`,
+    );
+  }
   if (info.bitDepth !== 8) {
     failures.push(`bit depth ${info.bitDepth} is not 8-bit`);
   }
@@ -317,14 +366,27 @@ export function inspectImage(buffer, slot) {
   };
 }
 
+function parseFrameRate(raw) {
+  if (typeof raw !== "string") return 0;
+  const parts = raw.split("/");
+  if (parts.length !== 2) {
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+  const num = Number(parts[0]);
+  const den = Number(parts[1]);
+  if (!Number.isFinite(num) || !Number.isFinite(den) || num <= 0 || den <= 0) return 0;
+  return num / den;
+}
+
 export function inspectVideoMetadata(meta, bytes, slot = "preview") {
   const spec = VIDEO_SLOTS[slot];
   if (!spec) throw new AssetError(`unknown video slot "${slot}"`);
   const failures = [];
   const duration = Number(meta?.format?.duration ?? 0);
   const streams = Array.isArray(meta?.streams) ? meta.streams : [];
-  const video = streams.find((s) => s.codec_type === "video");
-  const audio = streams.find((s) => s.codec_type === "audio");
+  const video = streams.find((s) => s.codec_type === "video" && !s.disposition?.attached_pic);
+  const audioStreams = streams.filter((s) => s.codec_type === "audio");
 
   if (!Number.isFinite(duration) || duration <= 0) {
     failures.push("missing or zero video duration");
@@ -344,51 +406,78 @@ export function inspectVideoMetadata(meta, bytes, slot = "preview") {
   if (!video) {
     failures.push("no video stream found");
   } else {
-    width = Number(video.width ?? 0);
-    height = Number(video.height ?? 0);
+    width = Number(video.width);
+    height = Number(video.height);
     videoCodec = video.codec_name ?? null;
-    const [num, den] = String(video.r_frame_rate ?? "0/1")
-      .split("/")
-      .map(Number);
-    fps = den ? num / den : 0;
+    // Prefer avg_frame_rate for VFR iOS/QuickTime captures, falling back to r_frame_rate.
+    fps = parseFrameRate(video.avg_frame_rate) || parseFrameRate(video.r_frame_rate);
     checkDimensions(width, height, spec, failures);
-    if (spec.maxFps && fps > spec.maxFps + FPS_EPSILON) {
-      failures.push(`frame rate ${fps.toFixed(2)} fps exceeds ${spec.maxFps} fps max`);
-    }
-    if (spec.allowedFps && !spec.allowedFps.some((rate) => Math.abs(fps - rate) <= FPS_EPSILON)) {
+    if (spec.allowedVideoCodecs && !spec.allowedVideoCodecs.has(videoCodec)) {
       failures.push(
-        `frame rate ${fps.toFixed(2)} fps not in allowed rates (${spec.allowedFps.join(", ")})`,
+        `video codec "${videoCodec ?? "unknown"}" not allowed (${[...spec.allowedVideoCodecs].join(", ")})`,
       );
+    }
+    if (!Number.isFinite(fps) || fps <= 0) {
+      failures.push("missing or invalid video frame rate");
+    } else {
+      if (spec.maxFps && fps > spec.maxFps + FPS_EPSILON) {
+        failures.push(`frame rate ${fps.toFixed(2)} fps exceeds ${spec.maxFps} fps max`);
+      }
+      if (spec.allowedFps && !spec.allowedFps.some((rate) => Math.abs(fps - rate) <= FPS_EPSILON)) {
+        failures.push(
+          `frame rate ${fps.toFixed(2)} fps not in allowed rates (${spec.allowedFps.join(", ")})`,
+        );
+      }
     }
   }
 
+  const totalAudioChannels = audioStreams.reduce(
+    (sum, s) => sum + (Number.isInteger(Number(s.channels)) ? Number(s.channels) : 0),
+    0,
+  );
   if (spec.requireStereoAudio) {
-    if (!audio) {
+    const hasStereoTrack = audioStreams.some((s) => Number(s.channels) === 2);
+    const hasDualMono = audioStreams.filter((s) => Number(s.channels) === 1).length >= 2;
+    if (!audioStreams.length) {
       failures.push("missing required enabled stereo audio track (include a silent stereo track)");
-    } else if (Number(audio.channels) !== 2) {
+    } else if (!hasStereoTrack && !hasDualMono) {
       failures.push(
-        `audio track has ${audio.channels} channel(s); Apple requires 2-channel stereo`,
+        `audio has ${totalAudioChannels} channel(s) across ${audioStreams.length} stream(s); Apple requires 2-channel stereo or two 1-channel L/R tracks`,
       );
+    } else if (spec.allowedAudioCodecs) {
+      for (const stream of audioStreams) {
+        const codec = stream.codec_name ?? "unknown";
+        if (!spec.allowedAudioCodecs.has(codec)) {
+          failures.push(`audio codec "${codec}" not allowed (expected AAC or PCM)`);
+        }
+      }
     }
   }
 
   return {
     slot,
-    width,
-    height,
-    durationSeconds: Number(duration.toFixed(2)),
+    width: Number.isFinite(width) ? width : 0,
+    height: Number.isFinite(height) ? height : 0,
+    durationSeconds: Number.isFinite(duration) ? Number(duration.toFixed(2)) : 0,
     fps: Number(fps.toFixed(2)),
     videoCodec,
-    audioChannels: audio ? Number(audio.channels) : 0,
+    audioChannels: totalAudioChannels,
     bytes,
     failures,
   };
 }
 
+function decodePolicyEntities(text) {
+  return text
+    .replace(/&copy;|&#169;|&#x0*a9;/gi, "©")
+    .replace(/&trade;|&#8482;|&#x0*2122;/gi, "™")
+    .replace(/&reg;|&#174;|&#x0*ae;/gi, "®");
+}
+
 export function inspectPolicyText(rawText) {
-  const visible = rawText
-    .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]+>/g, " ");
+  const visible = decodePolicyEntities(
+    rawText.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " "),
+  );
   const findings = [];
   for (const { pattern, rule } of POLICY_RULES) {
     pattern.lastIndex = 0;
@@ -431,17 +520,27 @@ function main(argv) {
       } else if (argv.length !== 2) {
         return failUsage("usage: check-asset.mjs --video <file> [--slot <slot>]");
       }
+      if (!VIDEO_SLOTS[slot]) {
+        return failUsage(`unknown video slot "${slot}"`);
+      }
       const bytes = statSync(file).size;
       const probe = spawnSync(
         "ffprobe",
-        ["-v", "error", "-show_format", "-show_streams", "-of", "json", file],
+        ["-v", "error", "-show_format", "-show_streams", "-of", "json", "-i", file],
         { encoding: "utf8" },
       );
       if (probe.error?.code === "ENOENT") {
         return failUsage("ffprobe not found on PATH; install ffmpeg to validate videos");
       }
+      if (probe.error) {
+        return failUsage(`cannot run ffprobe: ${probe.error.message}`);
+      }
       if (probe.status !== 0) {
-        return failUsage(`ffprobe failed: ${(probe.stderr || "").trim() || "unknown error"}`);
+        if (probe.stderr) {
+          process.stderr.write(probe.stderr);
+          if (!probe.stderr.endsWith("\n")) process.stderr.write("\n");
+        }
+        return failUsage(`ffprobe exited ${probe.status ?? probe.signal}`);
       }
       const report = { file, ...inspectVideoMetadata(JSON.parse(probe.stdout), bytes, slot) };
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

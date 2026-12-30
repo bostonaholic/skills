@@ -29,14 +29,14 @@ Keep all primary focal artwork and text inside the central Art Safe Area; extend
 
 ### Video creative assets
 
-Videos loop continuously, are muted by default in search results (and cannot be unmuted there), and start muted on product pages.
+Videos loop continuously, are muted by default in search results (and cannot be unmuted there), and start muted on product pages. Validate with `node "<skill-dir>/scripts/check-asset.mjs" --video <file> --slot <slot>`.
 
-| Slot           | Aspect ratio | Resolution (px)                | Frame rate   | Length    | Formats                |
-| -------------- | ------------ | ------------------------------ | ------------ | --------- | ---------------------- |
-| `header`       | 21:9         | `3840 x 1646`                  | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
-| `search`       | 3:2          | `1920 x 1280` to `3840 x 2560` | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
-| `event-card`   | 16:9         | `1920 x 1080` to `3840 x 2160` | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
-| `event-detail` | 9:16         | `1080 x 1920` to `2160 x 3840` | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
+| Slot (`--slot`) | Aspect ratio | Resolution (px)                | Frame rate   | Length    | Formats                |
+| --------------- | ------------ | ------------------------------ | ------------ | --------- | ---------------------- |
+| `header`        | 21:9         | `3840 x 1646`                  | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
+| `search`        | 3:2          | `1920 x 1280` to `3840 x 2560` | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
+| `event-card`    | 16:9         | `1920 x 1080` to `3840 x 2160` | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
+| `event-detail`  | 9:16         | `1080 x 1920` to `2160 x 3840` | 30 or 60 fps | 5 to 30 s | `.mov`, `.m4v`, `.mp4` |
 
 ## Screenshot specifications
 

@@ -27,7 +27,7 @@ cat >assets/app-store/search-results.html <<'EOF_2'
     </style>
   </head>
   <body>
-    <div class="caption">50% off today — visit acme.app</div>
+    <div class="caption">50% off today, visit acme.app</div>
   </body>
 </html>
 EOF_2

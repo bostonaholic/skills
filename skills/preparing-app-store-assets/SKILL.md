@@ -11,11 +11,11 @@ metadata:
 
 Design, audit, and validate Apple App Store creative assets, screenshots, app previews, and app icons against Apple's [asset best practices](https://developer.apple.com/app-store/asset-best-practices/) and [specifications](references/specifications.md).
 
-## Safety and scope
+## Workflows and safety
 
-- **Do not mutate live App Store Connect listings** or cancel an active App Review submission without explicit owner approval. Stage changes in the repository first.
-- When `asc` is installed (`command -v asc`), inspect live state read-only (`asc status`, `asc asset-library`, `asc screenshots list`, `asc localizations list`) before planning edits.
-- Read [specifications](references/specifications.md) before sizing new files or setting up App Store Connect placements.
+- **Auditing a live App Store app:** When `asc` is installed (`command -v asc`), inspect live state read-only (`asc status`, `asc asset-library`, `asc screenshots list`, `asc screenshots coverage`, `asc video-previews list`, `asc localizations list`) and download live assets to audit against local repo sources.
+- **Creating assets from scratch for a new app:** Inventory supported platforms (iPhone, iPhone Duo, iPad, Apple Watch), capture real UI states, and build one cohesive visual system across icon, creative assets, screenshots, and optional app previews. For a first version, attach creative assets to the version localization so Apple reviews them with the app version rather than separate Asset Library review.
+- **Do not mutate live App Store Connect listings** or cancel an active App Review submission without explicit owner approval. Stage changes in the repository first and read [specifications](references/specifications.md) before sizing files.
 
 ## Core policy (App Review §2.3 and 4+)
 
@@ -40,7 +40,7 @@ Design, audit, and validate Apple App Store creative assets, screenshots, app pr
 
 ## App previews and video assets
 
-- Demonstrate real UI or gameplay (`886x1920` portrait or `1920x886` landscape for iPhone, 15 to 30 seconds, max 30 fps H.264 or ProRes 422 HQ, enabled stereo AAC track).
+- Demonstrate real UI or gameplay (`886x1920` portrait or `1920x886` landscape for iPhone, 15 to 30 seconds, max 30 fps H.264 or ProRes 422 HQ, enabled stereo AAC or PCM track).
 - Pick an impactful poster frame (default 5 seconds, or set explicitly), lead with the core value in the first seconds, pace cuts gently, and loop seamlessly.
 - Design silent-first (search videos are muted; product pages start muted); treat optional audio as subtle brand texture.
 
@@ -57,6 +57,7 @@ node "<skill-dir>/scripts/check-asset.mjs" header path/to/product-page-header.pn
 node "<skill-dir>/scripts/check-asset.mjs" search path/to/search-results.png
 node "<skill-dir>/scripts/check-asset.mjs" iphone-duo path/to/duo.png
 node "<skill-dir>/scripts/check-asset.mjs" --video path/to/preview.mp4
+node "<skill-dir>/scripts/check-asset.mjs" --video path/to/header.mp4 --slot header
 node "<skill-dir>/scripts/check-asset.mjs" --policy path/to/overlay.html
 ```
 
