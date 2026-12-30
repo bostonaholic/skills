@@ -277,13 +277,20 @@ test("CLI returns exit 0/1/2, validates --video slot early, and forwards ffprobe
 });
 
 test("security regressions: linear policy scan, prototype slots, regular files, and leading-dash ffprobe isolation", (t) => {
-  // O(N) runtime on adversarial inputs that trigger O(N^2) backtracking in naive regexes.
+  // O(N) runtime on adversarial inputs that trigger O(N^2) backtracking in naive scanners.
   const start = performance.now();
   inspectPolicyText("a-".repeat(50_000));
   inspectPolicyText("<".repeat(100_000));
+  inspectPolicyText(`${"<".repeat(100_000)}>`);
   inspectPolicyText("<script>".repeat(12_500));
   const elapsedMs = performance.now() - start;
   assert.ok(elapsedMs < 500, `policy scan took ${elapsedMs.toFixed(1)} ms`);
+
+  // Unicode case-expansion (Turkish İ -> i + combining dot) must not shift <style>/<script> indices.
+  const turkish = inspectPolicyText(
+    `${"\u0130".repeat(20)}<STYLE>.x{content:"50% off"}</STYLE><p>clean</p>`,
+  );
+  assert.deepEqual(turkish.failures, []);
 
   // Reject Object.prototype keys on both image and video slot lookups.
   assert.throws(

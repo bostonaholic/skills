@@ -482,12 +482,13 @@ export function inspectVideoMetadata(meta, bytes, slot = "preview") {
 
 /** Linear O(N) HTML tag and <style>/<script> stripper that avoids regex backtracking. */
 function stripMarkupLinear(text) {
-  const lower = text.toLowerCase();
+  // ASCII-only lowercasing preserves 1:1 UTF-16 indices (e.g. Turkish İ expands under toLowerCase).
+  const lower = text.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) | 32));
   const out = [];
   let i = 0;
   const n = text.length;
   while (i < n) {
-    const open = text.indexOf("<", i);
+    let open = text.indexOf("<", i);
     if (open === -1) {
       out.push(text.slice(i));
       break;
@@ -498,12 +499,11 @@ function stripMarkupLinear(text) {
       out.push(text.slice(open));
       break;
     }
-    const nextLt = text.indexOf("<", open + 1);
-    if (nextLt !== -1 && nextLt < close) {
-      // Unclosed '<' before another '<': keep literal slice and advance without rescanning.
-      out.push(text.slice(open, nextLt));
-      i = nextLt;
-      continue;
+    const lastLt = text.lastIndexOf("<", close - 1);
+    if (lastLt > open) {
+      // Unclosed '<' run before a tag: keep literal prefix in one slice and jump to innermost '<'.
+      out.push(text.slice(open, lastLt));
+      open = lastLt;
     }
     const tagHead = lower.slice(open + 1, close).trimStart();
     if (tagHead.startsWith("style") && (tagHead.length === 5 || /[\s/>]/.test(tagHead[5]))) {
