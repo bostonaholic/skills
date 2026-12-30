@@ -15,9 +15,15 @@ the collection's extraction history.
   Detailed installation steps live in `INSTALL.md`, which `AGENTS.md` links
   for agents following the prompt. Edit it instead of the block between the
   README's `generated:start` and `generated:end` markers.
-- `scripts/build-site.mjs` renders the catalog and 404 page. `docs/style.css`
-  controls their appearance, and `docs/copy-code.js` adds the code-block copy
-  buttons.
+- Classify each active skill once in `docs/site-taxonomy.json`. Remove its
+  entry when it leaves the catalog. Group order determines sidebar and pager
+  order. Names sort alphabetically within each group.
+- `scripts/build-site.mjs` generates the directory, skill pages and raw copies,
+  tracked Markdown references and agents, guides from `INSTALL.md`, `VISION.md`
+  and `docs/skill-authoring.md`, search index, sitemap and error page.
+  `scripts/markdown.mjs` escapes raw HTML and resolves links from source paths.
+  Edit `docs/style.css` for layout and `docs/site.js` for browser behavior.
+  Pages builds with Node alone.
 - `package.json`, `.claude-plugin/plugin.json`,
   `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`,
   `.goose-plugin/plugin.json`, and `gemini-extension.json` carry the
@@ -31,11 +37,11 @@ npm run readme
 npm run site
 node scripts/catalog.mjs --check
 npm run format:check
-node --test tests/catalog.test.mjs
+node --test tests/catalog.test.mjs tests/site.test.mjs
 git diff --check
 ```
 
-Review `_site/index.html` and `_site/404.html`. Commit the source and regenerated
+Serve `_site/` at the domain root. Check navigation, search and copy buttons on desktop and mobile. Commit the source and regenerated
 README; `_site/` is ignored. Script tests check rendering, not skill behavior.
 
 GitHub Actions builds and deploys the site when changes reach `main`. Follow
