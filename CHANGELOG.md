@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.148.1] - 2026-12-30
+
 ### Fixed
 
 - `preparing-app-store-assets` hardens `check-asset.mjs` with linear HTML/domain policy scanning, `-protocol_whitelist file` and `-i file:<path>` `ffprobe` isolation, `Object.hasOwn` slot lookups, and pre-read file-type and size caps, and aligns `README.md` with read-only `asc` usage. [#306](https://github.com/bostonaholic/skills/pull/306)
@@ -1741,5 +1743,7 @@
 
 [0.147.0]: https://github.com/bostonaholic/skills/compare/v0.146.1...v0.147.0
 
-[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.148.0...HEAD
 [0.148.0]: https://github.com/bostonaholic/skills/compare/v0.147.0...v0.148.0
+
+[Unreleased]: https://github.com/bostonaholic/skills/compare/v0.148.1...HEAD
+[0.148.1]: https://github.com/bostonaholic/skills/compare/v0.148.0...v0.148.1
