@@ -44,7 +44,7 @@ These forms were written against gh-stack v0.3.0. On a newer release,
 | `gh stack view --json`, `gh stack view --short`                                                                                                       | bare `view`, a full-screen view under a terminal                                                                                                               |
 | `gh stack init --base <trunk> <branch>`. Several names only when all but the last exist locally.                                                      | bare `init`, which prompts or exits 5, or `init` without `--base`                                                                                              |
 | `gh stack add <branch>`                                                                                                                               | bare `add`, which prompts for a name, or `add` with `-m`, `-A`, or `-u`, which commit or stage for it                                                          |
-| `gh stack submit --auto --remote <remote>`                                                                                                            | bare `submit`, which opens a full-screen editor, or `submit` without `--remote`, which takes the remote from branch config                                     |
+| `gh stack submit --auto --open --remote <remote>`. Omit `--open` only when the user asks for draft PRs.                                               | bare `submit`, which opens a full-screen editor, or `submit` without `--remote`, which takes the remote from branch config                                     |
 | `gh stack sync --remote <remote>`. Add `--prune` only on the user's request.                                                                          | `sync` without `--remote`, which picks a remote itself                                                                                                         |
 | `gh stack push --remote <remote>`                                                                                                                     | `push` without `--remote`, which takes the remote from branch config                                                                                           |
 | `gh stack rebase --upstack --no-trunk <layer>` for the cascade. `gh stack rebase --remote <remote>` for a catch-up, a retarget, or a `sync` conflict. | `--upstack` without `--no-trunk` after the checks ran, which rebases the bottom onto a freshly fetched trunk, or a trunk `rebase` without `--remote`           |
@@ -96,9 +96,10 @@ These forms were written against gh-stack v0.3.0. On a newer release,
   stacked merge needs every lower PR's checks to pass. Those checks gate the
   merge, so the report says local checks did not run.
 - `sync --prune` deletes the local branch of each merged layer.
-- `submit` opens new PRs as drafts. `--open` also marks existing drafts ready,
-  so it runs only when the user asks for ready PRs. Mark one PR ready with
-  `gh pr ready <n> --repo <repo>`, only on the user's request.
+- `submit` opens new PRs as drafts by default; pass `--open` so new PRs open
+  ready for review, and omit `--open` only when the user asks for drafts. Mark
+  one existing draft PR ready with `gh pr ready <n> --repo <repo>`, only on the
+  user's request.
 - `submit` exits 0 when GitHub refuses to create, update, or link the stack,
   so `after-submit` reads GitHub's stack. A refused update keeps the old stack
   number that `view --short` prints.

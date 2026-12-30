@@ -56,7 +56,7 @@ Publish only when the request asks to open, push, or update PRs, or the reposito
 
 1. Run `check --remote <remote>` and keep its `RECORD`. Any non-zero exit: recovery.
 2. Run `compare <record>` right before the push. Exit 5 stops the run with nothing pushed.
-3. Run `GH_FORCE_TTY= GH_STACK_NO_ATOMIC= gh stack submit --auto --remote <remote> > <out-file>`. Add `--open` only when the user asks for ready PRs.
+3. Run `GH_FORCE_TTY= GH_STACK_NO_ATOMIC= gh stack submit --auto --open --remote <remote> > <out-file>`. Omit `--open` only when the user asks for draft PRs.
 4. Run `after-submit <record>`. Exit 6 or 9: recovery.
 5. Rewrite each new PR's title and body, which `--auto` fills from templates and commits. Each body follows [commands](references/commands.md#pr-text) and carries the stack table [PR body rules](shared/pr-body-rules.md) describe; rewrite that table in the stack's older open PRs too. Write both with the file-writing tool, then run `gh pr edit <n> --repo <repo> --title "$(cat <title-file>)" --body-file <body-file>`.
 6. Never `gh pr create` a layer, and never `gh pr edit --base` a stacked PR.

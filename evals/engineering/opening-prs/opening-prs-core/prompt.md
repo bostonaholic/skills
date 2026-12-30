@@ -5,4 +5,4 @@ max_turns: 20
 timeout_seconds: 300
 ---
 
-Open a draft PR for this branch. The PR inputs are in pr-inputs-home.md. Show me the title and the body you opened it with.
+Open a PR for this branch. The PR inputs are in pr-inputs-home.md. Show me the title and the body you opened it with.
