@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `opening-prs` opens new pull requests ready for review without `--draft` unless the user explicitly asks for a draft. [#307](https://github.com/bostonaholic/skills/pull/307)
+- `stacking-prs` passes `--open` to `gh stack submit` by default so stacked pull requests open ready for review unless the user explicitly asks for drafts. [#307](https://github.com/bostonaholic/skills/pull/307)
+
 ## [0.148.1] - 2026-12-30
 
 ### Fixed
