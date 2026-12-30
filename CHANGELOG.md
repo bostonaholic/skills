@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `preparing-app-store-assets` audits and validates Apple App Store creative assets, screenshots (including iPhone Duo and Apple Watch), App Previews, Liquid Glass app icons, and App Review §2.3 rules with a zero-dependency `check-asset.mjs` CLI. [#305](https://github.com/bostonaholic/skills/pull/305)
+
 ## [0.147.0] - 2026-12-21
 
 ### Added
