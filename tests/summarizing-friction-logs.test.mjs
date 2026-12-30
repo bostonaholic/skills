@@ -171,25 +171,29 @@ test("bounds a scope over 15 entries to its top 10 and counts the rest", (t) => 
   assert.doesNotMatch(json.footer, /global:/);
 });
 
-test("reads entries through frog list, keeps state, and runs no other frog command", (t) => {
+test("reads entries through frog list envelope, keeps state, and runs no other frog command", (t) => {
   const ws = scratch(t);
   const bin = fakeFrog(ws);
   mkdirSync(join(ws, "api", LOG), { recursive: true });
   writeFileSync(
     join(ws, "api", "frog.json"),
-    JSON.stringify([
-      { id: "20260930142211-x", title: "Hangs", severity: "blocker", state: "pending" },
-      {
-        id: "20260923090218-y",
-        title: "No arm64",
-        severity: "major",
-        state: "linked",
-        target: "acme/base-images",
-      },
-    ]),
+    JSON.stringify({
+      entries: [
+        { id: "20260930142211-x", title: "Hangs", severity: "blocker", state: "pending" },
+        {
+          id: "20260923090218-y",
+          title: "No arm64",
+          severity: "major",
+          state: "linked",
+          target: "acme/base-images",
+        },
+      ],
+      linked: 1,
+      pending: 1,
+    }),
   );
   mkdirSync(join(ws, LOG), { recursive: true });
-  writeFileSync(join(ws, "frog.json"), "[]");
+  writeFileSync(join(ws, "frog.json"), JSON.stringify({ entries: [], linked: 0, pending: 0 }));
 
   const { status, json } = run(["--workspace", ws], { pathDirs: [bin] });
 
@@ -203,6 +207,27 @@ test("reads entries through frog list, keeps state, and runs no other frog comma
     ["list", "--cwd", join(ws, "api"), "--format", "json"],
     ["list", "--cwd", ws, "--format", "json"],
   ]);
+});
+
+test("accepts legacy bare JSON array output from frog list", (t) => {
+  const ws = scratch(t);
+  const bin = fakeFrog(ws);
+  mkdirSync(join(ws, "api", LOG), { recursive: true });
+  writeFileSync(
+    join(ws, "api", "frog.json"),
+    JSON.stringify([
+      { id: "20260930142211-x", title: "Hangs", severity: "blocker", state: "pending" },
+    ]),
+  );
+  mkdirSync(join(ws, LOG), { recursive: true });
+  writeFileSync(join(ws, "frog.json"), "[]");
+
+  const { status, json } = run(["--workspace", ws], { pathDirs: [bin] });
+
+  assert.equal(status, 0);
+  assert.equal(json.header, "1 entry across 1 repo + 0 global: 1 blocker · 0 major · 0 minor");
+  assert.match(json.table, /\| 🔴 blocker \| api \| Hangs \| pending \| Sep 30 \|/);
+  assert.equal(json.footer, "- No entries: global");
 });
 
 test("--no-frog reads frontmatter even with frog on PATH", (t) => {
@@ -290,14 +315,17 @@ test("collect-friction.mjs passes git's and frog's own error text through", asyn
   });
 });
 
-test("rejects frog output that is not a valid entry array", (t) => {
+test("rejects frog output that is not a valid entry array or envelope", (t) => {
   const ws = scratch(t);
   const bin = fakeFrog(ws);
   const cases = {
     a: "not json",
-    b: '{"entries": []}',
-    c: JSON.stringify([{ id: "20260101000000-x", title: "T", severity: "huge" }]),
-    d: JSON.stringify([{ id: "no-timestamp", title: "T", severity: "minor" }]),
+    b: "{}",
+    c: '{"entries": "not-an-array"}',
+    d: "null",
+    e: "42",
+    f: JSON.stringify({ entries: [{ id: "20260101000000-x", title: "T", severity: "huge" }] }),
+    g: JSON.stringify([{ id: "no-timestamp", title: "T", severity: "minor" }]),
   };
   for (const [name, output] of Object.entries(cases)) {
     mkdirSync(join(ws, name, LOG), { recursive: true });
@@ -308,9 +336,24 @@ test("rejects frog output that is not a valid entry array", (t) => {
 
   assert.equal(status, 2);
   assert.match(stderr, /cannot read a: frog list printed invalid JSON/);
-  assert.match(stderr, /cannot read b: frog list did not print a JSON array/);
-  assert.match(stderr, /cannot read c: frog list entry 0: severity must be one of/);
-  assert.match(stderr, /cannot read d: frog list entry 0: id must start with/);
+  assert.match(
+    stderr,
+    /cannot read b: frog list did not print a JSON array or an object with an entries array/,
+  );
+  assert.match(
+    stderr,
+    /cannot read c: frog list did not print a JSON array or an object with an entries array/,
+  );
+  assert.match(
+    stderr,
+    /cannot read d: frog list did not print a JSON array or an object with an entries array/,
+  );
+  assert.match(
+    stderr,
+    /cannot read e: frog list did not print a JSON array or an object with an entries array/,
+  );
+  assert.match(stderr, /cannot read f: frog list entry 0: severity must be one of/);
+  assert.match(stderr, /cannot read g: frog list entry 0: id must start with/);
   assert.match(stderr, /no friction log could be read/);
 });
 

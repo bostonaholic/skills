@@ -144,6 +144,14 @@ function validateEntry(entry, where) {
   };
 }
 
+function extractFrogEntries(parsed) {
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed !== null && typeof parsed === "object" && Array.isArray(parsed.entries)) {
+    return parsed.entries;
+  }
+  throw new Error("frog list did not print a JSON array or an object with an entries array");
+}
+
 function readWithFrog(scope) {
   const run = spawnSync("frog", ["list", "--cwd", scope.dir, "--format", "json"], {
     encoding: "utf8",
@@ -153,13 +161,13 @@ function readWithFrog(scope) {
     writeToolError(run.stderr);
     throw new Error(`frog list exited ${run.status}: ${run.stderr.trim().split("\n")[0] ?? ""}`);
   }
-  let entries;
+  let parsed;
   try {
-    entries = JSON.parse(run.stdout);
+    parsed = JSON.parse(run.stdout);
   } catch {
     throw new Error("frog list printed invalid JSON");
   }
-  if (!Array.isArray(entries)) throw new Error("frog list did not print a JSON array");
+  const entries = extractFrogEntries(parsed);
   return entries.map((entry, index) => validateEntry(entry, `frog list entry ${index}`));
 }
 
