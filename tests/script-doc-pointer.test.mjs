@@ -1116,6 +1116,15 @@ const ROWS = [
     exit: 64,
     target: "skills/summarizing-shipped-work/SKILL.md",
   },
+  // preparing-app-store-assets
+  {
+    label: "check-asset.mjs usage",
+    script: "skills/preparing-app-store-assets/scripts/check-asset.mjs",
+    interpreter: "node",
+    args: none,
+    exit: 2,
+    target: "skills/preparing-app-store-assets/SKILL.md",
+  },
 ];
 
 // Tracked skill scripts with no ROWS entry, each with why it never ends a failure on its own.

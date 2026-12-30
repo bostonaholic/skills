@@ -1,0 +1,4 @@
+interface:
+  display_name: "Preparing App Store Assets"
+  short_description: "Prepare and audit Apple App Store assets"
+  default_prompt: "Use $preparing-app-store-assets to prepare or audit Apple App Store assets against Apple's best practices, art safe areas, device specifications, and policy rules."

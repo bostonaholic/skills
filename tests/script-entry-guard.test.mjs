@@ -67,6 +67,7 @@ const SCRIPTS = [
   ["skills/mechanizing-instruction-rules/scripts", "inventory.mjs", ["--bogus"], 2],
   ["skills/mechanizing-instruction-rules/scripts", "blind.mjs", [], 2],
   ["skills/mechanizing-instruction-rules/scripts", "scorecard.mjs", [], 2],
+  [`${E}/preparing-app-store-assets/scripts`, "check-asset.mjs", [], 2],
 ];
 
 function scratchDir(t) {
