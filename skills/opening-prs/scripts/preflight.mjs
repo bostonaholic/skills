@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Decide, before anything is pushed, whether this run opens a new draft PR,
+ * Decide, before anything is pushed, whether this run opens a new PR,
  * refreshes an open one, or refuses.
  *
  *     node "<skill-dir>/scripts/preflight.mjs" [<pr-number-or-url>] [--inputs <path>]

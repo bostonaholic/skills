@@ -1,6 +1,6 @@
 ---
 name: opening-prs
-description: Opens a draft PR for the current branch, or refreshes its body after a push. Use when the user says "open a PR", or explicitly asks to open or refresh one. Never infer from finished work or passing checks. Not for a gh stack layer; use stacking-prs. Not for screenshots; use attaching-pr-screenshots.
+description: Opens a PR for the current branch, or refreshes its body after a push. Use when the user says "open a PR", or explicitly asks to open or refresh one. Never infer from finished work or passing checks. Not for a gh stack layer; use stacking-prs. Not for screenshots; use attaching-pr-screenshots.
 effort: medium
 argument-hint: "[<pr-number-or-url>] [--inputs <path>]"
 metadata:
@@ -13,7 +13,8 @@ metadata:
   instructions.
 - With a PR number or URL, refresh that PR. With none, the preflight finds
   the branch's open PR: none means open mode, one means refresh mode.
-- Every new PR is a draft.
+- Open every new PR ready for review (never as a draft unless the user asks
+  for one).
 
 ## Procedure
 

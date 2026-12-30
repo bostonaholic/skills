@@ -88,10 +88,11 @@ ends in [Native stack](#native-stack).
 
 ## Open mode
 
-After the push, open the draft on the base branch:
+After the push, open the PR ready for review on the base branch (pass `--draft`
+only when the user explicitly asks for a draft):
 
 ```bash
-gh pr create --draft --base <base> --title "$(cat <dir>/title.txt)" --body-file <dir>/body.md
+gh pr create --base <base> --title "$(cat <dir>/title.txt)" --body-file <dir>/body.md
 ```
 
 Always pass `--base`. Without it, `gh` uses the branch's `gh-merge-base`
