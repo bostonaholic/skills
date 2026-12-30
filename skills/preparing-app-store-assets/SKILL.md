@@ -15,7 +15,7 @@ Design, audit, and validate Apple App Store creative assets, screenshots, app pr
 
 - **Auditing a live App Store app:** When `asc` is installed (`command -v asc`), inspect live state read-only (`asc status`, `asc asset-library`, `asc screenshots list`, `asc screenshots coverage`, `asc video-previews list`, `asc localizations list`) and download live assets to audit against local repo sources.
 - **Creating assets from scratch for a new app:** Inventory supported platforms (iPhone, iPhone Duo, iPad, Apple Watch), capture real UI states, and build one cohesive visual system across icon, creative assets, screenshots, and optional app previews. For a first version, attach creative assets to the version localization so Apple reviews them with the app version rather than separate Asset Library review.
-- **Do not mutate live App Store Connect listings** or cancel an active App Review submission without explicit owner approval. Stage changes in the repository first and read [specifications](references/specifications.md) before sizing files.
+- **Read-only on App Store Connect:** Never upload, submit, or cancel an App Store Connect listing or active App Review submission directly. Stage changes in the repository, print any upload or placement commands for the owner to run, and read [specifications](references/specifications.md) before sizing files.
 
 ## Core policy (App Review §2.3 and 4+)
 
