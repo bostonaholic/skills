@@ -17,6 +17,7 @@
 
 import { spawnSync } from "node:child_process";
 import { readFileSync, realpathSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // The skill file that documents every slot and exit code.
@@ -24,6 +25,11 @@ const DOC_PATH = fileURLToPath(new URL("../SKILL.md", import.meta.url));
 
 // Apple App Store Connect enforces a 500 MB maximum file size for creative assets and previews.
 const APPLE_MAX_BYTES = 500 * 1024 * 1024;
+// Policy text files are small HTML/SVG/Markdown sources; cap reads at 10 MB to bound memory.
+const POLICY_MAX_BYTES = 10 * 1024 * 1024;
+// Bound ffprobe execution time (15 s) and JSON stdout buffer (10 MB) on hostile media files.
+const FFPROBE_TIMEOUT_MS = 15_000;
+const FFPROBE_MAX_BUFFER = 10 * 1024 * 1024;
 // Aspect ratio tolerance accounts for integer pixel rounding on 3:2, 16:9, and 9:16 assets.
 const ASPECT_TOLERANCE = 0.005;
 // Frame-rate tolerance covers NTSC 29.97 / 59.94 fps (60000/1001 delta 0.0599) against 30/60 targets.
@@ -32,6 +38,8 @@ const FPS_EPSILON = 0.08;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 // PNG IHDR chunk data is always 13 bytes per the PNG specification.
 const PNG_IHDR_LENGTH = 13;
+// PNG specification limits width and height to positive 31-bit integers (1..2^31 - 1).
+const PNG_MAX_DIMENSION = 0x7fffffff;
 // PNG IHDR color types carrying an alpha channel: 4 (grayscale + alpha), 6 (RGBA).
 const PNG_ALPHA_TYPES = new Set([4, 6]);
 // JPEG SOF component count for RGB/YCbCr 3-channel color (1 = grayscale, 4 = CMYK).
@@ -171,13 +179,15 @@ export const VIDEO_SLOTS = Object.freeze({
 });
 
 // Banned elements in App Store visual assets per Apple Asset Best Practices and §2.3.
+// Domain lookbehind prevents O(N^2) backtracking on hyphenated strings.
 const POLICY_RULES = [
   {
     pattern: /\$\d+|\b\d+%\s*off\b|\bdiscount\b|\bfree trial\b/gi,
     rule: "pricing or discount claim",
   },
   {
-    pattern: /https?:\/\/[^\s"'<>]+|\b[a-z0-9-]+\.(?:com|app|io|org|net|dev|game|ai)\b/gi,
+    pattern:
+      /https?:\/\/[^\s"'<>]+|(?<![a-z0-9-])[a-z0-9-]+\.(?:com|app|io|org|net|dev|game|ai)\b/gi,
     rule: "website URL in asset",
   },
   {
@@ -206,6 +216,9 @@ function parsePngHeader(buffer) {
   }
   const width = buffer.readUInt32BE(16);
   const height = buffer.readUInt32BE(20);
+  if (width < 1 || width > PNG_MAX_DIMENSION || height < 1 || height > PNG_MAX_DIMENSION) {
+    throw new AssetError(`invalid PNG dimensions ${width}x${height}`);
+  }
   const bitDepth = buffer[24];
   const colorType = buffer[25];
   const interlace = buffer[28];
@@ -327,8 +340,8 @@ export function computeSafeArea(safeBase, width, height) {
 }
 
 export function inspectImage(buffer, slot) {
+  if (!Object.hasOwn(IMAGE_SLOTS, slot)) throw new AssetError(`unknown image slot "${slot}"`);
   const spec = IMAGE_SLOTS[slot];
-  if (!spec) throw new AssetError(`unknown image slot "${slot}"`);
   const info = parseImage(buffer);
   const failures = [];
 
@@ -380,8 +393,8 @@ function parseFrameRate(raw) {
 }
 
 export function inspectVideoMetadata(meta, bytes, slot = "preview") {
+  if (!Object.hasOwn(VIDEO_SLOTS, slot)) throw new AssetError(`unknown video slot "${slot}"`);
   const spec = VIDEO_SLOTS[slot];
-  if (!spec) throw new AssetError(`unknown video slot "${slot}"`);
   const failures = [];
   const duration = Number(meta?.format?.duration ?? 0);
   const streams = Array.isArray(meta?.streams) ? meta.streams : [];
@@ -467,6 +480,54 @@ export function inspectVideoMetadata(meta, bytes, slot = "preview") {
   };
 }
 
+/** Linear O(N) HTML tag and <style>/<script> stripper that avoids regex backtracking. */
+function stripMarkupLinear(text) {
+  const lower = text.toLowerCase();
+  const out = [];
+  let i = 0;
+  const n = text.length;
+  while (i < n) {
+    const open = text.indexOf("<", i);
+    if (open === -1) {
+      out.push(text.slice(i));
+      break;
+    }
+    if (open > i) out.push(text.slice(i, open));
+    const close = text.indexOf(">", open + 1);
+    if (close === -1) {
+      out.push(text.slice(open));
+      break;
+    }
+    const nextLt = text.indexOf("<", open + 1);
+    if (nextLt !== -1 && nextLt < close) {
+      // Unclosed '<' before another '<': keep literal slice and advance without rescanning.
+      out.push(text.slice(open, nextLt));
+      i = nextLt;
+      continue;
+    }
+    const tagHead = lower.slice(open + 1, close).trimStart();
+    if (tagHead.startsWith("style") && (tagHead.length === 5 || /[\s/>]/.test(tagHead[5]))) {
+      const end = lower.indexOf("</style", close + 1);
+      if (end === -1) break;
+      const endGt = text.indexOf(">", end + 7);
+      i = endGt === -1 ? n : endGt + 1;
+      out.push(" ");
+      continue;
+    }
+    if (tagHead.startsWith("script") && (tagHead.length === 6 || /[\s/>]/.test(tagHead[6]))) {
+      const end = lower.indexOf("</script", close + 1);
+      if (end === -1) break;
+      const endGt = text.indexOf(">", end + 8);
+      i = endGt === -1 ? n : endGt + 1;
+      out.push(" ");
+      continue;
+    }
+    out.push(" ");
+    i = close + 1;
+  }
+  return out.join("");
+}
+
 function decodePolicyEntities(text) {
   return text
     .replace(/&copy;|&#169;|&#x0*a9;/gi, "©")
@@ -475,9 +536,7 @@ function decodePolicyEntities(text) {
 }
 
 export function inspectPolicyText(rawText) {
-  const visible = decodePolicyEntities(
-    rawText.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " "),
-  );
+  const visible = decodePolicyEntities(stripMarkupLinear(rawText));
   const findings = [];
   for (const { pattern, rule } of POLICY_RULES) {
     pattern.lastIndex = 0;
@@ -489,6 +548,13 @@ export function inspectPolicyText(rawText) {
     findings,
     failures: findings.map((f) => `${f.rule}: "${f.match}"`),
   };
+}
+
+function statRegularFile(file) {
+  const resolved = resolve(file);
+  const st = statSync(resolved);
+  if (!st.isFile()) throw new AssetError(`${file}: not a regular file`);
+  return { resolved, size: st.size };
 }
 
 function failUsage(message) {
@@ -507,7 +573,11 @@ function main(argv) {
     if (argv[0] === "--policy") {
       if (argv.length !== 2) return failUsage("usage: check-asset.mjs --policy <file>");
       const file = argv[1];
-      const report = { file, ...inspectPolicyText(readFileSync(file, "utf8")) };
+      const { resolved, size } = statRegularFile(file);
+      if (size > POLICY_MAX_BYTES) {
+        return failUsage(`${file}: ${size} bytes exceeds the ${POLICY_MAX_BYTES}-byte policy cap`);
+      }
+      const report = { file, ...inspectPolicyText(readFileSync(resolved, "utf8")) };
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
       return report.failures.length ? 1 : 0;
     }
@@ -520,14 +590,25 @@ function main(argv) {
       } else if (argv.length !== 2) {
         return failUsage("usage: check-asset.mjs --video <file> [--slot <slot>]");
       }
-      if (!VIDEO_SLOTS[slot]) {
+      if (!Object.hasOwn(VIDEO_SLOTS, slot)) {
         return failUsage(`unknown video slot "${slot}"`);
       }
-      const bytes = statSync(file).size;
+      const { resolved, size } = statRegularFile(file);
       const probe = spawnSync(
         "ffprobe",
-        ["-v", "error", "-show_format", "-show_streams", "-of", "json", "-i", file],
-        { encoding: "utf8" },
+        [
+          "-v",
+          "error",
+          "-protocol_whitelist",
+          "file",
+          "-show_format",
+          "-show_streams",
+          "-of",
+          "json",
+          "-i",
+          `file:${resolved}`,
+        ],
+        { encoding: "utf8", timeout: FFPROBE_TIMEOUT_MS, maxBuffer: FFPROBE_MAX_BUFFER },
       );
       if (probe.error?.code === "ENOENT") {
         return failUsage("ffprobe not found on PATH; install ffmpeg to validate videos");
@@ -542,7 +623,7 @@ function main(argv) {
         }
         return failUsage(`ffprobe exited ${probe.status ?? probe.signal}`);
       }
-      const report = { file, ...inspectVideoMetadata(JSON.parse(probe.stdout), bytes, slot) };
+      const report = { file, ...inspectVideoMetadata(JSON.parse(probe.stdout), size, slot) };
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
       return report.failures.length ? 1 : 0;
     }
@@ -553,7 +634,26 @@ function main(argv) {
       );
     }
     const [slot, file] = argv;
-    const report = { file, ...inspectImage(readFileSync(file), slot) };
+    if (!Object.hasOwn(IMAGE_SLOTS, slot)) {
+      return failUsage(`unknown image slot "${slot}"`);
+    }
+    const { resolved, size } = statRegularFile(file);
+    if (size >= APPLE_MAX_BYTES) {
+      const report = {
+        file,
+        slot,
+        format: null,
+        width: 0,
+        height: 0,
+        bytes: size,
+        hasAlpha: false,
+        safeArea: null,
+        failures: [`${size} bytes exceeds Apple's 500 MB limit`],
+      };
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      return 1;
+    }
+    const report = { file, ...inspectImage(readFileSync(resolved), slot) };
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     return report.failures.length ? 1 : 0;
   } catch (error) {

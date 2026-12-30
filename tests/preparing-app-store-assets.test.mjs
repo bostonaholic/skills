@@ -275,3 +275,52 @@ test("CLI returns exit 0/1/2, validates --video slot early, and forwards ffprobe
   assert.equal(badUsage.status, 2);
   assert.match(badUsage.stderr, /usage:/);
 });
+
+test("security regressions: linear policy scan, prototype slots, regular files, and leading-dash ffprobe isolation", (t) => {
+  // O(N) runtime on adversarial inputs that trigger O(N^2) backtracking in naive regexes.
+  const start = performance.now();
+  inspectPolicyText("a-".repeat(50_000));
+  inspectPolicyText("<".repeat(100_000));
+  inspectPolicyText("<script>".repeat(12_500));
+  const elapsedMs = performance.now() - start;
+  assert.ok(elapsedMs < 500, `policy scan took ${elapsedMs.toFixed(1)} ms`);
+
+  // Reject Object.prototype keys on both image and video slot lookups.
+  assert.throws(
+    () => inspectImage(fakePng({ width: 3840, height: 1646 }), "constructor"),
+    /unknown image slot/,
+  );
+  assert.throws(
+    () => inspectVideoMetadata({ format: { duration: "20" }, streams: [] }, 100, "constructor"),
+    /unknown video slot/,
+  );
+
+  const dir = scratch(t);
+  const protoCli = run(["__proto__", join(dir, "missing.png")]);
+  assert.equal(protoCli.status, 2);
+  assert.match(protoCli.stderr, /unknown image slot/);
+
+  // Directories are rejected before readFileSync.
+  const dirCheck = run(["header", dir]);
+  assert.equal(dirCheck.status, 2);
+  assert.match(dirCheck.stderr, /not a regular file/);
+
+  // Leading-dash video filename is passed via -protocol_whitelist file -i file:<resolved>.
+  const dashFile = join(dir, "-version.mp4");
+  writeFileSync(dashFile, "stub");
+  const fakeBin = join(dir, "bin");
+  mkdirSync(fakeBin);
+  const argsCapture = join(dir, "ffprobe-args.txt");
+  const fakeFfprobe = join(fakeBin, "ffprobe");
+  writeFileSync(
+    fakeFfprobe,
+    `#!/bin/sh\nprintf '%s\\n' "$@" > "${argsCapture}"\necho '{"format":{"duration":"20.0"},"streams":[{"codec_type":"video","codec_name":"h264","width":886,"height":1920,"avg_frame_rate":"30/1"},{"codec_type":"audio","codec_name":"aac","channels":2}]}'\n`,
+  );
+  chmodSync(fakeFfprobe, 0o755);
+  const dashRun = run(["--video", dashFile], { ...process.env, PATH: fakeBin });
+  assert.equal(dashRun.status, 0, dashRun.stderr);
+  const recorded = spawnSync("cat", [argsCapture], { encoding: "utf8" }).stdout.trim().split("\n");
+  assert.ok(recorded.includes("-protocol_whitelist"));
+  assert.equal(recorded[recorded.indexOf("-protocol_whitelist") + 1], "file");
+  assert.equal(recorded[recorded.indexOf("-i") + 1], `file:${resolve(dashFile)}`);
+});
