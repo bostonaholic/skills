@@ -24,14 +24,14 @@ slots:
 
   | Cycles | Call                             | Bash `timeout` | Span        |
   | ------ | -------------------------------- | -------------- | ----------- |
-  | 1-3    | `sleep 1740; <the poll command>` | default        | ~90 minutes |
+  | 1-3    | `sleep 1740; <the poll command>` | `1860000` ms   | ~90 minutes |
   | 4-15   | `sleep 1800; <the poll command>` | `1860000` ms   | 6 hours     |
   | 16-39  | `sleep 3600; <the poll command>` | `3660000` ms   | 24 hours    |
 
   Run it with `run_in_background: true` and rely on the completion
-  notification. Claude Code kills a background call at 1,800 seconds
-  unless the call sets a longer `timeout`, and a killed call never polls,
-  so every cycle after the third sets the `timeout` above.
+  notification. Claude Code kills a background call at its 600-second
+  default unless the call sets a longer `timeout`, and a killed call never
+  polls, so every cycle sets the `timeout` above.
 
 - **Soft cap: 39 cycles** (~31.5 hours). At cycle 39, if nothing has
   stopped the loop already, end the interactive session — do not sleep

@@ -1,6 +1,7 @@
 # Merge conflict
 
-Read this when a poll reports `conflicting`.
+Read this when a poll reports `conflicting`. Resolve the links below from this
+skill's directory.
 
 Arming a watch on the user's own PR authorizes the rebase and the
 lease-guarded force-push a conflict needs; do not stop to confirm them. Any

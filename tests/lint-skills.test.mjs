@@ -352,6 +352,16 @@ test("C7 reports a link or <skill-dir>/ path that names no tracked file in the s
     );
   });
 
+  await t.test("a ../shared/ link from references/ names the shared/ fix", (t) => {
+    assertReportsLine(
+      t,
+      compliant({
+        [`${SKILL}/references/guide.md`]: `${LONG_GUIDE}See [the rule](../shared/rule.md).\n`,
+      }),
+      'skills/reviewing-widgets/references/guide.md: C7 line 109: "../shared/rule.md" is not a tracked file at skills/shared/rule.md. Link from the skill directory, as in shared/rule.md',
+    );
+  });
+
   await t.test("a link in a shared/ copy resolves from shared/", (t) => {
     assertReportsLine(
       t,
